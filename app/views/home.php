@@ -3,7 +3,7 @@
 
 <div id="content" role="main" class="content-area">
 
-	<section class="section" id="section_1194579430">
+	<?php if (!empty($home['hero_slides'])): ?><section class="section" id="section_1194579430">
 		<div class="section-bg fill" >
 
 		</div>
@@ -44,9 +44,9 @@
 
 		</div>
 
-	</section>
+	</section><?php endif; ?>
 
-	<section class="section" id="section_733328052">
+	<?php if ($brands !== []): ?><section class="section" id="section_733328052">
 		<div class="section-bg fill" >
 
 		</div>
@@ -55,7 +55,7 @@
 
 <div class="row row-max-1500" id="row-1830793009">
 
-	<div id="col-133004022" class="col small-12 large-12"  data-animate="fadeInLeft">
+	<div id="col-133004022" class="col small-12 large-12">
 				<div class="col-inner"  >
 
 	<div id="text-1062957703" class="text dtile">
@@ -68,7 +68,7 @@
 
 	</div>
 
-	<div id="col-1939288690" class="col small-12 large-12"  data-animate="fadeInRight">
+	<div id="col-1939288690" class="col small-12 large-12">
 				<div class="col-inner"  >
 
     <div class="row home-brandlogo-slider lightbox-multi-gallery large-columns-5 medium-columns-3 small-columns-1 row-full-width slider row-slider slider-nav-simple slider-nav-outside"  data-flickity-options='{&quot;imagesLoaded&quot;: true, &quot;groupCells&quot;: &quot;100%&quot;, &quot;dragThreshold&quot; : 5, &quot;cellAlign&quot;: &quot;left&quot;,&quot;wrapAround&quot;: false,&quot;contain&quot;: true,&quot;prevNextButtons&quot;: true,&quot;percentPosition&quot;: true,&quot;pageDots&quot;: true, &quot;rightToLeft&quot;: false, &quot;autoPlay&quot; : 3000}' >
@@ -83,16 +83,16 @@
 </div>
 		</div>
 
-	</section>
+	</section><?php endif; ?>
 
-	<section class="section home-section-choosewhisky dark" id="section_1632202293">
+	<?php if (!empty($home['category_tabs'])): ?><section class="section home-section-choosewhisky dark" id="section_1632202293">
 		<div class="section-bg fill" >
 
 		</div>
 
 		<div class="section-content relative">
 
-<div class="row row-collapse row-full-width"  id="row-274672475">
+<div class="row row-collapse"  id="row-274672475">
 
 	<div id="col-1821239223" class="col small-12 large-12"  data-animate="fadeInUp">
 				<div class="col-inner"  >
@@ -121,16 +121,16 @@
 </div>
 		</div>
 
-	</section>
+	</section><?php endif; ?>
 
-	<section class="section" id="section_1899544034">
+	<?php if (!empty($home['price_slides'])): ?><section class="section" id="section_1899544034">
 		<div class="section-bg fill" >
 
 		</div>
 
 		<div class="section-content relative">
 
-<div class="row row-collapse row-full-width"  id="row-176228329">
+<div class="row row-collapse"  id="row-176228329">
 
 	<div id="col-2023850650" class="col overflow-colright-slider small-12 large-12"  data-animate="fadeInRight">
 				<div class="col-inner"  >
@@ -175,7 +175,7 @@
 </div>
 		</div>
 
-	</section>
+	</section><?php endif; ?>
 
 	<section class="section" id="section_451098536">
 		<div class="section-bg fill" >

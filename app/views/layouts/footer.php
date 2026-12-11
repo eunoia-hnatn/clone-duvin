@@ -190,7 +190,6 @@ var flatsomeVars = {"theme":{"version":"3.19.6"},"rtl":"","sticky_height":"80","
 </script>
 <script type="text/javascript" src="<?= e(asset('/assets/js/flatsome.js')) ?>" id="flatsome-js-js" defer></script>
 <script type="text/javascript" src="<?= e(asset('/assets/js/flatsome-instant-page.js')) ?>" id="flatsome-instant-page-js" defer></script>
-<script type="text/javascript" src="<?= e(asset('/assets/js/fs-tuned-animation.js')) ?>" id="fs-tuned-animation-js-js" defer></script>
 
 <script type="text/javascript" src="<?= e(asset('/assets/js/index.js')) ?>" id="contact-form-7-js" defer></script>
 <script type="text/javascript" src="<?= e(asset('/assets/js/frontend-script.js')) ?>" id="frontend-script-js" defer></script>

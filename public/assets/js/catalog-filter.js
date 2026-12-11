@@ -19,7 +19,9 @@
   });
   document.querySelectorAll('[data-filter-close]').forEach(button => button.addEventListener('click', close));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-  form.addEventListener('change', () => form.requestSubmit());
+  form.addEventListener('change', () => {
+    if (window.matchMedia('(min-width: 850px)').matches) form.requestSubmit();
+  });
   document.getElementById('catalog-sort')?.addEventListener('change', event => {
     const url = new URL(location.href);
     if (event.target.value === 'name') url.searchParams.set('sort', 'name');

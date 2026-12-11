@@ -18,7 +18,7 @@ function element(attributes = {}) {
   };
 }
 
-function run({slideCount = null, dotCount = 0, flickity = false, searchInput = false, anchors = [], observer = false} = {}) {
+function run({slideCount = null, dotCount = 0, flickity = false, searchInput = false, anchors = [], observer = false, revealNodes = [], reduced = false} = {}) {
   const handlers = {};
   const windowHandlers = {};
   const timers = new Map();
@@ -38,18 +38,20 @@ function run({slideCount = null, dotCount = 0, flickity = false, searchInput = f
       body: null,
       addEventListener(type, fn) { (handlers[type] ??= []).push(fn); },
       querySelector(selector) { return selector === '.hero-slider' ? slider : selector === '.search-form' ? search : null; },
-      querySelectorAll(selector) { return selector === 'a[href^="#"]' ? anchors : []; },
+      querySelectorAll(selector) { return selector === 'a[href^="#"]' ? anchors : selector === '#main [data-animate], #main .product-small.box' ? revealNodes : []; },
       getElementById() { return null; }
     },
     window: {
-      addEventListener(type, fn) { windowHandlers[type] = fn; }
+      addEventListener(type, fn) { windowHandlers[type] = fn; },
+      matchMedia() { return {matches: reduced}; },
+      innerHeight: 800
     },
     setInterval(fn) { timers.set(++timerId, fn); return timerId; },
     clearInterval(id) { timers.delete(id); },
     setTimeout() {},
     clearTimeout() {}
   };
-  if (observer) context.window.IntersectionObserver = class { constructor() { observed++; } };
+  if (observer) context.window.IntersectionObserver = class { constructor(callback) { observed++; this.callback = callback; context.revealObserver = this; } observe(node) { this.node = node; } unobserve(node) { this.unobserved = node; } };
   vm.runInNewContext(script, context);
   for (const fn of handlers.DOMContentLoaded ?? []) fn();
   return {context, handlers, windowHandlers, timers, slider, slides, dots, search, observed};
@@ -102,6 +104,25 @@ check(() => {
   assert.equal(page.observed, 0); // No images: no observer work.
 });
 check(() => {
+  const node = element();
+  let removed = false;
+  node.removeAttribute = name => { removed = name === 'data-animate'; };
+  node.getBoundingClientRect = () => ({top: 1000});
+  const page = run({observer: true, revealNodes: [node]});
+  assert.equal(removed, true);
+  assert.equal(node.classList.contains('duvin-reveal'), true);
+  page.context.revealObserver.callback([{target: node, isIntersecting: true}]);
+  assert.equal(node.classList.contains('is-visible'), true);
+  assert.equal(page.context.revealObserver.unobserved, node);
+});
+check(() => {
+  const node = element();
+  node.removeAttribute = () => {};
+  node.getBoundingClientRect = () => ({top: 1000});
+  run({observer: true, revealNodes: [node], reduced: true});
+  assert.equal(node.classList.contains('duvin-reveal'), false);
+});
+check(() => {
   const page = run({slideCount: 2});
   for (const callback of page.handlers.keydown) callback({key: 'ArrowRight', target: {closest: () => ({})}});
   assert.equal(page.slides.some(slide => slide.classList.contains('slide-active')), false);
@@ -139,5 +160,54 @@ check(() => {
   stopped = false;
   click({target: {closest: () => null}, preventDefault() {}, stopPropagation() { stopped = true; }});
   assert.equal(stopped, false); // Clicks outside the tabs are untouched.
+});
+check(() => {
+  const script = fs.readFileSync(path.join(__dirname, '../public/assets/js/pusher.js'), 'utf8');
+  const nodes = Object.fromEntries(['scrollToTop', 'pusher-widget', 'pusherToggle', 'pusherOptions'].map(id => [id, element()]));
+  for (const node of Object.values(nodes)) {
+    node.setAttribute = (key, value) => { node.attributes[key] = value; };
+    node.removeAttribute = key => { delete node.attributes[key]; };
+    node.contains = () => false;
+  }
+  let ready;
+  let scrollBehavior;
+  const context = {
+    document: {addEventListener(type, fn) { if (type === 'DOMContentLoaded') ready = fn; }, getElementById(id) { return nodes[id]; }},
+    window: {pageYOffset: 400, addEventListener() {}, matchMedia() { return {matches: true}; }, scrollTo(options) { scrollBehavior = options.behavior; }}
+  };
+  vm.runInNewContext(script, context);
+  ready();
+  nodes.pusherToggle.listeners.click({stopPropagation() {}});
+  assert.equal(nodes.pusherOptions.attributes['aria-hidden'], 'false');
+  assert.equal(nodes.pusherOptions.attributes.inert, undefined);
+  assert.equal(nodes.pusherToggle.attributes['aria-label'], 'Đóng liên hệ nhanh');
+  nodes.pusherToggle.listeners.click({stopPropagation() {}});
+  assert.equal(nodes.pusherOptions.attributes.inert, '');
+  nodes.scrollToTop.listeners.click();
+  assert.equal(scrollBehavior, 'auto');
+});
+check(() => {
+  const script = fs.readFileSync(path.join(__dirname, '../public/assets/js/catalog-filter.js'), 'utf8');
+  const form = element();
+  const sidebar = element();
+  const backdrop = {hidden: true};
+  let submits = 0;
+  let desktop = false;
+  form.requestSubmit = () => { submits++; };
+  sidebar.querySelector = () => null;
+  const context = {
+    document: {
+      getElementById(id) { return id === 'catalog-filter-form' ? form : id === 'shop-sidebar' ? sidebar : null; },
+      querySelector(selector) { return selector === '.catalog-filter-backdrop' ? backdrop : null; },
+      querySelectorAll() { return []; }, addEventListener() {}
+    },
+    window: {matchMedia() { return {matches: desktop}; }}
+  };
+  vm.runInNewContext(script, context);
+  form.listeners.change();
+  assert.equal(submits, 0);
+  desktop = true;
+  form.listeners.change();
+  assert.equal(submits, 1);
 });
 console.log('PASS: ' + checks + ' home.js regression checks');

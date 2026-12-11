@@ -1,8 +1,8 @@
 <div class="<?= e($layout['row_class']) ?>" id="<?= e($layout['ids'][0]) ?>">
-    <div <?= htmlAttributes($layout['column_attributes']) ?>>
+    <div <?= htmlAttributes(array_diff_key($layout['column_attributes'], ['data-animate' => true])) ?>>
         <div <?= htmlAttributes($layout['inner_attributes']) ?>>
             <div class="row row-collapse" id="<?= e($layout['ids'][2]) ?>">
-                <div id="<?= e($layout['ids'][3]) ?>" class="col center-maxwidth-50 small-12 large-12" data-animate="fadeInLeft">
+                <div id="<?= e($layout['ids'][3]) ?>" class="col center-maxwidth-50 small-12 large-12">
                     <div class="col-inner">
                         <div id="<?= e($layout['ids'][4]) ?>" class="text dtsubtitle">
                             <p><?= e($slide['subtitle']) ?></p>

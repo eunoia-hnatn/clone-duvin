@@ -1,4 +1,67 @@
 .header-search-form .searchform-wrapper, .header-search-form .searchform { position: relative; }
+.header-search-form.search-form { width: clamp(180px, 20vw, 300px); min-width: 0; }
+.header-search-form .header-search-form-wrapper,
+.header-search-form .searchform-wrapper,
+#search-lightbox .searchform-wrapper { width: 100%; min-width: 0; }
+.header-search-form .searchform .flex-row,
+#search-lightbox .searchform .flex-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--duvin-sand-300);
+  border-radius: 24px;
+  background: #f7f7f7;
+}
+.header-search-form .searchform:focus-within .flex-row,
+#search-lightbox .searchform:focus-within .flex-row { outline: 2px solid var(--duvin-red-900); outline-offset: 2px; }
+.header-search-form .searchform .flex-grow,
+#search-lightbox .searchform .flex-grow { flex: 1 1 auto; min-width: 0; }
+.header-search-form .searchform .flex-col:last-child,
+#search-lightbox .searchform .flex-col:last-child { flex: 0 0 44px; min-width: 44px; margin-left: 0; }
+.header-search-form .searchform .search-field,
+#search-lightbox .searchform .search-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+  padding: 0 12px 0 16px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+  color: var(--duvin-charcoal-900) !important;
+  font-size: 16px !important;
+}
+.header-search-form .search-field::placeholder,
+#search-lightbox .search-field::placeholder { color: var(--duvin-charcoal-600); opacity: 1; }
+.header-search-form .search-field:focus,
+#search-lightbox .search-field:focus { box-shadow: none; outline: none; }
+.header-search-form .searchform-wrapper .ux-search-submit,
+#search-lightbox .ux-search-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  color: var(--duvin-charcoal-900) !important;
+  line-height: 1;
+}
+.header-search-form .searchform-wrapper .ux-search-submit:hover,
+#search-lightbox .ux-search-submit:hover { background: var(--duvin-cream-200) !important; color: var(--duvin-red-900) !important; }
+.header-search-form .ux-search-submit i,
+#search-lightbox .ux-search-submit i { display: block; position: static; margin: 0; font-size: 18px; line-height: 1; }
 /* Selector thứ hai thắng rule vendor `.header .search-form .live-search-results` (nền trắng 95% làm lộ menu phía sau). */
 .live-search-results:not([hidden]),
 .header .search-form .live-search-results:not([hidden]) {
@@ -52,7 +115,7 @@
   transition: background-color 180ms ease;
 }
 .duvin-search-message a:hover { background: var(--duvin-red-900); }
-.search-field:focus-visible, .duvin-search-item:focus-visible, .duvin-search-message a:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 2px; }
+.duvin-search-item:focus-visible, .duvin-search-message a:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 2px; }
 @media (max-width: 849px) {
   #search-lightbox .live-search-results:not([hidden]) { position: relative; top: 0; width: 100%; max-height: 48vh; }
 }

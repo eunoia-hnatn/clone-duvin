@@ -1,5 +1,5 @@
 .producer-page { padding: clamp(24px, 4vw, 52px) 0 clamp(64px, 7vw, 112px); background: var(--duvin-cream-50); color: var(--duvin-charcoal-900); }
-.producer-page__inner { width: min(100% - 48px, 1240px); margin-inline: auto; }
+.producer-page__inner { box-sizing: border-box; width: 100%; max-width: var(--duvin-content-width); margin-inline: auto; padding-inline: var(--duvin-page-gutter); }
 .producer-page__crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 28px; color: var(--duvin-charcoal-600); font-size: 14px; line-height: 1.5; }
 .producer-page__crumb a { display: inline-flex; align-items: center; min-height: 44px; color: var(--duvin-red-900); text-decoration: underline; text-underline-offset: 3px; }
 .producer-page__hero {
@@ -40,7 +40,6 @@
 .producer-page .product-small .out-of-stock-label { color: var(--duvin-charcoal-900); font-size: 12px; }
 .producer-page a:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 3px; }
 @media (max-width: 650px) {
-  .producer-page__inner { width: min(100% - 32px, 1240px); }
   .producer-page__hero { grid-template-columns: 1fr; min-height: 0; }
   .producer-page__hero--no-logo { display: block; }
   .producer-page__logo { max-width: 180px; }

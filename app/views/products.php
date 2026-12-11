@@ -26,7 +26,7 @@
 <div class="row row-collapse" id="row-2072426548">
 
 
-	<div id="col-677058388" class="col center-maxwidth-50 medium-12 small-12 large-12" data-animate="fadeInLeft" data-animate-transform="true" data-animate-transition="true" data-animated="true">
+	<div id="col-677058388" class="col center-maxwidth-50 medium-12 small-12 large-12">
 				<div class="col-inner">
 
 

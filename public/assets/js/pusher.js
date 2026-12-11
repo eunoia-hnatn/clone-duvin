@@ -2,9 +2,8 @@
  * Pusher – Scroll-to-top & Nút liên hệ nhanh
  * Vanilla JS, không phụ thuộc thư viện.
  *
- * Nút scroll-to-top hoàn toàn độc lập với menu liên hệ:
- *   - Vị trí cố định (xem pusher.css), không di chuyển khi menu mở/đóng.
- *   - Hiện/ẩn chỉ dựa vào vị trí cuộn (window scroll), không phụ thuộc menu.
+ * Nút scroll-to-top có vị trí cố định; CSS ẩn nút khi menu liên hệ mở.
+ * Trạng thái hiện của nút dựa trên vị trí cuộn.
  */
 (function () {
     'use strict';
@@ -30,7 +29,7 @@
             updateScrollBtn();
 
             scrollBtn.addEventListener('click', function () {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
             });
         }
 
@@ -41,12 +40,16 @@
             widget.classList.add('is-open');
             toggle.setAttribute('aria-expanded', 'true');
             options.setAttribute('aria-hidden', 'false');
+            options.removeAttribute('inert');
+            toggle.setAttribute('aria-label', 'Đóng liên hệ nhanh');
         }
 
         function closeWidget() {
             widget.classList.remove('is-open');
             toggle.setAttribute('aria-expanded', 'false');
             options.setAttribute('aria-hidden', 'true');
+            options.setAttribute('inert', '');
+            toggle.setAttribute('aria-label', 'Mở liên hệ nhanh');
         }
 
         toggle.addEventListener('click', function (e) {

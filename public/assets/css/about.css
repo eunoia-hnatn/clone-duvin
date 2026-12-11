@@ -20,7 +20,8 @@
 }
 
 #banner-751263463 {
-  padding-top: 85%;
+  height: var(--duvin-hero-height);
+  padding-top: 0 !important;
 }
 #banner-751263463 .banner-bg img {
   object-position: 66% 72%;
@@ -29,6 +30,15 @@
 #section_976845703 {
   padding-top: 0px;
   padding-bottom: 0px;
+}
+#section_976845703 .full-50center-col > .col-inner { box-sizing: border-box; min-height: var(--duvin-hero-height); display: flex; flex-direction: column; justify-content: center; padding-block: clamp(24px, 4vw, 56px); padding-left: max(var(--duvin-page-gutter), calc((100vw - var(--duvin-content-width)) / 2 + var(--duvin-page-gutter))); padding-right: var(--duvin-page-gutter); }
+#section_976845703 .center-maxwidth-50 > .col-inner { width: 100%; max-width: 560px; margin-inline: auto; }
+#section_976845703 .dtile h2 { font-size: var(--duvin-hero-title); line-height: 1.15; }
+#section_976845703 .dtsubtitle p { font-size: 0.8125rem; }
+#section_976845703 .p-zero-margin p { font-size: var(--duvin-hero-copy); line-height: 1.6; }
+@media (max-width: 849px) {
+  #section_976845703 .full-50center-col > .col-inner { min-height: 0; }
+  #banner-751263463 { height: 300px; }
 }
 
 #text-1172040521 {
@@ -453,14 +463,14 @@
 
 /* Trusted Partners Section Container & Workshop Slider */
 #row-1112239965 {
-  max-width: 1220px !important;
+  max-width: var(--duvin-content-width) !important;
   margin-left: auto !important;
   margin-right: auto !important;
   margin-bottom: 25px !important;
-  padding-left: 15px !important;
-  padding-right: 15px !important;
+  padding-inline: 0 !important;
   box-sizing: border-box !important;
 }
+#row-1112239965 > .col { padding-inline: 0; }
 
 /* Breadcrumbs - Harmonized typography & neutral palette */
 .rank-math-breadcrumb,

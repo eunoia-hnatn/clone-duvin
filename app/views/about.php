@@ -373,7 +373,7 @@
 	</div>
 	
 
-<div class="row row-collapse row-full-width" id="row-558861169">
+<div class="row row-collapse" id="row-558861169">
 
 
 	<div id="col-1225831563" class="col overflow-colright-slider small-12 large-12" data-animate="fadeInRight">

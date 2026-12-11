@@ -11,7 +11,31 @@
 		initSidebarMenuTabs();
 		initSmoothScroll();
 		lazyLoadImages();
+		initReveal();
 	});
+
+	function initReveal() {
+		const candidates = document.querySelectorAll('#main [data-animate], #main .product-small.box');
+		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const observer = candidates.length && !reduced && window.IntersectionObserver
+			? new window.IntersectionObserver(entries => {
+				entries.forEach(entry => {
+					if (!entry.isIntersecting) return;
+					entry.target.classList.add('is-visible');
+					observer.unobserve(entry.target);
+				});
+			}, { rootMargin: '0px 0px 40px 0px', threshold: 0.08 })
+			: null;
+		candidates.forEach(node => {
+			// The old theme animation waits for a scroll event and can leave content invisible.
+			node.removeAttribute('data-animate');
+			node.style?.removeProperty('opacity');
+			node.style?.removeProperty('transform');
+			if (!observer || node.closest('.home-mainslider') || node.getBoundingClientRect().top < window.innerHeight) return;
+			node.classList.add('duvin-reveal');
+			observer.observe(node);
+		});
+	}
 
 	/* ============================================================================
 	   Hero Slider
