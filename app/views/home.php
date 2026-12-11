@@ -60,7 +60,7 @@
 
 	<div id="text-1062957703" class="text dtile">
 
-<h2><?php foreach ($home['copy']['brands_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : '<br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
+<h2><?php foreach ($home['copy']['brands_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
 
 	</div>
 
@@ -108,7 +108,7 @@
 <?php endforeach; ?></div></div>
 	<div id="text-271047807" class="text dtsubtitle">
 
-<p><?php foreach ($home['copy']['regions_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : '<br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
+<p><?php foreach ($home['copy']['regions_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
 			</div>
 
 <a href="/danh-muc/wine" class="button white is-outline choosetype-seemore" >
@@ -191,12 +191,12 @@
 
 	<div id="text-2557870156" class="text dtsubtitle">
 
-<p><?php foreach ($home['copy']['gifts_eyebrow'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : '<br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
+<p><?php foreach ($home['copy']['gifts_eyebrow'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
 			</div>
 
 	<div id="text-143498331" class="text dtile">
 
-<h2><?php foreach ($home['copy']['gifts_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : '<br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
+<h2><?php foreach ($home['copy']['gifts_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
 
 	</div>
 

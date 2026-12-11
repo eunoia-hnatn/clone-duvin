@@ -8,7 +8,7 @@
                             <p><?= e($slide['subtitle']) ?></p>
                         </div>
                         <div id="<?= e($layout['ids'][5]) ?>" class="text dtile hero-slide-heading <?= $layout['light_heading'] ? 'hero-slide-heading--light' : '' ?>">
-                            <h2><?php foreach ($slide['title_lines'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : '<br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
+                            <h2><?php foreach ($slide['title_lines'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
                         </div>
                         <p><?= e($slide['description']) ?></p>
                         <a href="<?= e($slide['button_url']) ?>" <?= htmlAttributes($layout['link_attributes'][0]) ?>>

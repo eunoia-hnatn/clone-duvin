@@ -2540,46 +2540,71 @@ body {
   height: 100%;
 }
 
-/* Right half: neatly positioned wine bottle */
+/* Full-card image with a dark overlay beneath the copy. */
 .homeslider-whisky-range .banner-bg {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 44% !important;
+  inset: 0;
+  left: 0 !important;
   right: 0 !important;
-  width: 56% !important;
+  width: 100% !important;
   height: 100% !important;
+  z-index: 0;
   pointer-events: none;
 }
 
 .homeslider-whisky-range .banner-bg img {
+  position: absolute;
+  inset: 0;
   width: 100% !important;
   height: 100% !important;
-  object-fit: contain !important;
+  object-fit: cover !important;
   object-position: center center !important;
-  padding: 35px 25px 35px 5px !important;
+  padding: 0 !important;
   display: block !important;
   transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
+.homeslider-whisky-range .banner-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgb(43 38 34 / 94%) 0%, rgb(43 38 34 / 82%) 58%, rgb(43 38 34 / 70%) 100%);
+}
+
+.homeslider-whisky-range .banner-layers {
+  position: relative;
+  z-index: 1;
+}
+
 .homeslider-whisky-range .banner.has-hover:hover .banner-bg img {
-  transform: scale(1.04) translateY(-2px);
+  transform: scale(1.04);
 }
 
-/* Left half: price title & CTA button */
-.homeslider-whisky-range .text-box {
+@media (prefers-reduced-motion: reduce) {
+  .homeslider-whisky-range .banner-bg img {
+    transition: none;
+  }
+
+  .homeslider-whisky-range .banner.has-hover:hover .banner-bg img {
+    transform: none;
+  }
+}
+
+/* Copy sits over the image. */
+.homeslider-whisky-range .price-slide-banner .text-box {
   width: auto !important;
-  max-width: 44% !important;
+  max-width: calc(100% - 72px) !important;
 }
 
-.homeslider-whisky-range .slider-whisky-pricerange-title {
+.homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-title {
   position: absolute;
   top: 40px !important;
   left: 36px !important;
   right: auto !important;
   bottom: auto !important;
   width: auto !important;
-  max-width: 44% !important;
+  max-width: calc(100% - 72px) !important;
   z-index: 5;
   pointer-events: auto;
 }
@@ -2589,19 +2614,19 @@ body {
   font-size: 1.75rem !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
-  color: var(--text-primary, #2B2622) !important;
+  color: #FFFFFF !important;
   letter-spacing: -0.01em;
   margin-bottom: 0 !important;
 }
 
-.homeslider-whisky-range .slider-whisky-pricerange-btn {
+.homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-btn {
   position: absolute;
   bottom: 40px !important;
   top: auto !important;
   left: 36px !important;
   right: auto !important;
   width: auto !important;
-  max-width: 44% !important;
+  max-width: calc(100% - 72px) !important;
   z-index: 5;
   pointer-events: auto;
 }
@@ -2647,29 +2672,20 @@ body {
     margin-right: 18px;
   }
 
-  .homeslider-whisky-range .banner-bg {
-    left: 44% !important;
-    width: 56% !important;
-  }
-
-  .homeslider-whisky-range .banner-bg img {
-    padding: 25px 20px 25px 0 !important;
-  }
-
-  .homeslider-whisky-range .slider-whisky-pricerange-title {
+  .homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-title {
     top: 30px !important;
     left: 28px !important;
-    max-width: 44% !important;
+    max-width: calc(100% - 56px) !important;
   }
 
   .homeslider-whisky-range .slider-whisky-pricerange-title h2 {
     font-size: 1.45rem !important;
   }
 
-  .homeslider-whisky-range .slider-whisky-pricerange-btn {
+  .homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-btn {
     bottom: 30px !important;
     left: 28px !important;
-    max-width: 44% !important;
+    max-width: calc(100% - 56px) !important;
   }
 
   .homeslider-whisky-range .slider-whisky-pricerange-btn .button {
@@ -2719,20 +2735,14 @@ body {
     transform: none !important;
   }
 
-  .homeslider-whisky-range .banner-bg {
-    left: 44% !important;
-    width: 56% !important;
-    height: 100% !important;
+  .homeslider-whisky-range .price-slide-banner .text-box {
+    max-width: calc(100% - 40px) !important;
   }
 
-  .homeslider-whisky-range .banner-bg img {
-    padding: 22px 14px 22px 0 !important;
-  }
-
-  .homeslider-whisky-range .slider-whisky-pricerange-title {
+  .homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-title {
     top: 24px !important;
     left: 20px !important;
-    max-width: 44% !important;
+    max-width: calc(100% - 40px) !important;
     z-index: 5 !important;
   }
 
@@ -2741,11 +2751,11 @@ body {
     line-height: 1.2 !important;
   }
 
-  .homeslider-whisky-range .slider-whisky-pricerange-btn {
+  .homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-btn {
     bottom: 24px !important;
     top: auto !important;
     left: 20px !important;
-    max-width: 44% !important;
+    max-width: calc(100% - 40px) !important;
     z-index: 5 !important;
     display: block !important;
     visibility: visible !important;
