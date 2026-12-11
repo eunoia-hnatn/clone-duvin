@@ -1,16 +1,20 @@
-<div id="shop-sidebar" class="sidebar-inner col-inner">
-    <aside id="text-3" class="widget widget_text"><span class="widget-title shop-sidebar">Lọc sản phẩm</span><div class="is-divider small"></div><div class="textwidget"></div></aside>
-    <?php foreach ($filters as $filter): ?>
-    <aside id="<?= e($filter['id']) ?>" class="<?= e($filter['class']) ?>">
-        <span class="widget-title shop-sidebar"><?= e($filter['title']) ?></span><div class="is-divider small"></div>
-        <ul class="woocommerce-widget-layered-nav-list">
-            <?php foreach ($filter['options'] as $option): ?>
-            <li class="woocommerce-widget-layered-nav-list__item wc-layered-nav-term">
-                <a rel="nofollow" href="<?= e($option['url']) ?>"><?= e($option['label']) ?></a>
-                <?php if ($option['count'] !== null): ?><span class="count">(<?= (int) $option['count'] ?>)</span><?php endif; ?>
-            </li>
-            <?php endforeach; ?>
-        </ul>
-    </aside>
-    <?php endforeach; ?>
-</div>
+<aside id="shop-sidebar" class="catalog-sidebar" aria-label="Lọc sản phẩm">
+    <div class="catalog-sidebar__heading"><h2>Lọc sản phẩm</h2><button type="button" class="catalog-sidebar__close" data-filter-close aria-label="Đóng bộ lọc"><span aria-hidden="true">×</span></button></div>
+    <form id="catalog-filter-form" method="get">
+        <?php if ($sort === 'name'): ?><input type="hidden" name="sort" value="name"><?php endif; ?>
+        <?php if ($selectedFilters['s'] !== ''): ?><input type="hidden" name="s" value="<?= e($selectedFilters['s']) ?>"><?php endif; ?>
+        <?php foreach ($filterChoices as $key => $group): ?>
+            <?php if ($group['options'] === []): continue; endif; ?>
+            <fieldset class="catalog-filter-group" data-filter-group="<?= e($key) ?>">
+                <legend><?= e($group['title']) ?></legend>
+                <?php foreach ($group['options'] as $option): ?>
+                    <?php if ($key === 'region' && $selectedFilters['country'] && !in_array($option['country_slug'], $selectedFilters['country'], true)) continue; ?>
+                    <label><input type="checkbox" name="<?= e($key) ?>[]" value="<?= e($option['slug']) ?>" data-country="<?= e($option['country_slug'] ?? '') ?>"<?= in_array($option['slug'], $selectedFilters[$key] ?? [], true) ? ' checked' : '' ?>><span><?= e($option['name']) ?></span></label>
+                <?php endforeach; ?>
+            </fieldset>
+        <?php endforeach; ?>
+        <?php if (!$isGiftCategory): ?><fieldset class="catalog-filter-group"><legend>Bộ sưu tập</legend><label><input type="checkbox" name="rare[]" value="1"<?= $selectedFilters['rare'] ? ' checked' : '' ?>><span>Old &amp; Rare</span></label></fieldset><?php endif; ?>
+        <a class="catalog-filter-reset" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa tất cả bộ lọc</a>
+    </form>
+</aside>
+<div class="catalog-filter-backdrop" data-filter-close hidden></div>

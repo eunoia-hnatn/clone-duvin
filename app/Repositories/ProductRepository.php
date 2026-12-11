@@ -9,6 +9,70 @@ final class ProductRepository extends BaseRepository
      */
     public function all(): array
     {
+        return $this->filtered();
+    }
+
+    /** @param array<string, array<int, string>|string> $filters */
+    public function filtered(array $filters = [], ?array $category = null, string $sort = 'featured'): array
+    {
+        $conditions = ['p.is_active = 1'];
+        $params = [];
+        $columns = [
+            'wine_type' => ['t_type', 'wine_type'],
+            'country' => ['t_country', 'country'],
+            'region' => ['t_region', 'region'],
+            'producer' => ['t_prod', 'producer'],
+        ];
+        foreach ($columns as $key => [$alias, $type]) {
+            $values = array_values(array_unique(array_filter((array) ($filters[$key] ?? []), 'is_string')));
+            if ($values === []) continue;
+            $holders = [];
+            foreach ($values as $i => $value) {
+                $holder = $key . $i;
+                $holders[] = ':' . $holder;
+                $params[$holder] = $value;
+            }
+            $conditions[] = "$alias.type = '$type' AND $alias.slug IN (" . implode(',', $holders) . ')';
+        }
+        $grapes = array_values(array_unique(array_filter((array) ($filters['grape'] ?? []), 'is_string')));
+        if ($grapes !== []) {
+            $holders = [];
+            foreach ($grapes as $i => $value) {
+                $holder = 'grape' . $i;
+                $holders[] = ':' . $holder;
+                $params[$holder] = $value;
+            }
+            $conditions[] = "EXISTS (SELECT 1 FROM product_vintages vg JOIN product_vintage_grapes pvg ON pvg.vintage_id = vg.id JOIN taxonomies tg ON tg.id = pvg.grape_id WHERE vg.product_id = p.id AND vg.is_active = 1 AND tg.type = 'grape' AND tg.slug IN (" . implode(',', $holders) . '))';
+        }
+        foreach (['gift_recipient', 'gift_occasion', 'gift_box'] as $type) {
+            $values = array_values(array_unique(array_filter((array) ($filters[$type] ?? []), 'is_string')));
+            if ($values === []) continue;
+            $holders = [];
+            foreach ($values as $i => $value) {
+                $holder = $type . $i;
+                $holders[] = ':' . $holder;
+                $params[$holder] = $value;
+            }
+            $conditions[] = "EXISTS (SELECT 1 FROM product_gift_taxonomies pgt JOIN taxonomies gt ON gt.id = pgt.taxonomy_id WHERE pgt.product_id = p.id AND gt.type = '$type' AND gt.is_active = 1 AND gt.slug IN (" . implode(',', $holders) . '))';
+        }
+        if (in_array('1', (array) ($filters['rare'] ?? []), true)) $conditions[] = 'p.is_rare = 1';
+        $search = trim((string) ($filters['s'] ?? ''));
+        if ($search !== '') {
+            $conditions[] = "(p.name LIKE :search ESCAPE '!' OR p.sku LIKE :search ESCAPE '!')";
+            $params['search'] = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
+        }
+        $slug = (string) ($category['slug'] ?? '');
+        if ($slug !== '' && !in_array($slug, ['all', 'san-pham', 'wine'], true)) {
+            if ($slug === 'old-rare') $conditions[] = 'p.is_rare = 1';
+            elseif (isset($category['id'])) {
+                $type = (string) ($category['type'] ?? '');
+                $column = ['wine_type' => 'wine_type_id', 'country' => 'country_id', 'region' => 'region_id', 'producer' => 'producer_id'][$type] ?? null;
+                $conditions[] = $column === null ? '1 = 0' : "p.$column = :category_id";
+                if ($column !== null) $params['category_id'] = (int) $category['id'];
+            } else $conditions[] = '1 = 0';
+        }
+        $where = implode(' AND ', $conditions);
+        $order = $sort === 'name' ? 'p.name ASC, p.id ASC' : 'p.is_featured DESC, p.display_order ASC, p.id ASC';
         $sql = "
             SELECT p.id, p.sku, p.name, p.slug, p.primary_image AS image,
                    p.short_description, p.full_description, p.storage_advice, p.target_audience,
@@ -43,11 +107,11 @@ final class ProductRepository extends BaseRepository
                 ORDER BY pv.vintage_year DESC, pv.id ASC
                 LIMIT 1
             )
-            WHERE p.is_active = 1
-            ORDER BY p.display_order ASC, p.id ASC
+            WHERE {$where}
+            ORDER BY {$order}
         ";
 
-        $rows = $this->fetchAll($sql);
+        $rows = $this->fetchAll($sql, $params);
         return $this->formatProducts($rows);
     }
 
@@ -117,68 +181,7 @@ final class ProductRepository extends BaseRepository
 
     public function forCategory(array $category): array
     {
-        if (!empty($category['product_slugs'])) {
-            return $this->findMany($category['product_slugs']);
-        }
-
-        $slug = $category['slug'] ?? '';
-        if ($slug === '' || $slug === 'all' || $slug === 'san-pham') {
-            return $this->all();
-        }
-
-        $whereExtra = $slug === 'old-rare'
-            ? 'p.is_rare = 1'
-            : '(t_type.slug = :slug_type OR t_country.slug = :slug_country OR t_prod.slug = :slug_prod OR t_region.slug = :slug_region)';
-        $params = $slug === 'old-rare'
-            ? []
-            : [
-                'slug_type'    => $slug,
-                'slug_country' => $slug,
-                'slug_prod'    => $slug,
-                'slug_region'  => $slug,
-            ];
-
-        $sql = "
-            SELECT p.id, p.sku, p.name, p.slug, p.primary_image AS image,
-                   p.short_description, p.full_description, p.storage_advice, p.target_audience,
-                   p.display_order, p.is_featured, p.is_rare, p.is_active,
-                   COALESCE(t_type.name, 'WINE') AS category_label,
-                   COALESCE(t_type.slug, 'wine') AS category_slug,
-                   CASE WHEN t_type.slug = 'bo-qua-tang' THEN 'gift' ELSE 'wine' END AS type,
-                   t_prod.name AS producer,
-                   t_country.name AS country,
-                   t_region.name AS region,
-                   t_class.name AS classification,
-                   v.id AS vintage_id,
-                   COALESCE(v.price, 0) AS price,
-                   v.original_price,
-                   v.vintage_year AS vintage,
-                   v.alcohol_abv AS abv,
-                   COALESCE(v.volume, '750ml') AS volume,
-                   COALESCE(v.color, '') AS taste_color,
-                   COALESCE(v.aroma, '') AS taste_aroma,
-                   COALESCE(v.palate, '') AS taste_palate,
-                   COALESCE(v.finish, '') AS taste_finish,
-                   COALESCE(v.in_stock, 1) AS in_stock
-            FROM products p
-            LEFT JOIN taxonomies t_type ON p.wine_type_id = t_type.id
-            LEFT JOIN taxonomies t_prod ON p.producer_id = t_prod.id
-            LEFT JOIN taxonomies t_country ON p.country_id = t_country.id
-            LEFT JOIN taxonomies t_region ON p.region_id = t_region.id
-            LEFT JOIN taxonomies t_class ON p.classification_id = t_class.id
-            LEFT JOIN product_vintages v ON v.id = (
-                SELECT pv.id FROM product_vintages pv
-                WHERE pv.product_id = p.id AND pv.is_active = 1
-                ORDER BY pv.vintage_year DESC, pv.id ASC
-                LIMIT 1
-            )
-            WHERE p.is_active = 1
-              AND {$whereExtra}
-            ORDER BY p.display_order ASC, p.id ASC
-        ";
-
-        $rows = $this->fetchAll($sql, $params);
-        return $this->formatProducts($rows);
+        return $this->filtered([], $category);
     }
 
     /**

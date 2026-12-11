@@ -1,4 +1,4 @@
-<div class="product-small col has-hover product type-product <?= $cardProduct['in_stock'] ? 'instock' : 'out-of-stock outofstock' ?> has-post-thumbnail shipping-taxable product-type-simple">
+<div class="product-small col has-hover product type-product <?= $cardProduct['in_stock'] ? 'instock' : 'out-of-stock outofstock' ?> has-post-thumbnail shipping-taxable product-type-simple" data-catalog-card data-name="<?= e($cardProduct['name']) ?>" data-sku="<?= e($cardProduct['sku']) ?>" data-type="<?= e($cardProduct['category_slug']) ?>" data-country="<?= e($cardProduct['country']) ?>" data-region="<?= e($cardProduct['region']) ?>" data-producer="<?= e($cardProduct['producer']) ?>" data-grape="<?= e($cardProduct['grape']) ?>" data-rare="<?= $cardProduct['is_rare'] ? '1' : '0' ?>" data-featured="<?= $cardProduct['is_featured'] ? '1' : '0' ?>" data-order="<?= (int)$cardProduct['display_order'] ?>">
     <div class="col-inner">
         <div class="badge-container absolute left top z-1"></div>
         <div class="product-small box">

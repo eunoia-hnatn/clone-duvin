@@ -49,6 +49,14 @@
         select.addEventListener('change', () => {
             const vintage = vintages.find(item => item.year === select.value);
             if (!vintage) return;
+            root.dataset.productVintage = vintage.year;
+            root.querySelectorAll('[data-product-vintage]').forEach(element => {
+                element.dataset.productVintage = vintage.year;
+            });
+            root.querySelectorAll('[data-consult-channel]').forEach(element => {
+                delete element.dataset.copyFallbackReady;
+            });
+            document.getElementById('copy-fallback')?.setAttribute('hidden', '');
             root.querySelectorAll('[data-vintage]').forEach(element => {
                 const key = element.dataset.vintage;
                 if (Object.prototype.hasOwnProperty.call(vintage, key)) {
@@ -62,48 +70,85 @@
         });
     }
 
-    // Share button handler
-    const shareButton = document.getElementById('share-product');
-    if (shareButton) {
-        shareButton.addEventListener('click', async () => {
-            const url = window.location.href;
-            let copied = false;
-            if (navigator.clipboard && window.isSecureContext) {
-                try {
-                    await navigator.clipboard.writeText(url);
-                    copied = true;
-                } catch (err) {}
-            }
-            if (!copied) {
-                const field = document.createElement('textarea');
-                field.value = url;
-                field.setAttribute('aria-label', 'Liên kết sản phẩm');
-                field.style.cssText = 'position:fixed;left:-9999px;top:0';
-                document.body.appendChild(field);
-                field.select();
-                try {
-                    copied = document.execCommand('copy');
-                } catch (err) {
-                    copied = false;
-                }
-                field.remove();
-                shareButton.focus();
-            }
-            const fallback = document.getElementById('copy-fallback');
-            const input = document.getElementById('product-link');
+    const productUrl = () => window.location.origin + window.location.pathname;
+    const consultationText = () => [
+        'Tôi muốn hỏi mua: ' + (root?.dataset.productName || ''),
+        'SKU: ' + (root?.dataset.productSku || ''),
+        'Niên vụ: ' + (root?.dataset.productVintage || ''),
+        'Link sản phẩm: ' + productUrl()
+    ].join('\n');
+    const showCopyFallback = value => {
+        const fallback = document.getElementById('copy-fallback');
+        const field = document.getElementById('product-link');
+        if (!fallback || !field) return;
+        fallback.hidden = false;
+        field.value = value;
+        field.focus();
+        field.select();
+    };
+    const copyText = async value => {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(value);
+                return true;
+            } catch (err) {}
+        }
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.className = 'pdp-copy-temp';
+        field.setAttribute('aria-label', 'Nội dung sao chép');
+        document.body.appendChild(field);
+        field.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch (err) {}
+        field.remove();
+        return copied;
+    };
+
+    document.getElementById('share-product')?.addEventListener('click', async () => {
+        const value = productUrl();
+        if (await copyText(value)) {
+            document.getElementById('copy-fallback')?.setAttribute('hidden', '');
+            showToast('Đã sao chép liên kết sản phẩm.');
+        } else {
+            showCopyFallback(value);
+            showToast('Vui lòng sao chép liên kết trong ô bên dưới.');
+        }
+    });
+
+    document.getElementById('copy-consultation')?.addEventListener('click', async () => {
+        const value = consultationText();
+        if (await copyText(value)) {
+            document.getElementById('copy-fallback')?.setAttribute('hidden', '');
+            showToast('Đã sao chép thông tin hỏi mua.');
+        } else {
+            showCopyFallback(value);
+            showToast('Vui lòng sao chép thông tin trong ô bên dưới.');
+        }
+    });
+
+    document.querySelectorAll('[data-consult-channel]').forEach(link => {
+        link.addEventListener('click', async event => {
+            if (link.dataset.copyFallbackReady === '1') return;
+            event.preventDefault();
+            const destination = link.href;
+            const value = consultationText();
+            const copying = copyText(value);
+            const tab = window.open('about:blank', '_blank');
+            if (tab) tab.opener = null;
+            const copied = await copying;
             if (copied) {
-                if (fallback) fallback.hidden = true;
-                showToast('Đã sao chép liên kết sản phẩm vào bộ nhớ tạm!');
+                document.getElementById('copy-fallback')?.setAttribute('hidden', '');
+                showToast('Đã sao chép thông tin. Hãy dán vào cuộc trò chuyện.');
+                if (tab) tab.location.replace(destination);
+                else window.location.assign(destination);
             } else {
-                if (fallback && input) {
-                    fallback.hidden = false;
-                    input.value = url;
-                    input.focus();
-                    input.select();
-                }
-                showToast('Vui lòng sao chép liên kết hiển thị bên dưới giá.');
+                tab?.close();
+                showCopyFallback(value);
+                link.dataset.copyFallbackReady = '1';
+                showToast('Hãy sao chép nội dung trong ô, rồi bấm lại kênh tư vấn để dán.');
             }
         });
-    }
+    });
 })();
 

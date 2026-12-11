@@ -6,6 +6,13 @@ final class SiteRepository extends BaseRepository
 {
     private ?array $settingsCache = null;
 
+    public function personalizedService(): array
+    {
+        $row = $this->fetch("SELECT payload FROM home_sections WHERE section_group = 'content' AND section_key = 'personalized_service' AND is_active = 1 LIMIT 1");
+        $content = json_decode((string) ($row['payload'] ?? ''), true);
+        return is_array($content) ? $content : [];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -37,6 +44,12 @@ final class SiteRepository extends BaseRepository
             ORDER BY display_order ASC, name ASC
         ");
 
+        $grapes = $this->fetchAll("
+            SELECT name, slug FROM taxonomies
+            WHERE type = 'grape' AND is_active = 1
+            ORDER BY display_order ASC, name ASC LIMIT 12
+        ");
+
         $wineChildren = array_map(static fn (array $t): array => [
             'attributes' => ['class' => 'menu-item menu-item-type-taxonomy'],
             'link_attributes' => ['class' => '', 'href' => '/danh-muc/' . $t['slug']],
@@ -54,6 +67,13 @@ final class SiteRepository extends BaseRepository
         $menusConfig = $this->fetchJsonSetting('site_menus', []);
 
         return [
+            'contact' => $contact,
+            'wine_mega' => [
+                'Loại vang' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $wineTypes),
+                'Quốc gia' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $countries),
+                'Nhà sản xuất' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $producers),
+                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham?grape=' . rawurlencode($t['slug'])], $grapes),
+            ],
             'menus' => [
                 'header_contact' => [
                     [
@@ -171,7 +191,7 @@ final class SiteRepository extends BaseRepository
                 'working_hours'   => (string) ($kv['working_hours'] ?? 'Thứ 2 - Chủ Nhật: 9h00 - 22h00'),
             ],
             'catalog' => [
-                'show_price' => ($kv['catalog_show_price'] ?? '0') === '1',
+                'show_price' => false,
                 'price_note' => (string) ($kv['price_note'] ?? 'Liên hệ Duvin để nhận tư vấn và báo giá chi tiết.'),
             ],
         ];

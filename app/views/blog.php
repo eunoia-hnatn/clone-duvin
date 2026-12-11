@@ -190,12 +190,12 @@ Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, qu
             <?php if ($pageNumber === $pagination['page']): ?>
             <span aria-current="page" class="page-number current"><?= $pageNumber ?></span>
             <?php else: ?>
-            <a class="page-number" href="<?= $pageNumber === 1 ? '/kien-thuc-whisky' : '/kien-thuc-whisky/page/' . $pageNumber ?>"><?= $pageNumber ?></a>
+            <a class="page-number" href="<?= $pageNumber === 1 ? '/kien-thuc-ruou-vang' : '/kien-thuc-ruou-vang/page/' . $pageNumber ?>"><?= $pageNumber ?></a>
             <?php endif; ?>
         </li>
         <?php endfor; ?>
         <?php if ($pagination['page'] < $pagination['pages']): ?>
-        <li><a aria-label="Next" class="next page-number" href="/kien-thuc-whisky/page/<?= $pagination['page'] + 1 ?>"><i class="icon-angle-right"></i></a></li>
+        <li><a aria-label="Next" class="next page-number" href="/kien-thuc-ruou-vang/page/<?= $pagination['page'] + 1 ?>"><i class="icon-angle-right"></i></a></li>
         <?php endif; ?>
     </ul>
 </nav>

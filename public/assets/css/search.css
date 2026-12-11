@@ -1,0 +1,63 @@
+.header-search-form .searchform-wrapper, .header-search-form .searchform { position: relative; }
+/* Selector thứ hai thắng rule vendor `.header .search-form .live-search-results` (nền trắng 95% làm lộ menu phía sau). */
+.live-search-results:not([hidden]),
+.header .search-form .live-search-results:not([hidden]) {
+  box-sizing: border-box;
+  display: block;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  width: min(480px, calc(100vw - 32px));
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--duvin-cream-50);
+  border: 1px solid var(--duvin-sand-300);
+  border-top: 2px solid var(--duvin-brass-600);
+  box-shadow: 0 16px 32px rgb(43 38 34 / 16%);
+  text-align: left;
+}
+.live-search-results a { color: var(--duvin-charcoal-900) !important; }
+.duvin-search-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-height: 84px;
+  padding: 10px;
+  border-bottom: 1px solid var(--duvin-cream-200);
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+.duvin-search-item:last-child { border-bottom: 0; }
+.duvin-search-item:hover, .duvin-search-item:focus-visible { background: var(--duvin-cream-100); }
+.duvin-search-item img { display: block; width: 64px; height: 64px; object-fit: contain; background: var(--duvin-cream-100); }
+.duvin-search-item strong { display: block; color: var(--duvin-charcoal-900); font-family: var(--duvin-font-heading); font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.duvin-search-item small { display: block; margin-top: 4px; color: var(--duvin-charcoal-600); font-family: var(--duvin-font-body); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.duvin-search-message { padding: 20px 18px; color: var(--duvin-charcoal-900); font-size: 15px; line-height: 1.6; }
+.duvin-search-message a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border: 1px solid var(--duvin-red-600);
+  background: var(--duvin-red-600);
+  color: var(--duvin-cream-50) !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+.duvin-search-message a:hover { background: var(--duvin-red-900); }
+.search-field:focus-visible, .duvin-search-item:focus-visible, .duvin-search-message a:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 2px; }
+@media (max-width: 849px) {
+  #search-lightbox .live-search-results:not([hidden]) { position: relative; top: 0; width: 100%; max-height: 48vh; }
+}
+@media (max-width: 420px) {
+  .duvin-search-item { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 9px 6px; }
+  .duvin-search-item img { width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .duvin-search-item, .duvin-search-message a { transition: none; } }

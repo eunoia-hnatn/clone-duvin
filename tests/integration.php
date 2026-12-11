@@ -59,6 +59,7 @@ $_SERVER['REQUEST_URI'] = '/san-pham/vang-do-chateau-margaux-grand-cru-2018?gift
 $html = capture(static fn () => $controller->show('vang-do-chateau-margaux-grand-cru-2018'));
 verify(str_contains($html, 'src="/assets/images/wine1.jpg" class="wp-post-image'), 'Product image rendered from database');
 verify(str_contains($html, 'Vang Đỏ Château Margaux Grand Cru'), 'Detail uses the selected product name');
+verify(str_contains($html, 'data-product-sku="DEMO-004"') && str_contains($html, 'data-product-vintage="2018"') && str_contains($html, 'data-consult-channel="zalo"') && str_contains($html, 'data-consult-channel="messenger"') && str_contains($html, 'id="copy-consultation"'), 'PDP renders SKU and selected vintage data for consultation controls');
 
 // 5. Controller show - gift detail
 $gift = capture(static fn () => $controller->show('set-qua-tang-doanh-nghiep'));
@@ -102,6 +103,7 @@ verify(str_contains($redWineCategoryHtml, 'Duvin') && strlen($redWineCategoryHtm
 $homeController = new HomeController($home, $brands, $site);
 $homeHtml = capture(static fn () => $homeController->index());
 verify(str_contains($homeHtml, 'Duvin') && strlen($homeHtml) > 1000, 'Home page renders successfully');
+verify(!preg_match('/TỪ\s+\d+\s+TRIỆU/u', $homeHtml) && !str_contains($homeHtml, 'min_price='), 'Home banners do not display price ranges or link to price filters');
 
 $pagesController = new PageController($site, $articles);
 $aboutHtml = capture(static fn () => $pagesController->about());
@@ -109,6 +111,18 @@ verify(str_contains($aboutHtml, 'Duvin') && strlen($aboutHtml) > 500, 'About pag
 
 $founderHtml = capture(static fn () => $pagesController->founder());
 verify(str_contains($founderHtml, 'Duvin') && strlen($founderHtml) > 500, 'Founder page renders');
+
+$serviceContent = $site->personalizedService();
+$serviceHtml = capture(static fn () => $pagesController->personalizedService());
+verify(str_contains($serviceHtml, $serviceContent['services'][0]['title']) && str_contains($serviceHtml, $serviceContent['steps'][0]['title']) && str_contains($serviceHtml, '/assets/css/personalized-service.css?v='), 'Personalized service renders database content and page CSS');
+$_SERVER['REQUEST_URI'] = '/dich-vu-ca-nhan-hoa';
+http_response_code(404);
+$serviceRouteHtml = capture(static function (): void {
+    $router = new Router();
+    require ROOT_PATH . '/routes/web.php';
+    $router->dispatch('GET', '/dich-vu-ca-nhan-hoa');
+});
+verify(http_response_code() === 200 && str_contains($serviceRouteHtml, $serviceContent['title']), 'Personalized service route returns 200 with database content');
 
 $blogHtml = capture(static fn () => $pagesController->blog());
 verify(str_contains($blogHtml, 'Duvin') && strlen($blogHtml) > 500, 'Blog page renders');
@@ -177,9 +191,76 @@ verify(formatPriceLabel(1500000, true) === '1.500.000₫', 'Visible price mode f
 verify(str_contains($listingHtml, 'Liên hệ tư vấn') && !str_contains($listingHtml, '0₫'), 'Listing hides prices and never renders 0₫');
 verify(str_contains($html, 'data-show-price="0"') && str_contains($html, 'Liên hệ tư vấn'), 'PDP hides price by default');
 
+// 16. Server-side catalog filters, search index and navigation
+verify(count($products->filtered(['wine_type' => ['vang-do']])) === 5, 'Backend red-wine filter returns five wines');
+$italian = $products->filtered(['country' => ['y']]);
+verify(count($italian) === 2 && count(array_filter($italian, static fn (array $p): bool => $p['country'] !== 'Ý')) === 0, 'Exact country slug y excludes US wines');
+verify(count($products->filtered(['wine_type' => ['vang-do'], 'country' => ['chile']])) === 2, 'Backend combines filter groups with AND');
+verify(count($products->filtered(['producer' => ['moet-chandon']])) === 1, 'Producer slug resolves Moët & Chandon');
+$sorted = $products->filtered([], null, 'name');
+$sortedNames = array_column($sorted, 'name');
+$expectedNames = $sortedNames;
+sort($expectedNames, SORT_STRING);
+verify($sortedNames === $expectedNames, 'Name sort uses database ascending order');
+verify(count($products->filtered(['country' => ['chile', 'y']])) === 4, 'Multi-select countries use OR within a group');
+verify(count($products->filtered(['grape' => ['primitivo']])) === 1, 'Grape filter matches linked vintage taxonomy');
+verify(count($products->filtered(['region' => ['maipo']])) === 1, 'Region filter matches exact slug');
+verify(count($products->filtered(['rare' => ['1']])) === 1, 'Old & Rare filter uses product flag');
+$giftCategory = $categories->findBySlug('bo-qua-tang');
+verify(count($catalog->filterChoices(true)) === 3, 'Gift filter choices contain recipient, occasion and box taxonomies');
+verify(count($products->filtered(['gift_recipient' => ['doi-tac']], $giftCategory)) === 2, 'Gift recipient filter uses exact taxonomy slug');
+verify(count($products->filtered(['gift_recipient' => ['doi-tac', 'ban-be']], $giftCategory)) === 3, 'Gift filters combine selections within a group with OR');
+verify(array_column($products->filtered(['gift_recipient' => ['doi-tac'], 'gift_occasion' => ['tet'], 'gift_box' => ['hop-giay']], $giftCategory), 'slug') === ['hop-qua-tet'], 'Gift filters combine recipient, occasion and box with AND');
+verify($products->filtered(['gift_recipient' => ['doi-tac'], 'gift_box' => ['hop-da']], $giftCategory) === [], 'Gift filter incompatible groups return zero products');
+$_GET = ['gift_recipient' => ['doi-tac'], 'gift_occasion' => ['tet'], 'gift_box' => ['hop-giay']];
+$_SERVER['REQUEST_URI'] = '/danh-muc/bo-qua-tang?' . http_build_query($_GET);
+$giftFilteredHtml = capture(static fn () => $controller->category('bo-qua-tang'));
+verify(substr_count($giftFilteredHtml, 'data-catalog-card') === 1 && str_contains($giftFilteredHtml, 'name="gift_recipient[]"') && str_contains($giftFilteredHtml, 'name="gift_occasion[]"') && str_contains($giftFilteredHtml, 'name="gift_box[]"') && !str_contains($giftFilteredHtml, 'name="min_price"') && !str_contains($giftFilteredHtml, 'Khoảng giá'), 'Gift page renders taxonomy filters without price filter');
+$_GET['min_price'] = '999999999';
+$_SERVER['REQUEST_URI'] .= '&min_price=999999999';
+$giftPriceHtml = capture(static fn () => $controller->category('bo-qua-tang'));
+verify(substr_count($giftPriceHtml, 'data-catalog-card') === 1, 'Legacy price parameter does not affect gift results');
+$_GET = ['gift_recipient' => ['doi-tac'], 'gift_box' => ['hop-da']];
+$_SERVER['REQUEST_URI'] = '/danh-muc/bo-qua-tang?' . http_build_query($_GET);
+$emptyGiftHtml = capture(static fn () => $controller->category('bo-qua-tang'));
+verify(str_contains($emptyGiftHtml, 'Nhờ Duvin tìm chai') && str_contains($emptyGiftHtml, 'gift_recipient%5B0%5D=doi-tac'), 'Empty gift results retain URL filters and show consultation CTA');
+$redCategory = $categories->findBySlug('vang-do');
+verify(count($products->filtered([], $redCategory)) === 5, 'Category listing uses backend wine type');
+$_GET = ['wine_type' => 'vang-do', 'country' => 'chile'];
+$_SERVER['REQUEST_URI'] = '/san-pham?wine_type=vang-do&country=chile';
+$filteredHtml = capture(static fn () => $controller->index());
+verify(substr_count($filteredHtml, 'data-catalog-card') === 2 && str_contains($filteredHtml, 'của 2 kết quả'), 'Server-rendered URL filter and count agree');
+verify(str_contains($filteredHtml, '>Xóa tất cả</a>'), 'Active filters show the reset-all link');
+$_GET = [];
+$_SERVER['REQUEST_URI'] = '/san-pham';
+$unfilteredHtml = capture(static fn () => $controller->index());
+verify(!str_contains($unfilteredHtml, '>Xóa tất cả</a>'), 'Reset-all link is hidden when no filter is selected');
+$_GET = ['country' => 'missing-country'];
+$_SERVER['REQUEST_URI'] = '/san-pham?country=missing-country';
+$emptyHtml = capture(static fn () => $controller->index());
+verify(str_contains($emptyHtml, 'Chưa tìm thấy chai phù hợp') && str_contains($emptyHtml, 'Nhờ Duvin tìm chai') && str_contains($emptyHtml, 'của 0 kết quả'), 'Zero-result CTA renders from server');
+$_GET = ['country' => 'chile'];
+$_SERVER['REQUEST_URI'] = '/danh-muc/vang-do?country=chile';
+$categoryFilteredHtml = capture(static fn () => $controller->category('vang-do'));
+verify(substr_count($categoryFilteredHtml, 'data-catalog-card') === 2, 'Category URL applies server filters');
+$_GET = [];
+$_SERVER['REQUEST_URI'] = '/san-pham';
+$mega = $site->content()['wine_mega'];
+verify(count($mega) === 4 && array_keys($mega) === ['Loại vang', 'Quốc gia', 'Nhà sản xuất', 'Giống nho'], 'Mega menu has four taxonomy groups');
+verify(array_column($mega['Quốc gia'], 'label') === ['Pháp', 'Ý', 'Chile', 'Mỹ', 'Úc'], 'Mega country group contains only countries');
+verify(count($mega['Giống nho']) > 0, 'Mega grape group is populated');
+verify(substr_count($homeHtml, 'duvin-mega__column') === 4, 'Header renders four mega menu columns');
+$regionChoices = $catalog->filterChoices()['region']['options'];
+verify(count($regionChoices) > 0 && count(array_filter($regionChoices, static fn (array $r): bool => empty($r['country_slug']))) === 0, 'Regions belong to a country');
+$searchService = new SearchService();
+$searchService->invalidate();
+$searchIndex = $searchService->index();
+verify(count($searchIndex) === count($all) && isset($searchIndex[0]['sku'], $searchIndex[0]['name'], $searchIndex[0]['slug']), 'Search index covers active products with required fields');
+
 // 16. Google Sheet 1-way Sync API ([Duvin_v1] 19-column format + ImageUploadService)
 $apiController = new ApiController();
-$secretKey = (string) Config::get('GATEWAY_SECRET_KEY', 'duvin_sync_secret_key_2026');
+$secretKey = 'test-only-placeholder-key';
+Config::set('GATEWAY_SECRET_KEY', $secretKey);
 
 $unauthRes = $apiController->processSheetSync([], 'wrong_secret_key');
 verify($unauthRes['status'] === 401 && ($unauthRes['body']['ok'] ?? true) === false, 'Sheet sync rejects invalid X-Gateway-Key with 401');

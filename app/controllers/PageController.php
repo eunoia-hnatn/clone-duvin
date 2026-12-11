@@ -37,8 +37,23 @@ class PageController extends BaseController
         ]);
     }
 
+    public function personalizedService(): void
+    {
+        $content = $this->site->personalizedService();
+        if ($content === []) {
+            $this->notFound();
+            return;
+        }
+        $this->render('personalized-service', [
+            'pageTitle' => ($content['title'] ?? 'Dịch vụ cá nhân hoá') . ' | Duvin',
+            'pageStyles' => ['/assets/css/personalized-service.css'],
+            'service' => $content,
+            'site' => $this->site->content(),
+        ]);
+    }
+
     /**
-     * Kiến thức Whisky — GET /kien-thuc-whisky
+     * Kiến thức rượu vang — GET /kien-thuc-ruou-vang
      */
     public function blog(int $page = 1): void
     {

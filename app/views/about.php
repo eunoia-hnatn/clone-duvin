@@ -625,7 +625,7 @@
   <div class="banner has-hover" id="banner-1359961902">
           <div class="banner-inner fill">
         <div class="banner-bg fill">
-            <img loading="lazy" decoding="async" width="850" height="1275" src="/assets/images/duvin8.jpg" class="bg attachment-original size-original" alt="dt workshop 7 | DuVin" title="dt workshop 7 | DuVin">
+            <img loading="lazy" decoding="async" width="850" height="1275" src="/assets/images/duvin8.jpg" class="bg attachment-original size-original" alt="Không gian trải nghiệm rượu vang | DuVin" title="Không gian trải nghiệm rượu vang | DuVin">
                     </div>
 		
         <div class="banner-layers container">

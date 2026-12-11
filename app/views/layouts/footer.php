@@ -162,12 +162,12 @@ $footerTel     = $footerContact['hotline'];
 	<div class="sidebar-menu no-scrollbar ">
 
 			<ul class="sidebar-menu-tabs flex nav nav-line-bottom nav-uppercase">
-				<li class="sidebar-menu-tabs__tab active">
+				<li class="sidebar-menu-tabs__tab active" data-tab-target="1">
 					<a class="sidebar-menu-tabs__tab-link" href="#">
 						<span class="sidebar-menu-tabs__tab-text">Giới thiệu</span>
 					</a>
 				</li>
-				<li class="sidebar-menu-tabs__tab">
+				<li class="sidebar-menu-tabs__tab" data-tab-target="2">
 					<a class="sidebar-menu-tabs__tab-link" href="#">
 						<span class="sidebar-menu-tabs__tab-text">Sản phẩm</span>
 					</a>
@@ -175,7 +175,7 @@ $footerTel     = $footerContact['hotline'];
 			</ul>
 
 			<ul class="nav nav-sidebar nav-vertical nav-uppercase" data-tab="1"><?php $menuItems = $site['menus']['footer_0']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
-			<ul class="nav nav-sidebar nav-vertical nav-uppercase hidden" data-tab="2"><?php $menuItems = $site['menus']['footer_1']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
+			<ul class="nav nav-sidebar nav-vertical nav-uppercase hidden" data-tab="2"><li class="mobile-wine-menu"><details><summary>Wine</summary><?php foreach (($site['wine_mega'] ?? []) as $heading => $links): ?><div class="mobile-wine-menu__group"><strong><?= e($heading) ?></strong><?php foreach ($links as $link): ?><a href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a><?php endforeach; ?></div><?php endforeach; ?></details></li><?php $menuItems = $site['menus']['footer_1']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
 
 	</div>
 
@@ -205,6 +205,8 @@ var flatsomeVars = {"theme":{"version":"3.19.6"},"rtl":"","sticky_height":"80","
 <!-- Age Gate 18+ Modal -->
 <?php include __DIR__ . '/../components/age-gate-modal.php'; ?>
 <script src="<?= e(asset('/assets/js/age-gate.js')) ?>" defer></script>
+<script src="<?= e(asset('/assets/js/search-autocomplete.js')) ?>" defer></script>
+<?php foreach ($pageScripts ?? [] as $scriptHref): ?><script src="<?= e(asset((string) $scriptHref)) ?>" defer></script><?php endforeach; ?>
 
 </body>
 </html>

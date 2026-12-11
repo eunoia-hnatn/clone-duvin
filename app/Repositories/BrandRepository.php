@@ -20,7 +20,7 @@ final class BrandRepository extends BaseRepository
             'id'          => (int) $r['id'],
             'name'        => (string) $r['name'],
             'slug'        => (string) $r['slug'],
-            'url'         => '/nha-san-xuat/' . $r['slug'],
+            'url'         => '/danh-muc/' . $r['slug'],
             'description' => (string) ($r['description'] ?? ''),
             'logo'        => (string) ($r['logo'] ?? '/assets/images/brand-placeholder.png'),
             'image'       => [
@@ -48,7 +48,7 @@ final class BrandRepository extends BaseRepository
             'id'          => (int) $row['id'],
             'name'        => (string) $row['name'],
             'slug'        => (string) $row['slug'],
-            'url'         => '/nha-san-xuat/' . $row['slug'],
+            'url'         => '/danh-muc/' . $row['slug'],
             'description' => (string) ($row['description'] ?? ''),
             'logo'        => (string) ($row['logo'] ?? '/assets/images/brand-placeholder.png'),
         ];

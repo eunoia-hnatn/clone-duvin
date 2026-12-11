@@ -8,6 +8,7 @@
 		initSlider();
 		initTabs();
 		initMobileMenu();
+		initSidebarMenuTabs();
 		initSmoothScroll();
 		lazyLoadImages();
 	});
@@ -149,6 +150,32 @@
 				closeMenu();
 			}
 		});
+	}
+
+	/* ============================================================================
+	   Mobile Sidebar Menu Tabs
+	   Mỗi tab khai báo list của nó bằng data-tab-target ↔ ul[data-tab].
+	   Bắt click ở capture phase và chặn lan truyền để handler tab của theme
+	   (flatsome.js, file vendor không sửa) không đảo ngược trạng thái hidden.
+	   ============================================================================ */
+	function initSidebarMenuTabs() {
+		document.addEventListener('click', (event) => {
+			const tab = event.target && event.target.closest ? event.target.closest('.sidebar-menu-tabs__tab[data-tab-target]') : null;
+			if (!tab) return;
+			const menu = tab.closest('.sidebar-menu');
+			if (!menu) return;
+			event.preventDefault();
+			event.stopPropagation();
+			const target = tab.getAttribute('data-tab-target');
+			menu.querySelectorAll('.sidebar-menu-tabs__tab[data-tab-target]').forEach(item => {
+				const active = item === tab;
+				item.classList.toggle('active', active);
+				item.setAttribute('aria-selected', active ? 'true' : 'false');
+			});
+			menu.querySelectorAll('ul.nav-sidebar[data-tab]').forEach(list => {
+				list.classList.toggle('hidden', list.getAttribute('data-tab') !== target);
+			});
+		}, true);
 	}
 
 	/* ============================================================================

@@ -106,4 +106,38 @@ check(() => {
   for (const callback of page.handlers.keydown) callback({key: 'ArrowRight', target: {closest: () => ({})}});
   assert.equal(page.slides.some(slide => slide.classList.contains('slide-active')), false);
 });
+check(() => {
+  // Mobile sidebar tabs: clicking a tab shows exactly its own list (data-tab-target ↔ data-tab)
+  // and stops the event so the theme's tab handler cannot invert the hidden state.
+  const node = (attrs, classes = []) => {
+    const set = new Set(classes);
+    return {
+      attrs,
+      classList: {toggle: (name, on) => (on ? set.add(name) : set.delete(name)), contains: name => set.has(name)},
+      getAttribute(name) { return this.attrs[name] ?? null; },
+      setAttribute(name, value) { this.attrs[name] = value; }
+    };
+  };
+  const tabs = [node({'data-tab-target': '1'}, ['active']), node({'data-tab-target': '2'})];
+  const lists = [node({'data-tab': '1'}), node({'data-tab': '2'}, ['hidden'])];
+  const menu = {querySelectorAll: selector => selector.startsWith('.sidebar-menu-tabs__tab') ? tabs : lists};
+  tabs.forEach(tab => { tab.closest = selector => (selector === '.sidebar-menu' ? menu : null); });
+  const page = run();
+  const click = page.handlers.click.at(-1);
+  let prevented = false;
+  let stopped = false;
+  const event = target => ({target: {closest: () => target}, preventDefault() { prevented = true; }, stopPropagation() { stopped = true; }});
+  click(event(tabs[1]));
+  assert.ok(prevented && stopped);
+  assert.equal(tabs[1].classList.contains('active'), true);
+  assert.equal(tabs[0].classList.contains('active'), false);
+  assert.equal(lists[0].classList.contains('hidden'), true);
+  assert.equal(lists[1].classList.contains('hidden'), false);
+  click(event(tabs[0]));
+  assert.equal(lists[0].classList.contains('hidden'), false);
+  assert.equal(lists[1].classList.contains('hidden'), true);
+  stopped = false;
+  click({target: {closest: () => null}, preventDefault() {}, stopPropagation() { stopped = true; }});
+  assert.equal(stopped, false); // Clicks outside the tabs are untouched.
+});
 console.log('PASS: ' + checks + ' home.js regression checks');

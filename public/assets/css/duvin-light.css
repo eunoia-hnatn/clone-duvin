@@ -3278,3 +3278,8 @@ a.choosetype-seemore:hover {
 }
 
 
+
+/* Shared interaction baseline */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--duvin-brass-600,#9c7a3c);outline-offset:3px}
+a,button,summary,input[type="checkbox"],select{cursor:pointer}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

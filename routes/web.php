@@ -13,6 +13,7 @@ $categoryPath = '[a-z0-9-]+(?:/[a-z0-9-]+)*';
 $router->post('/age-verify', [$ageGate, 'handleVerify']);
 $router->get('/under-18', [$ageGate, 'showUnder18']);
 $router->post('/api/admin/sheet-sync', [$api, 'sheetSync']);
+$router->get('/api/search-index.json', [$api, 'searchIndex']);
 
 // Các route nội dung: chặn khi có cookie `duvin_age_denied=1` (30 phút), còn bình thường render HTML + Modal 18+
 $router->group('/', function (Router $router) use ($home, $products, $pages, $slug, $categoryPath): void {
@@ -29,6 +30,7 @@ $router->group('/', function (Router $router) use ($home, $products, $pages, $sl
     $router->get('/danh-muc/{slug}', [$products, 'category'], ['slug' => $categoryPath]);
     $router->get('/ve-duvin', [$pages, 'about']);
     $router->get('/ve-nha-sang-lap', [$pages, 'founder']);
+    $router->get('/dich-vu-ca-nhan-hoa', [$pages, 'personalizedService']);
     $router->get('/kien-thuc-ruou-vang', [$pages, 'blog']);
     $router->get('/kien-thuc-ruou-vang/page/{page}', static function (string $page) use ($pages): void {
         $pages->blog((int) $page);

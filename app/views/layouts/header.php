@@ -48,6 +48,8 @@
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/legacy-flatsome.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/age-gate.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/pusher.css')) ?>" />
+	<link rel="stylesheet" href="<?= e(asset('/assets/css/mega-menu.css')) ?>" />
+	<link rel="stylesheet" href="<?= e(asset('/assets/css/search.css')) ?>" />
 <?php foreach ($pageStyles ?? [] as $styleHref): ?>
 	<link rel="stylesheet" href="<?= e(asset((string) $styleHref)) ?>" />
 <?php endforeach; ?>
@@ -119,7 +121,7 @@
 	<div class="flex-row relative">
 						<div class="flex-col flex-grow">
 			<label class="screen-reader-text" for="duvin-search-field-0">Tìm kiếm:</label>
-			<input type="search" id="duvin-search-field-0" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" />
+			<input type="search" id="duvin-search-field-0" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" aria-controls="search-results-0" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
 			<input type="hidden" name="post_type" value="product" />
 					</div>
 		<div class="flex-col">
@@ -127,7 +129,7 @@
 				<i class="icon-search" ></i>			</button>
 		</div>
 	</div>
-	<div class="live-search-results text-left z-top"></div>
+	<div id="search-results-0" class="live-search-results text-left z-top" role="region" aria-label="Gợi ý tìm kiếm" hidden></div>
 </form>
 </div>	</div>
 </li>
@@ -152,7 +154,7 @@
 	<div class="flex-row relative">
 						<div class="flex-col flex-grow">
 			<label class="screen-reader-text" for="duvin-search-field-1">Tìm kiếm:</label>
-			<input type="search" id="duvin-search-field-1" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" />
+			<input type="search" id="duvin-search-field-1" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" aria-controls="search-results-1" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
 			<input type="hidden" name="post_type" value="product" />
 					</div>
 		<div class="flex-col">
@@ -160,7 +162,7 @@
 				<i class="icon-search" ></i>			</button>
 		</div>
 	</div>
-	<div class="live-search-results text-left z-top"></div>
+	<div id="search-results-1" class="live-search-results text-left z-top" role="region" aria-label="Gợi ý tìm kiếm" hidden></div>
 </form>
 </div>	</div>
 </li>
@@ -175,7 +177,10 @@
 
 
                         <div class="flex-col hide-for-medium flex-center">
-                <ul class="nav header-nav header-bottom-nav nav-center  nav-size-large nav-spacing-large nav-uppercase"><?php $menuItems = $site['menus']['header_3']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
+                <ul class="nav header-nav header-bottom-nav nav-center nav-size-large nav-spacing-large nav-uppercase">
+                    <?php include __DIR__ . '/../components/mega-menu-wine.php'; ?>
+                    <?php $menuItems = array_slice($site['menus']['header_3'], 1); include __DIR__ . '/../components/menu-items.php'; ?>
+                </ul>
             </div>
 
 

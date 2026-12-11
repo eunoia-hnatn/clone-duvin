@@ -41,7 +41,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . e($path) . '"/></svg>';
 };
 ?>
-<main id="product-detail-view" class="main page-wrapper" data-show-price="<?= $showPrice ? '1' : '0' ?>">
+<main id="product-detail-view" class="main page-wrapper" data-show-price="<?= $showPrice ? '1' : '0' ?>" data-product-name="<?= e($product['name']) ?>" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>">
     <div class="container">
         <!-- Breadcrumbs -->
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -82,8 +82,8 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
 
                 <!-- Fallback Share Box -->
                 <div id="copy-fallback" class="copy-fallback" hidden>
-                    <label for="product-link">Sao chép liên kết trực tiếp:</label>
-                    <input id="product-link" type="text" readonly>
+                    <label for="product-link">Sao chép thủ công thông tin hỏi mua</label>
+                    <textarea id="product-link" rows="5" readonly></textarea>
                 </div>
 
                 <!-- Attributes Grid (7 fields) -->
@@ -139,14 +139,15 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                         <h2>Liên hệ tư vấn &amp; đặt hàng</h2>
                         <div class="buttons">
                             <a class="button alert is-outline lowercase expand productcontact-phone" href="tel:<?= e($contact['hotline'] ?? '+84589598386') ?>">
-                                <span aria-hidden="true">☎</span> <?= e($contact['hotline_display'] ?? '058 959 8386') ?>
+                                Gọi <?= e($contact['hotline_display'] ?? '058 959 8386') ?>
                             </a>
-                            <a class="button alert is-outline lowercase expand productcontact-zalo" href="<?= e($contact['zalo_oa'] ?? 'https://zalo.me/0589598386') ?>" target="_blank" rel="noopener noreferrer">
-                                Zalo tư vấn ↗
+                            <a class="button primary lowercase expand productcontact-zalo" data-consult-channel="zalo" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>" href="<?= e($contact['zalo_oa'] ?? 'https://zalo.me/0589598386') ?>" target="_blank" rel="noopener noreferrer">
+                                Tư vấn qua Zalo
                             </a>
-                            <a class="button alert is-outline lowercase expand productcontact-mess wide" href="<?= e($contact['messenger'] ?? 'https://www.facebook.com/messages/t/DuVinVN') ?>" target="_blank" rel="noopener noreferrer">
-                                Nhắn tin Facebook Messenger ↗
+                            <a class="button alert is-outline lowercase expand productcontact-mess wide" data-consult-channel="messenger" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>" href="<?= e($contact['messenger'] ?? 'https://www.facebook.com/messages/t/DuVinVN') ?>" target="_blank" rel="noopener noreferrer">
+                                Nhắn tin qua Messenger
                             </a>
+                            <button class="button productcontact-copy" type="button" id="copy-consultation" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>">Sao chép thông tin hỏi mua</button>
                         </div>
                     </div>
 
@@ -318,4 +319,3 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
 <p id="vintage-announcement" class="sr-only" role="status" aria-live="polite"></p>
 
 <script id="vintages-data" type="application/json"><?= json_encode($vintages, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
-<script src="<?= e(asset('/assets/js/pdp.js')) ?>" defer></script>

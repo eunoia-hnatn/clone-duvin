@@ -141,3 +141,7 @@
 
 
 
+
+/* Keep editorial actions usable by touch and keyboard. */
+.post-item .box-text .box-text-inner .button,.box-blog-post .button.is-link{min-height:44px!important;padding:10px 16px!important}
+.post-item .box-text .box-text-inner .button:focus-visible,.box-blog-post .button.is-link:focus-visible{outline:2px solid #9c7a3c;outline-offset:3px}
