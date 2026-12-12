@@ -18,7 +18,7 @@ function element(attributes = {}) {
   };
 }
 
-function run({slideCount = null, dotCount = 0, flickity = false, searchInput = false, anchors = [], observer = false, revealNodes = [], reduced = false} = {}) {
+function run({slideCount = null, dotCount = 0, flickity = false, searchInput = false, anchors = [], observer = false, revealNodes = [], reduced = false, menu = null, jquery = null} = {}) {
   const handlers = {};
   const windowHandlers = {};
   const timers = new Map();
@@ -35,16 +35,20 @@ function run({slideCount = null, dotCount = 0, flickity = false, searchInput = f
   let observed = 0;
   const context = {
     document: {
-      body: null,
+      body: Object.assign(element(), {style: {top: '', position: '', width: ''}}),
+      documentElement: element(),
       addEventListener(type, fn) { (handlers[type] ??= []).push(fn); },
       querySelector(selector) { return selector === '.hero-slider' ? slider : selector === '.search-form' ? search : null; },
       querySelectorAll(selector) { return selector === 'a[href^="#"]' ? anchors : selector === '#main [data-animate], #main .product-small.box' ? revealNodes : []; },
-      getElementById() { return null; }
+      getElementById(id) { return id === 'main-menu' ? menu : null; }
     },
     window: {
       addEventListener(type, fn) { windowHandlers[type] = fn; },
       matchMedia() { return {matches: reduced}; },
-      innerHeight: 800
+      innerHeight: 800,
+      scrollY: 120,
+      scrollTo() {},
+      jQuery: jquery
     },
     setInterval(fn) { timers.set(++timerId, fn); return timerId; },
     clearInterval(id) { timers.delete(id); },
@@ -128,38 +132,59 @@ check(() => {
   assert.equal(page.slides.some(slide => slide.classList.contains('slide-active')), false);
 });
 check(() => {
-  // Mobile sidebar tabs: clicking a tab shows exactly its own list (data-tab-target ↔ data-tab)
-  // and stops the event so the theme's tab handler cannot invert the hidden state.
-  const node = (attrs, classes = []) => {
-    const set = new Set(classes);
-    return {
-      attrs,
-      classList: {toggle: (name, on) => (on ? set.add(name) : set.delete(name)), contains: name => set.has(name)},
-      getAttribute(name) { return this.attrs[name] ?? null; },
-      setAttribute(name, value) { this.attrs[name] = value; }
-    };
+  const makeNode = attrs => {
+    const node = element(attrs);
+    node.classList.toggle = (name, active) => active ? node.classList.add(name) : node.classList.remove(name);
+    node.setAttribute = (name, value) => { node.attributes[name] = value; };
+    node.focus = () => { node.focused = true; };
+    node.matches = () => false;
+    node.getClientRects = () => [{}];
+    return node;
   };
-  const tabs = [node({'data-tab-target': '1'}, ['active']), node({'data-tab-target': '2'})];
-  const lists = [node({'data-tab': '1'}), node({'data-tab': '2'}, ['hidden'])];
-  const menu = {querySelectorAll: selector => selector.startsWith('.sidebar-menu-tabs__tab') ? tabs : lists};
-  tabs.forEach(tab => { tab.closest = selector => (selector === '.sidebar-menu' ? menu : null); });
-  const page = run();
-  const click = page.handlers.click.at(-1);
-  let prevented = false;
-  let stopped = false;
-  const event = target => ({target: {closest: () => target}, preventDefault() { prevented = true; }, stopPropagation() { stopped = true; }});
-  click(event(tabs[1]));
-  assert.ok(prevented && stopped);
-  assert.equal(tabs[1].classList.contains('active'), true);
-  assert.equal(tabs[0].classList.contains('active'), false);
-  assert.equal(lists[0].classList.contains('hidden'), true);
-  assert.equal(lists[1].classList.contains('hidden'), false);
-  click(event(tabs[0]));
-  assert.equal(lists[0].classList.contains('hidden'), false);
-  assert.equal(lists[1].classList.contains('hidden'), true);
-  stopped = false;
-  click({target: {closest: () => null}, preventDefault() {}, stopPropagation() { stopped = true; }});
-  assert.equal(stopped, false); // Clicks outside the tabs are untouched.
+  const tabs = [makeNode({'data-tab-target': '1', 'aria-controls': 'panel-1'}), makeNode({'data-tab-target': '2', 'aria-controls': 'panel-2'})];
+  const panels = [makeNode({'data-tab': '1'}), makeNode({'data-tab': '2'})];
+  panels.forEach((panel, i) => { panel.id = `panel-${i + 1}`; });
+  const close = makeNode();
+  const wrap = makeNode();
+  const menu = makeNode();
+  menu.querySelectorAll = selector => selector.startsWith('[role="tab"]') ? tabs : selector.startsWith('[role="tabpanel"]') ? panels : [close, tabs[0]];
+  menu.contains = node => tabs.includes(node);
+  menu.closest = selector => selector === '.mfp-wrap' ? wrap : null;
+  menu.querySelector = selector => selector === '.mobile-menu-close' ? close : null;
+  const events = {};
+  const jquery = () => ({on(name, fn) { events[name] = fn; }});
+  let closed = 0;
+  jquery.magnificPopup = {close() { closed++; }};
+  const page = run({menu, jquery});
+  let prevented = false, stopped = false;
+  menu.listeners.click({target: {closest: () => tabs[1]}, preventDefault() { prevented = true; }, stopPropagation() { stopped = true; }});
+  assert.equal(prevented && stopped, true);
+  assert.equal(tabs[1].attributes['aria-selected'], 'true');
+  assert.equal(tabs[0].attributes['aria-selected'], 'false');
+  assert.equal(panels[0].hidden, true);
+  assert.equal(panels[1].hidden, false);
+  menu.listeners.keydown({target: {closest: () => tabs[1]}, key: 'ArrowLeft', preventDefault() {}});
+  assert.equal(tabs[0].focused, true);
+  assert.equal(panels[0].hidden, false);
+  const opener = makeNode();
+  page.handlers.click.at(-1)({target: {closest: () => opener}});
+  events.mfpOpen();
+  assert.equal(close.focused, true);
+  assert.equal(opener.attributes['aria-expanded'], 'true');
+  assert.equal(page.context.document.body.style.position, 'fixed');
+  assert.equal(wrap.classList.contains('duvin-menu-wrap'), true);
+  page.context.document.activeElement = close;
+  let trapped = false;
+  page.handlers.keydown.at(-1)({key: 'Tab', shiftKey: true, preventDefault() { trapped = true; }});
+  assert.equal(trapped && tabs[0].focused, true);
+  close.listeners.click();
+  assert.equal(closed, 1);
+  page.handlers.keydown.at(-1)({key: 'Escape', preventDefault() {}});
+  assert.equal(closed, 2);
+  events.mfpAfterClose();
+  assert.equal(opener.attributes['aria-expanded'], 'false');
+  assert.equal(opener.focused, true);
+  assert.equal(page.context.document.body.style.position, '');
 });
 check(() => {
   const script = fs.readFileSync(path.join(__dirname, '../public/assets/js/pusher.js'), 'utf8');
