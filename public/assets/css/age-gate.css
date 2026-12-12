@@ -7,6 +7,8 @@
     inset: 0;
     z-index: 99999;
     display: none;
+    padding: 16px;
+    overflow-y: auto;
     align-items: center;
     justify-content: center;
     background: rgba(22, 22, 22, 0.92);
@@ -19,14 +21,14 @@
 
 .age-gate-card {
     background: var(--surface, #F4F1EA);
-    width: 90%;
+    width: 100%;
     max-width: 460px;
     padding: 48px 40px 40px;
     border-radius: 8px;
     border: 1px solid var(--border, #D9D2C3);
     text-align: center;
     box-shadow: 0 12px 60px rgba(0, 0, 0, 0.35);
-    animation: ageGateFadeIn 0.4s ease;
+    animation: ageGateFadeIn 0.25s ease;
 }
 @keyframes ageGateFadeIn {
     from { opacity: 0; transform: translateY(20px) scale(0.96); }
@@ -77,13 +79,15 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    padding: 14px 32px;
+    min-height: 48px;
+    padding: 14px 24px;
     border-radius: 4px;
     border: none;
     cursor: pointer;
     transition: all 0.25s ease;
     outline: none;
 }
+.age-gate-btn:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 3px; }
 .age-gate-btn--confirm {
     background: var(--duvin-red, #B62025);
     color: #fff;
@@ -95,7 +99,7 @@
 }
 .age-gate-btn--deny {
     background: transparent;
-    color: var(--duvin-text-muted, #888888);
+    color: var(--duvin-charcoal-900, #2B2622);
     border: 1px solid var(--duvin-border, #E8E4DC);
 }
 .age-gate-btn--deny:hover {
@@ -136,7 +140,7 @@
 .age-gate-legal {
     margin-top: 24px;
     font-size: 0.75rem;
-    color: #aaa;
+    color: var(--duvin-charcoal-600, #5B5349);
     line-height: 1.5;
 }
 
@@ -145,6 +149,7 @@
     .age-gate-title { font-size: 1.35rem; }
     .age-gate-message { font-size: 0.88rem; }
 }
+@media (prefers-reduced-motion: reduce) { .age-gate-card { animation: none; } .age-gate-btn { transition: none; } }
 
 /* ============================================================================
    Under-18 Denied Page (/under-18)

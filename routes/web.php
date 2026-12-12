@@ -27,7 +27,20 @@ $router->group('/', function (Router $router) use ($home, $products, $pages, $sl
         header('Location: /san-pham' . ($query ? '?' . $query : ''), true, 301);
     });
     $router->get('/san-pham/{slug}', [$products, 'show'], ['slug' => $slug]);
-    $router->get('/danh-muc/{slug}', [$products, 'category'], ['slug' => $categoryPath]);
+    $router->get('/danh-muc/kien-thuc-4', static function (): void {
+        $query = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+        header('Location: /danh-muc/kien-thuc-1/' . ($query ? '?' . $query : ''), true, 301);
+    });
+    // /danh-muc/ dùng chung cho danh mục bài viết và danh mục sản phẩm: tra bảng article_categories trước,
+    // không suy loại danh mục từ mẫu slug.
+    $articleCategories = new ArticleRepository();
+    $router->get('/danh-muc/{slug}', static function (string $slug) use ($pages, $products, $articleCategories): void {
+        if ($articleCategories->categoryBySlug($slug) !== null) {
+            $pages->articleCategory($slug);
+            return;
+        }
+        $products->category($slug);
+    }, ['slug' => $categoryPath]);
     $router->get('/ve-duvin', [$pages, 'about']);
     $router->get('/ve-nha-sang-lap', [$pages, 'founder']);
     $router->get('/dich-vu-ca-nhan-hoa', [$pages, 'personalizedService']);

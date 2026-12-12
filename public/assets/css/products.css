@@ -461,12 +461,12 @@
 .product-small.box {
   background: var(--duvin-cream-50);
   border: 1px solid var(--duvin-sand-300);
-  border-radius: 0;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  border-radius: var(--duvin-card-radius);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 .product-small.box:hover, .product-small:focus-within .box {
   border-color: var(--duvin-brass-600);
-  box-shadow: 0 8px 24px rgb(43 38 34 / 10%);
+  box-shadow: var(--duvin-card-shadow);
   transform: none;
 }
 .product-small .box-image { background: var(--duvin-cream-100); }

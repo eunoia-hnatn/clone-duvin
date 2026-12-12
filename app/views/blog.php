@@ -32,19 +32,19 @@
 		<div class="dtsubtitle dtbreadcrumb">
 
 
-<nav aria-label="breadcrumbs" class="rank-math-breadcrumb"><p><a href="/">Trang chủ</a><span class="separator"> / </span><span class="last">Wine Knowledge</span></p></nav>
+<nav aria-label="breadcrumbs" class="rank-math-breadcrumb"><p><a href="/">Trang chủ</a><span class="separator"> / </span><span class="last"><?= e($categoryTitle ?? 'Wine Knowledge') ?></span></p></nav>
 		</div>
 
 	<div id="text-1612071350" class="text dtile">
 
 
-<h2>KHÁM PHÁ THẾ GIỚI RƯỢU VANG BẤT TẬN</h2>
+<h2><?= e($categoryTitle ?? 'KHÁM PHÁ THẾ GIỚI RƯỢU VANG BẤT TẬN') ?></h2>
 	</div>
 
 		<div class="p-zero-margin">
 
 
-Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, quy trình ủ nho, nghệ thuật thưởng thức và những bí quyết ghép nối ẩm thực. Dù bạn là người mới bắt đầu hay một người sành vang thực thụ, bạn đều sẽ tìm thấy những thông tin hữu ích để nâng tầm trải nghiệm rượu vang của mình.
+<?= e(isset($categoryTitle) ? 'Khám phá các bài viết trong danh mục ' . $categoryTitle . ' của Duvin.' : 'Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, quy trình ủ nho, nghệ thuật thưởng thức và những bí quyết ghép nối ẩm thực. Dù bạn là người mới bắt đầu hay một người sành vang thực thụ, bạn đều sẽ tìm thấy những thông tin hữu ích để nâng tầm trải nghiệm rượu vang của mình.') ?>
 		</div>
 
 
@@ -115,9 +115,6 @@ Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, qu
 		<div class="section-content relative">
 
 
-	<div id="gap-402405711" class="gap-element clearfix"></div>
-
-
 <div class="row" id="row-1593896295">
 
 
@@ -126,12 +123,11 @@ Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, qu
 
 
 
-<ul class="sidebar-wrapper ul-reset post-cat-widget"><div id="categories-2" class="widget widget_categories"><div class="widget-title-holder"><h3 class="widget-title">Danh mục bài viết</h3></div>
-			<ul><?php foreach ($articleCategories as $articleCategory): ?>
-<li class="<?= e($articleCategory['class']) ?>"><a href="<?= e($articleCategory['url']) ?>"><?= e($articleCategory['label']) ?></a> (<?= (int) $articleCategory['count'] ?>)</li>
-<?php endforeach; ?></ul>
-
-			</div></ul>
+<nav class="article-category-nav" aria-label="Danh mục bài viết"><h3>Danh mục bài viết</h3>
+  <ul><li><a href="<?= e(isset($activeCategory) ? '/kien-thuc-ruou-vang' : $paginationBase) ?>"<?= !isset($activeCategory) ? ' aria-current="page"' : '' ?>>Tất cả</a></li><?php foreach ($articleCategories as $articleCategory): $isActive = ($activeCategory ?? '') === basename(trim($articleCategory['url'], '/')); ?>
+    <li><a href="<?= e($articleCategory['url']) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><?= e($articleCategory['label']) ?> <span>(<?= (int) $articleCategory['count'] ?>)</span></a></li>
+  <?php endforeach; ?></ul>
+</nav>
 
 
 		</div>
@@ -163,7 +159,6 @@ Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, qu
 
 	</section>
 
-	<div id="gap-1585682205" class="gap-element clearfix"></div>
 	</div>
 
 
@@ -190,12 +185,12 @@ Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, qu
             <?php if ($pageNumber === $pagination['page']): ?>
             <span aria-current="page" class="page-number current"><?= $pageNumber ?></span>
             <?php else: ?>
-            <a class="page-number" href="<?= $pageNumber === 1 ? '/kien-thuc-ruou-vang' : '/kien-thuc-ruou-vang/page/' . $pageNumber ?>"><?= $pageNumber ?></a>
+            <a class="page-number" href="<?= e($pageNumber === 1 ? $paginationBase : (isset($activeCategory) ? $paginationBase . '?page=' . $pageNumber : $paginationBase . '/page/' . $pageNumber)) ?>"><?= $pageNumber ?></a>
             <?php endif; ?>
         </li>
         <?php endfor; ?>
         <?php if ($pagination['page'] < $pagination['pages']): ?>
-        <li><a aria-label="Next" class="next page-number" href="/kien-thuc-ruou-vang/page/<?= $pagination['page'] + 1 ?>"><i class="icon-angle-right"></i></a></li>
+        <li><a aria-label="Next" class="next page-number" href="<?= e(($activeCategory ?? null) ? $paginationBase . '?page=' . ($pagination['page'] + 1) : $paginationBase . '/page/' . ($pagination['page'] + 1)) ?>"><i class="icon-angle-right"></i></a></li>
         <?php endif; ?>
     </ul>
 </nav>

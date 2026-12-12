@@ -71,7 +71,7 @@
 	<div id="col-1939288690" class="col small-12 large-12">
 				<div class="col-inner"  >
 
-    <div class="row home-brandlogo-slider lightbox-multi-gallery large-columns-5 medium-columns-3 small-columns-1 row-full-width slider row-slider slider-nav-simple slider-nav-outside"  data-flickity-options='{&quot;imagesLoaded&quot;: true, &quot;groupCells&quot;: &quot;100%&quot;, &quot;dragThreshold&quot; : 5, &quot;cellAlign&quot;: &quot;left&quot;,&quot;wrapAround&quot;: false,&quot;contain&quot;: true,&quot;prevNextButtons&quot;: true,&quot;percentPosition&quot;: true,&quot;pageDots&quot;: true, &quot;rightToLeft&quot;: false, &quot;autoPlay&quot; : 3000}' >
+    <div class="row home-brandlogo-slider lightbox-multi-gallery large-columns-5 medium-columns-3 small-columns-2 slider row-slider slider-nav-simple slider-nav-outside" data-flickity-options='{&quot;imagesLoaded&quot;: true, &quot;groupCells&quot;: &quot;100%&quot;, &quot;dragThreshold&quot;: 5, &quot;cellAlign&quot;: &quot;left&quot;, &quot;wrapAround&quot;: false, &quot;contain&quot;: true, &quot;prevNextButtons&quot;: true, &quot;percentPosition&quot;: true, &quot;pageDots&quot;: true, &quot;rightToLeft&quot;: false, &quot;autoPlay&quot;: false}'>
 
   <?php foreach ($brands as $brand): ?>
 <?php include __DIR__ . '/components/home/brand.php'; ?>
@@ -92,7 +92,7 @@
 
 		<div class="section-content relative">
 
-<div class="row row-collapse"  id="row-274672475">
+<div class="row row-collapse row-full-width"  id="row-274672475">
 
 	<div id="col-1821239223" class="col small-12 large-12"  data-animate="fadeInUp">
 				<div class="col-inner"  >

@@ -27,7 +27,7 @@
 .producer-page__empty { padding: clamp(40px, 6vw, 72px) 20px; background: var(--duvin-cream-100); text-align: center; }
 .producer-page__empty p { margin-bottom: 20px; color: var(--duvin-charcoal-600); }
 .producer-page__empty .button { display: inline-flex; align-items: center; min-height: 44px; }
-.producer-page .product-small.box { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--duvin-cream-50); border: 1px solid var(--duvin-sand-300); border-radius: 0; transition: border-color 180ms ease, box-shadow 180ms ease; }
+.producer-page .product-small.box { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--duvin-cream-50); border: 1px solid var(--duvin-sand-300); border-radius: var(--duvin-card-radius); transition: border-color 180ms ease, box-shadow 180ms ease; }
 .producer-page .product-small.box:hover, .producer-page .product-small:focus-within .box { border-color: var(--duvin-brass-600); box-shadow: 0 8px 24px rgb(43 38 34 / 10%); }
 .producer-page .product-small .box-image { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 22px 14px; background: var(--duvin-cream-100); }
 .producer-page .product-small .box-image img { width: auto; max-width: 100%; height: auto; max-height: 240px; object-fit: contain; }

@@ -69,6 +69,33 @@ class PageController extends BaseController
             'articles'          => $pagination['items'],
             'articleCategories' => $this->articles->categories(),
             'pagination'        => $pagination,
+            'paginationBase'    => str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/kien-thuc-whisky') ? '/kien-thuc-whisky' : '/kien-thuc-ruou-vang',
+        ]);
+    }
+
+    public function articleCategory(string $slug): void
+    {
+        $category = $this->articles->categoryBySlug($slug);
+        if ($category === null) {
+            $this->notFound();
+            return;
+        }
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $pagination = $this->articles->paginateCategory((int) $category['id'], $page);
+        if ($page > $pagination['pages']) {
+            $this->notFound();
+            return;
+        }
+        $this->render('blog', [
+            'pageTitle' => $category['name'] . ' | Duvin',
+            'pageStyles' => ['/assets/css/blog.css'],
+            'site' => $this->site->content(),
+            'articles' => $pagination['items'],
+            'articleCategories' => $this->articles->categories(),
+            'pagination' => $pagination,
+            'paginationBase' => '/danh-muc/' . $slug . '/',
+            'activeCategory' => $slug,
+            'categoryTitle' => $category['name'],
         ]);
     }
 

@@ -66,15 +66,8 @@
 }
 
 #section_1598000781 {
-  padding-top: 60px;
-  padding-bottom: 60px;
+  padding-block: var(--duvin-section-space);
   background-color: var(--duvin-red, #B62025);
-}
-@media (min-width:550px) {
-  #section_1598000781 {
-    padding-top: 100px;
-    padding-bottom: 100px;
-  }
 }
 
 #text-820947550 {
@@ -450,15 +443,8 @@
 }
 
 #section_559669973 {
-  padding-top: 60px;
-  padding-bottom: 60px;
+  padding-block: var(--duvin-section-space);
   background-color: var(--duvin-bg-soft, #FAF8F5);
-}
-@media (min-width:550px) {
-  #section_559669973 {
-    padding-top: 100px;
-    padding-bottom: 100px;
-  }
 }
 
 /* Trusted Partners Section Container & Workshop Slider */
