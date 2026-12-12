@@ -1,38 +1,54 @@
 /* ============================================================
    Pusher – Scroll-to-top & Nút liên hệ nhanh
-   Bảng màu: --duvin-red (#B62025) | --duvin-red-hover (#9C1A1F)
+   Duvin Design Tokens 2026:
+     --duvin-red-600 (#B62025) | --duvin-red-700 (#96191E)
+     --duvin-cream-50 (#FBFAF7) | --duvin-brass-600 (#9C7A3C)
    ============================================================ */
 
 /*
- * Vị trí (độc lập, trượt theo trạng thái menu):
- *   Nút contact (toggle):  bottom: 28px, height: 58px
- *   Menu liên hệ bung ra:  toggle(58) + gap(10) + 3 option(46×3) + 2 gap(10×2)
- *                          = 226px → đỉnh menu ở 28+226 = 254px
- *   Nút scroll-top (ĐÓNG): bottom: 90px (ngay trên nút contact), right: 24px
- *   Nút scroll-top (MỞ):  bottom: 270px (cao hơn đỉnh menu 16px)
- *   → Khi menu đóng, nút scroll-top nằm sát nút contact; khi mở, trượt lên
- *     trên khối options. Transition bottom 0.3s ease cho hiệu ứng mượt.
+ * Vị trí (độc lập, đồng bộ trục phải & trượt theo trạng thái menu):
+ *   Desktop (>= 550px):
+ *     right: 24px cho toàn bộ cụm (#pusher-widget, #pusherToggle, .pusher-option, #scrollToTop)
+ *     #pusherToggle:   58×58px ở bottom: 28px (chiếm 28px..86px)
+ *     #scrollToTop:    58×58px, ĐÓNG = bottom: 98px (cách toggle 12px)
+ *     4 options:       176×46px, gap: 10px → đỉnh menu = 28 + 58 + 10 + 46×4 + 10×3 = 310px
+ *     #scrollToTop MỞ: bottom: 326px (cách đỉnh menu 16px)
  *
- *   Nút scroll-top có z-index CAO HƠN widget (10000 > 9999) và widget dùng
- *   pointer-events: none cho container (các nút con tự bật lại pointer-events)
- *   để vùng trong suốt của widget không che/quẹt nút scroll-top.
+ *   Mobile (<= 549px):
+ *     right: 16px cho toàn bộ cụm
+ *     #pusherToggle:   52×52px ở bottom: 20px (chiếm 20px..72px)
+ *     #scrollToTop:    52×52px, ĐÓNG = bottom: 82px (cách toggle 10px)
+ *     4 options:       164×42px, gap: 10px → đỉnh menu = 20 + 52 + 10 + 42×4 + 10×3 = 280px
+ *     #scrollToTop MỞ: bottom: 296px (cách đỉnh menu 16px)
+ *
+ *   Cả #pusherToggle và #scrollToTop reset margin/padding/line-height của Flatsome
+ *   (button { margin-right: 1em; margin-bottom: 1em; padding: 0 1.2em; }) để không bị lệch.
  */
 
 /* ─── Nút scroll-to-top (position: fixed độc lập) ─── */
 .pusher-scroll-top {
     position: fixed;
     right: 24px;
-    /* Khi menu ĐÓNG: nằm ngay trên nút contact (toggle top 86px + 4px) */
-    bottom: 90px;
-    /* Cao hơn .pusher-widget (9999) để không bao giờ bị widget che */
-    z-index: 10000;
+    /* Khi menu ĐÓNG: nằm ngay trên nút contact (28 + 58 + 12 = 98px) */
+    bottom: 98px;
+    /* Cao hơn .pusher-widget (900) nhưng nằm dưới các modal/lightbox/drawer (1042+) */
+    z-index: 901;
 
+    box-sizing: border-box;
     width: 58px;
     height: 58px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
     border-radius: 50%;
-    border: 2px solid var(--duvin-red, #B62025);
-    background-color: #fff;
-    color: var(--duvin-red, #B62025);
+    border: 2px solid var(--duvin-red-600, #B62025);
+    background-color: var(--duvin-cream-50, #FBFAF7);
+    color: var(--duvin-red-600, #B62025);
+    font-family: var(--duvin-font-body);
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
     cursor: pointer;
 
     display: flex;
@@ -41,15 +57,17 @@
     flex-shrink: 0;
     outline: none;
 
-    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 3px 14px rgb(43 38 34 / 15%);
 
     /* Ẩn mặc định */
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
 
     /* Transition mượt cho hiện/ẩn + trượt lên/xuống khi menu mở/đóng */
     transition: bottom 0.3s ease,
                 opacity 0.25s ease,
+                visibility 0s linear 0.25s,
                 background-color 0.2s ease,
                 color 0.2s ease,
                 border-color 0.2s ease,
@@ -59,15 +77,30 @@
 /* Hiện khi đã scroll xuống */
 .pusher-scroll-top.is-visible {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    transition: bottom 0.3s ease,
+                opacity 0.25s ease,
+                visibility 0s,
+                background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
 }
 
-.pusher-scroll-top:hover,
-.pusher-scroll-top:focus-visible {
-    background-color: var(--duvin-red, #B62025);
-    color: #fff;
-    border-color: var(--duvin-red, #B62025);
+.pusher-scroll-top:hover {
+    background-color: var(--duvin-red-600, #B62025);
+    color: #ffffff;
+    border-color: var(--duvin-red-600, #B62025);
     transform: translateY(-2px);
+}
+
+.pusher-scroll-top:focus-visible {
+    background-color: var(--duvin-red-600, #B62025);
+    color: #ffffff;
+    border-color: var(--duvin-red-600, #B62025);
+    outline: 2px solid var(--duvin-brass-600, #9C7A3C);
+    outline-offset: 3px;
 }
 
 .pusher-scroll-top svg {
@@ -76,8 +109,7 @@
 }
 
 /* Khi menu liên hệ MỞ: đẩy nút scroll-top lên trên khối options bung ra.
-   4 options: toggle(58) + gap(10) + 4 opt(46×4) + 3 gap(10×3) = 282px
-   Đỉnh menu = 28+282 = 310px, nút ở 326px (cách 16px). */
+   4 options: 28 + 58 + 10 + 46×4 + 10×3 = 310px → nút ở 326px (cách 16px). */
 .pusher-widget.is-open ~ .pusher-scroll-top {
     bottom: 326px;
 }
@@ -87,7 +119,7 @@
     position: fixed;
     bottom: 28px;
     right: 24px;
-    z-index: 9999;
+    z-index: 900;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -97,30 +129,88 @@
     pointer-events: none;
 }
 
+/* ─── Ẩn hoàn toàn khi modal/lightbox/drawer đang mở ─── */
+html.duvin-overlay-open .pusher-scroll-top,
+html.duvin-overlay-open .pusher-scroll-top.is-visible,
+html.duvin-overlay-open .pusher-widget,
+html.duvin-overlay-open .pusher-widget .pusher-toggle,
+html.duvin-overlay-open .pusher-widget:not(.is-open) .pusher-toggle,
+html.duvin-overlay-open .pusher-widget .pusher-options,
+html.duvin-overlay-open .pusher-widget.is-open .pusher-options,
+html.duvin-overlay-open .pusher-widget .pusher-option,
+html.duvin-overlay-open .pusher-widget.is-open .pusher-option,
+html.has-off-canvas .pusher-scroll-top,
+html.has-off-canvas .pusher-scroll-top.is-visible,
+html.has-off-canvas .pusher-widget,
+html.has-off-canvas .pusher-widget .pusher-toggle,
+html.has-off-canvas .pusher-widget:not(.is-open) .pusher-toggle,
+html.has-off-canvas .pusher-widget .pusher-options,
+html.has-off-canvas .pusher-widget.is-open .pusher-options,
+html.has-off-canvas .pusher-widget .pusher-option,
+html.has-off-canvas .pusher-widget.is-open .pusher-option {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+    transition-delay: 0s;
+    animation: none;
+}
+
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-scroll-top,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-scroll-top.is-visible,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget .pusher-toggle,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget:not(.is-open) .pusher-toggle,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget .pusher-options,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget.is-open .pusher-options,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget .pusher-option,
+html:has(.mfp-wrap:not(.mfp-removing), .mfp-bg:not(.mfp-removing), #search-lightbox:not(.mfp-hide), #main-menu:not(.mfp-hide), #shop-sidebar.is-open, #age-gate-overlay.is-active) .pusher-widget.is-open .pusher-option {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+    transition-delay: 0s;
+    animation: none;
+}
+
 /* ─── Nút toggle ─── */
 .pusher-toggle {
+    box-sizing: border-box;
     width: 58px;
     height: 58px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
     border-radius: 50%;
     border: none;
     cursor: pointer;
-    background-color: var(--duvin-red, #B62025);
-    color: #fff;
+    background-color: var(--duvin-red-600, #B62025);
+    color: #ffffff;
+    font-family: var(--duvin-font-body);
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     outline: none;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 18px rgb(43 38 34 / 24%);
     /* Bật lại click vì .pusher-widget đặt pointer-events: none */
     pointer-events: auto;
-    transition: background-color 0.25s ease, transform 0.25s ease;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.pusher-toggle:hover,
+.pusher-toggle:hover {
+    background-color: var(--duvin-red-700, #96191E);
+    box-shadow: 0 6px 22px rgb(43 38 34 / 32%);
+}
+
 .pusher-toggle:focus-visible {
-    background-color: var(--duvin-red-hover, #9C1A1F);
-    transform: scale(1.08);
+    background-color: var(--duvin-red-700, #96191E);
+    outline: 2px solid var(--duvin-brass-600, #9C7A3C);
+    outline-offset: 3px;
 }
 
 .pusher-toggle__icon {
@@ -142,63 +232,93 @@
 }
 
 .pusher-widget.is-open .pusher-toggle {
-    background-color: var(--duvin-red-hover, #9C1A1F);
+    background-color: var(--duvin-red-700, #96191E);
 }
 
-/* ─── Danh sách options (cột dọc, sát nhau) ─── */
+/* ─── Danh sách options (cột dọc, đồng trục phải với toggle) ─── */
 .pusher-options {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 10px;
+    margin: 0;
+    padding: 0;
 
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transform: translateY(12px) scale(0.95);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    transform: translateY(12px) scale(0.96);
+    transform-origin: bottom right;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .pusher-widget.is-open .pusher-options {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: translateY(0) scale(1);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
 }
 
-/* ─── Từng nút option ─── */
+/* ─── Từng nút option (đồng bộ chiều rộng & trục icon/label) ─── */
 .pusher-option {
+    box-sizing: border-box;
+    width: 176px;
+    height: 46px;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 10px;
-    padding: 0 16px 0 12px;
-    height: 46px;
+    margin: 0;
+    padding: 0 14px 0 12px;
     border-radius: 23px;
     text-decoration: none;
     font-family: var(--duvin-font-body);
     font-size: 15px;
     font-weight: 500;
-    color: #fff;
-    background-color: var(--duvin-red, #B62025);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+    line-height: 1.25;
+    color: #ffffff;
+    background-color: var(--duvin-red-600, #B62025);
+    box-shadow: 0 3px 12px rgb(43 38 34 / 20%);
     white-space: nowrap;
-    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.pusher-option:hover,
-.pusher-option:focus-visible {
-    background-color: var(--duvin-red-hover, #9C1A1F);
+.pusher-widget.is-open .pusher-option {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.pusher-option:hover {
+    background-color: var(--duvin-red-700, #96191E);
     transform: translateX(-4px);
-    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
-    color: #fff;
+    box-shadow: 0 5px 18px rgb(43 38 34 / 28%);
+    color: #ffffff;
     text-decoration: none;
+}
+
+.pusher-widget.is-open .pusher-option:hover {
+    transform: translateX(-4px);
+    transition-delay: 0s;
+}
+
+.pusher-option:focus-visible {
+    background-color: var(--duvin-red-700, #96191E);
+    color: #ffffff;
+    text-decoration: none;
+    outline: 2px solid var(--duvin-brass-600, #9C7A3C);
+    outline-offset: 2px;
 }
 
 .pusher-option__icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
 }
 
 .pusher-option__icon img {
@@ -206,6 +326,23 @@
     height: 22px;
     object-fit: contain;
     filter: brightness(0) invert(1);
+}
+
+.pusher-option__icon svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: block;
+    /* currentColor thừa hưởng color: #fff từ .pusher-option */
+    color: inherit;
+}
+
+.pusher-option__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* ─── Stagger animation ─── */
@@ -216,9 +353,9 @@
 
 /* ─── Pulse animation khi toggle đóng ─── */
 @keyframes pusher-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(182, 32, 37, 0.45); }
-    70%  { box-shadow: 0 0 0 14px rgba(182, 32, 37, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(182, 32, 37, 0); }
+    0%   { box-shadow: 0 0 0 0 rgb(182 32 37 / 45%); }
+    70%  { box-shadow: 0 0 0 14px rgb(182 32 37 / 0%); }
+    100% { box-shadow: 0 0 0 0 rgb(182 32 37 / 0%); }
 }
 
 .pusher-widget:not(.is-open) .pusher-toggle {
@@ -227,7 +364,7 @@
 
 /* ─── Responsive mobile ─── */
 @media (max-width: 549px) {
-    /* Khi menu ĐÓNG: scroll-top ngay trên toggle (top 72px + 10px) = 82px */
+    /* Khi menu ĐÓNG: scroll-top ngay trên toggle (20 + 52 + 10 = 82px) */
     .pusher-scroll-top {
         right: 16px;
         bottom: 82px;
@@ -235,9 +372,9 @@
         height: 52px;
     }
 
-    /* Khi menu MỞ: đẩy lên trên đỉnh menu (284px + 16px) = 300px */
+    /* Khi menu MỞ: đẩy lên trên đỉnh menu (20 + 52 + 10 + 42×4 + 10×3 = 280px → +16px = 296px) */
     .pusher-widget.is-open ~ .pusher-scroll-top {
-        bottom: 300px;
+        bottom: 296px;
     }
 
     .pusher-widget {
@@ -251,8 +388,24 @@
     }
 
     .pusher-option {
-        font-size: 14px;
+        width: 164px;
         height: 42px;
-        padding: 0 14px 0 10px;
+        border-radius: 21px;
+        padding: 0 12px 0 10px;
+        gap: 9px;
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pusher-widget:not(.is-open) .pusher-toggle {
+        animation: none;
+    }
+
+    .pusher-scroll-top,
+    .pusher-toggle,
+    .pusher-options,
+    .pusher-option {
+        transition: none;
     }
 }

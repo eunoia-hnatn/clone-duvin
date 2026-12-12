@@ -1,4 +1,3 @@
-<link rel="stylesheet" id="duvin-founder-css" href="/assets/css/founder.css">
 <main id="main" class="">
 
 
@@ -29,7 +28,7 @@
 <div class="row row-collapse" id="row-2027007450">
 
 
-	<div id="col-1971996350" class="col center-maxwidth-50 medium-12 small-12 large-12" data-animate="fadeInLeft" data-animate-transform="true" data-animate-transition="true" data-animated="true">
+	<div id="col-1971996350" class="col center-maxwidth-50 medium-12 small-12 large-12">
 				<div class="col-inner">
 			
 			
@@ -43,7 +42,7 @@
 	<div id="text-3810541692" class="text dtile">
 		
 
-<h2>TÔI LÀ PHONG – NGƯỜI TRUYỀN CẢM HỨNG VÀ KẾT NỐI ĐAM MÊ RƯỢU VANG</h2>
+<h1>TÔI LÀ PHONG – NGƯỜI TRUYỀN CẢM HỨNG VÀ KẾT NỐI ĐAM MÊ RƯỢU VANG</h1>
 		
 
 	</div>
@@ -528,28 +527,49 @@
 	
 
 	<div class="img has-hover x md-x lg-x y md-y lg-y" id="image_1607656373">
-		<a class="" href="<?= e($settings['contact']['fanpage'] ?? 'https://www.facebook.com/DuVinVN') ?>" target="_blank" rel="noopener nofollow">						<div class="img-inner dark">
+		<?php if (!empty($settings['contact']['instagram'])): ?>
+		<a class="" href="<?= e($settings['contact']['instagram']) ?>" target="_blank" rel="noopener nofollow">						<div class="img-inner dark">
 			<img decoding="async" src="/assets/images/insta-icon.svg" class="attachment-large size-large" alt="insta icon | DuVin" title="insta icon | DuVin">
 					</div>
-						</a>		
+						</a>
+		<?php else: ?>
+		<span class="founder-social-pending" aria-label="Instagram DuVin (đang cập nhật)" title="Instagram DuVin (đang cập nhật)">						<div class="img-inner dark">
+			<img decoding="async" src="/assets/images/insta-icon.svg" class="attachment-large size-large" alt="insta icon | DuVin" title="Instagram DuVin (đang cập nhật)">
+					</div>
+						</span>
+		<?php endif; ?>
 
 	</div>
 	
 
 	<div class="img has-hover x md-x lg-x y md-y lg-y" id="image_383462243">
-		<a class="" href="/" target="_blank" rel="noopener">						<div class="img-inner dark">
+		<?php if (!empty($settings['contact']['tiktok'])): ?>
+		<a class="" href="<?= e($settings['contact']['tiktok']) ?>" target="_blank" rel="noopener nofollow">						<div class="img-inner dark">
 			<img decoding="async" src="/assets/images/tiktok-icon.svg" class="attachment-large size-large" alt="tiktok icon | DuVin" title="tiktok icon | DuVin">
 					</div>
-						</a>		
+						</a>
+		<?php else: ?>
+		<span class="founder-social-pending" aria-label="TikTok DuVin (đang cập nhật)" title="TikTok DuVin (đang cập nhật)">						<div class="img-inner dark">
+			<img decoding="async" src="/assets/images/tiktok-icon.svg" class="attachment-large size-large" alt="tiktok icon | DuVin" title="TikTok DuVin (đang cập nhật)">
+					</div>
+						</span>
+		<?php endif; ?>
 
 	</div>
 	
 
 	<div class="img has-hover x md-x lg-x y md-y lg-y" id="image_1651767606">
-		<a class="" href="<?= e($settings['contact']['zalo_oa'] ?? 'https://zalo.me/0589598386') ?>" target="_blank" rel="noopener nofollow">						<div class="img-inner dark">
+		<?php if (!empty($settings['contact']['youtube'])): ?>
+		<a class="" href="<?= e($settings['contact']['youtube']) ?>" target="_blank" rel="noopener nofollow">						<div class="img-inner dark">
 			<img decoding="async" src="/assets/images/ytb-icon.svg" class="attachment-large size-large" alt="ytb icon | DuVin" title="ytb icon | DuVin">
 					</div>
-						</a>		
+						</a>
+		<?php else: ?>
+		<span class="founder-social-pending" aria-label="YouTube DuVin (đang cập nhật)" title="YouTube DuVin (đang cập nhật)">						<div class="img-inner dark">
+			<img decoding="async" src="/assets/images/ytb-icon.svg" class="attachment-large size-large" alt="ytb icon | DuVin" title="YouTube DuVin (đang cập nhật)">
+					</div>
+						</span>
+		<?php endif; ?>
 
 	</div>
 	
@@ -864,7 +884,7 @@
 	</div>
 	
 
-<a class="button white is-outline">
+<a href="/danh-muc/wine" class="button white is-outline">
 		<span>Khám phá ngay</span>
 	</a>
 
@@ -1006,7 +1026,7 @@
 	</div>
 	
 
-<a class="button secondary is-outline">
+<a href="/san-pham" class="button secondary is-outline">
 		<span>Khám phá ngay</span>
 	</a>
 

@@ -4,8 +4,13 @@
         <div class="product-small box">
             <div class="box-image">
                 <div class="image-zoom">
+<?php $cardImage = trim((string) ($cardProduct['image'] ?? '')); ?>
                     <a href="/san-pham/<?= e($cardProduct['slug']) ?>/" aria-label="<?= e($cardProduct['name']) ?>">
-                        <img width="1920" height="1920" src="<?= e($cardProduct['image']) ?>" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" alt="<?= e($cardProduct['name']) ?>" decoding="async" <?= $index === 0 ? '' : 'loading="lazy"' ?>>
+<?php if ($cardImage !== ''): ?>
+                        <img width="1920" height="1920" src="<?= e($cardImage) ?>" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" alt="<?= e($cardProduct['name']) ?>" decoding="async" <?= $index === 0 ? '' : 'loading="lazy"' ?>>
+<?php else: ?>
+                        <div class="product-image-placeholder" role="img" aria-label="<?= e($cardProduct['name']) ?>"><span>Hình ảnh đang cập nhật</span></div>
+<?php endif; ?>
                     </a>
                 </div>
                 <div class="image-tools is-small top right show-on-hover"></div>

@@ -16,21 +16,45 @@
 }
 
 #banner-1863274727 {
-  padding-top: 250px;
+  padding-top: clamp(230px, 56vw, 270px);
 }
 #banner-1863274727 .banner-bg img {
-  object-position: 48% 47%;
+  object-position: 50% 42%;
 }
 @media (min-width: 550px) {
   #banner-1863274727 {
-    padding-top: 550px;
+    padding-top: clamp(390px, 50vh, 450px);
+  }
+}
+@media (min-width: 850px) {
+  #banner-1863274727 {
+    padding-top: clamp(450px, 64vh, 510px);
+  }
+}
+@media (min-width: 1441px) {
+  #banner-1863274727 {
+    padding-top: clamp(540px, 56vh, 620px);
+  }
+}
+
+#col-1931717738 > .col-inner {
+  padding: 0;
+}
+#col-677058388 > .col-inner {
+  padding: 28px 20px 24px;
+}
+@media (min-width: 550px) {
+  #col-677058388 > .col-inner {
+    max-width: min(500px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 36px 0;
   }
 }
 
 #section_352962375 {
   padding-top: 0px;
   padding-bottom: 0px;
-  background-color: var(--duvin-bg-soft, #FAF8F5);
+  background-color: var(--duvin-bg-soft, #F4F1EA);
 }
 
 #gap-1739643629 {
@@ -43,7 +67,7 @@
 }
 
 #col-1364682389 > .col-inner {
-  margin: 0px 0px -30px 0px;
+  margin: 0;
 }
 
 /* Category Navigation Bar */
@@ -51,9 +75,10 @@
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: wrap !important;
-  gap: 60px !important;
+  gap: 8px clamp(20px, 2.8vw, 44px) !important;
   align-items: center;
   list-style: none;
+  margin: 0;
   padding-left: 0;
 }
 
@@ -63,7 +88,7 @@
   font-weight: 600 !important;
   letter-spacing: 0.5px;
   white-space: nowrap;
-  color: var(--duvin-text, #161616);
+  color: var(--duvin-text, #2B2622);
 }
 
 #section_369671748 {
@@ -83,7 +108,7 @@
 /* Product Card & Listing Custom Classes */
 .price-note {
   font-size: 12px;
-  color: #777;
+  color: var(--text-muted, #8C8375);
   margin-top: 4px;
 }
 .products-toolbar {
@@ -95,7 +120,7 @@
 }
 .products-result-count {
   margin: 0;
-  color: #666;
+  color: var(--text-secondary, #5B5349);
 }
 .products-order-wrapper {
   display: flex;
@@ -136,23 +161,85 @@
   color: var(--brand-primary, #B62025) !important;
   background: #ffffff !important;
 }
-.bg-duvin-red {
-  background-color: var(--duvin-red, #B62025) !important;
-}
-.divider-olive {
-  margin-top: 0px;
-  margin-bottom: 0px;
-  max-width: 100%;
-  height: 1px;
-  background-color: var(--duvin-border, #E8E4DC);
-}
 
 /* Category Divider Alignment */
 #row-758924834 {
-  max-width: 1220px !important;
+  max-width: var(--duvin-container-max, 1220px) !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  padding: 0 15px !important;
+  padding: 0 var(--duvin-gutter, 24px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Balanced Desktop Sidebar vs Product Grid & Alignment with Toolbar */
+@media (min-width: 850px) {
+  .row-filter-product,
+  .category-page-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .row-filter-product > .large-3,
+  .category-page-row > .large-3 {
+    flex: 0 0 264px;
+    max-width: 264px;
+    margin-top: 0;
+  }
+
+  .row-filter-product > .large-9,
+  .category-page-row > .large-9 {
+    flex: 1 1 0;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .row-filter-product > .large-3 {
+    padding-bottom: 0;
+  }
+
+  .row-filter-product > .large-9 {
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .row-filter-product > .large-3,
+  .category-page-row > .large-3 {
+    flex: 0 0 276px;
+    max-width: 276px;
+  }
+}
+
+.category-page-row {
+  padding-top: 20px;
+}
+
+/* Equal Height Product Cards in Row & Clean Gutter */
+.products.row.row-small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin-left: -10px;
+  margin-right: -10px;
+  width: auto;
+}
+
+.products.row.row-small > .product-small.col {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 20px;
+}
+
+.products.row.row-small > .product-small.col > .col-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.products.row.row-small .box-text-products {
+  flex: 1 1 auto;
 }
 
 /* Sidebar Filter Refinements */
@@ -434,17 +521,17 @@
 
 /* Shared PLP and producer cards */
 #section_352962375 h1 {
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   color: var(--duvin-cream-50);
   font-family: var(--duvin-font-heading);
-  font-size: clamp(32px, 3vw, 52px);
-  line-height: 1.16;
+  font-size: var(--duvin-size-h1, clamp(2rem, 3.2vw, 2.75rem));
+  line-height: 1.2;
 }
 .product-categories { column-gap: clamp(16px, 3vw, 48px) !important; row-gap: 8px !important; }
-.product-categories li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--duvin-charcoal-900) !important; }
+.product-categories li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--duvin-charcoal-900) !important; font-size: 0.9375rem; font-weight: 500; }
 .product-categories li a:hover { color: var(--duvin-red-900) !important; text-decoration: underline; text-underline-offset: 4px; }
 .products-toolbar { margin-bottom: 24px; }
-.products-result-count { color: var(--duvin-charcoal-600); font-size: 14px; line-height: 1.5; }
+.products-result-count { color: var(--duvin-charcoal-600); font-size: 0.875rem; line-height: 1.5; }
 .products-order-title { color: var(--duvin-charcoal-900); }
 .product-small.box {
   background: var(--duvin-cream-50);
@@ -461,8 +548,8 @@
 .product-small .box-image img { max-width: 100%; transition: none; }
 .product-small:hover .box-image img { transform: none; }
 .product-small .box-text-products { gap: 16px; padding: 18px 16px 20px; }
-.product-small .category { color: var(--duvin-brass-700) !important; font-size: 12px !important; }
-.product-small .product-title { font-size: clamp(17px, 1.4vw, 21px) !important; line-height: 1.35; }
+.product-small .category { color: var(--duvin-brass-700) !important; font-size: 0.75rem !important; letter-spacing: 0.08em; }
+.product-small .product-title { font-size: clamp(1.0625rem, 1.35vw, 1.25rem) !important; line-height: 1.35; }
 .product-small .product-title a { display: inline-flex; align-items: center; min-height: 44px; color: var(--duvin-charcoal-900); }
 .product-small .product-title a:hover { color: var(--duvin-red-900); }
 .product-small .product-title a:focus-visible, .product-small .box-image a:focus-visible, .product-categories a:focus-visible, .row-filter-product .filter-button:focus-visible {
@@ -470,18 +557,35 @@
   outline-offset: 3px;
 }
 .product-small .price-wrapper { border-color: var(--duvin-sand-300); }
-.product-small .price { color: var(--duvin-red-900) !important; font-size: 14px !important; font-weight: 600; }
-.price-note { color: var(--duvin-charcoal-600); }
-.product-small .out-of-stock-label { color: var(--duvin-charcoal-900); font-size: 12px; }
+.product-small .price { color: var(--duvin-red-900) !important; font-size: 0.9375rem !important; font-weight: 600; }
+.price-note { color: var(--duvin-charcoal-600); font-size: 0.8125rem; }
+.product-small .out-of-stock-label { color: var(--duvin-charcoal-900); font-size: 0.75rem; }
 @media (max-width: 849px) {
   .products-toolbar { gap: 12px; }
   .products-order-wrapper { flex-wrap: wrap; }
   .row-filter-product .filter-button { padding-inline: 14px; }
 }
+.product-small .product-image-placeholder {
+  width: 100%;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+  text-align: center;
+  border: 1px dashed rgba(173, 134, 83, 0.35);
+  border-radius: 4px;
+  background: var(--duvin-cream-100);
+  color: var(--duvin-brass-700);
+  font-family: var(--duvin-font-body);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
 @media (max-width: 549px) {
   .product-small .box-image { padding: 18px 10px; }
+  .product-small .product-image-placeholder { min-height: 170px; font-size: 0.75rem; }
   .product-small .box-text-products { padding: 14px 11px 16px; }
-  .product-small .product-title { font-size: 17px !important; }
+  .product-small .product-title { font-size: 1.0625rem !important; }
   .products-order-wrapper { justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { .product-small.box, .product-small .product-title a { transition: none; } }

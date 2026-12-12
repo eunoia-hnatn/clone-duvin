@@ -1,4 +1,3 @@
-<link rel="stylesheet" id="duvin-about-css" href="/assets/css/about.css">
 <main id="main" class="">
 
 
@@ -29,7 +28,7 @@
 <div class="row row-collapse" id="row-687872525">
 
 
-	<div id="col-1279330479" class="col center-maxwidth-50 medium-12 small-12 large-12" data-animate="fadeInLeft" data-animate-transform="true" data-animate-transition="true" data-animated="true">
+	<div id="col-1279330479" class="col center-maxwidth-50 medium-12 small-12 large-12">
 				<div class="col-inner">
 			
 			
@@ -43,7 +42,7 @@
 	<div id="text-3523276544" class="text dtile">
 		
 
-<h2>KẾT NỐI NGƯỜI VIỆT<br>VỚI TINH HOA RƯỢU VANG THẾ GIỚI</h2>
+<h1>KẾT NỐI NGƯỜI VIỆT<br>VỚI TINH HOA RƯỢU VANG THẾ GIỚI</h1>
 		
 
 	</div>

@@ -14,7 +14,10 @@
             </fieldset>
         <?php endforeach; ?>
         <?php if (!$isGiftCategory): ?><fieldset class="catalog-filter-group"><legend>Bộ sưu tập</legend><label><input type="checkbox" name="rare[]" value="1"<?= $selectedFilters['rare'] ? ' checked' : '' ?>><span>Old &amp; Rare</span></label></fieldset><?php endif; ?>
-        <a class="catalog-filter-reset" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa tất cả bộ lọc</a>
+        <div class="catalog-sidebar__actions">
+            <button type="submit" class="button primary catalog-sidebar__apply">Áp dụng bộ lọc</button>
+            <a class="catalog-filter-reset" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa tất cả bộ lọc</a>
+        </div>
     </form>
 </aside>
 <div class="catalog-filter-backdrop" data-filter-close hidden></div>

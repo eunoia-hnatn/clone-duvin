@@ -9,7 +9,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(22, 22, 22, 0.92);
+    background: rgba(43, 38, 34, 0.92);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
 }
@@ -43,7 +43,7 @@
 .age-gate-title {
     font-family: var(--duvin-font-heading);
     font-size: 1.6rem;
-    color: var(--duvin-text, #161616);
+    color: var(--duvin-text, #2B2622);
     margin: 0 0 16px;
 }
 
@@ -51,7 +51,7 @@
     font-family: var(--duvin-font-body);
     font-size: 0.95rem;
     line-height: 1.6;
-    color: var(--duvin-text-body, #555555);
+    color: var(--duvin-text-body, #5B5349);
     margin: 0 0 32px;
 }
 
@@ -89,19 +89,19 @@
     color: #fff;
 }
 .age-gate-btn--confirm:hover {
-    background: var(--duvin-red-hover, #9c1a1f);
+    background: var(--duvin-red-hover, #96191E);
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(182, 32, 37, 0.35);
 }
 .age-gate-btn--deny {
     background: transparent;
-    color: var(--duvin-text-muted, #888888);
-    border: 1px solid var(--duvin-border, #E8E4DC);
+    color: var(--duvin-text-muted, #8C8375);
+    border: 1px solid var(--duvin-border, #D9D2C3);
 }
 .age-gate-btn--deny:hover {
     border-color: var(--duvin-red, #B62025);
     color: var(--duvin-red, #B62025);
-    background-color: var(--duvin-bg-soft, #FAF8F5);
+    background-color: var(--duvin-bg-soft, #F4F1EA);
 }
 
 .age-gate-denied {
@@ -111,7 +111,7 @@
 .age-gate-denied p {
     font-family: var(--duvin-font-body);
     font-size: 0.9rem;
-    color: var(--duvin-text-muted, #888888);
+    color: var(--duvin-text-muted, #8C8375);
     margin: 4px 0;
 }
 
@@ -129,14 +129,14 @@
 .age-gate-divider {
     width: 40px;
     height: 2px;
-    background: #B62025;
+    background: var(--brand-primary, #B62025);
     border: none;
     margin: 0 auto 20px;
 }
 .age-gate-legal {
     margin-top: 24px;
     font-size: 0.75rem;
-    color: #aaa;
+    color: var(--text-muted, #8C8375);
     line-height: 1.5;
 }
 
@@ -156,7 +156,7 @@ body.under18-page {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--duvin-bg, #FFFFFF);
+    background-color: var(--duvin-bg, #FBFAF7);
     font-family: var(--duvin-font-body);
 }
 
@@ -168,7 +168,7 @@ body.under18-page {
     border-radius: 6px;
     text-align: center;
     box-shadow: 0 12px 60px rgba(0, 0, 0, 0.12);
-    border: 1px solid var(--duvin-border, #E8E4DC);
+    border: 1px solid var(--duvin-border, #D9D2C3);
     box-sizing: border-box;
 }
 
@@ -196,7 +196,7 @@ body.under18-page {
     font-family: var(--duvin-font-heading);
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--duvin-text, #161616);
+    color: var(--duvin-text, #2B2622);
     margin: 0 0 14px;
 }
 
@@ -211,21 +211,21 @@ body.under18-page {
 .under18-message {
     font-size: 0.9rem;
     line-height: 1.65;
-    color: #777;
+    color: var(--text-secondary, #5B5349);
     margin-bottom: 28px;
 }
 .under18-message strong {
     display: block;
     font-size: 0.95rem;
-    color: #444;
+    color: var(--text-primary, #2B2622);
     margin-bottom: 8px;
 }
 
 .under18-legal {
     font-size: 0.75rem;
-    color: #aaa;
+    color: var(--text-muted, #8C8375);
     line-height: 1.5;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--duvin-border, #D9D2C3);
     padding-top: 18px;
     margin: 18px 0 0;
 }

@@ -18,11 +18,11 @@
             "lazyLoad": 1,
             "freeScroll": false,
             "wrapAround": true,
-            "autoPlay": 3000,
+            "autoPlay": 5500,
             "pauseAutoPlayOnHover" : true,
             "prevNextButtons": false,
             "contain" : true,
-            "adaptiveHeight" : true,
+            "adaptiveHeight" : false,
             "dragThreshold" : 10,
             "percentPosition": true,
             "pageDots": true,
@@ -68,10 +68,11 @@
 
 	</div>
 
-	<div id="col-1939288690" class="col small-12 large-12"  data-animate="fadeInRight">
+	<div id="col-1939288690" class="col small-12 large-12">
 				<div class="col-inner"  >
 
-    <div class="row home-brandlogo-slider lightbox-multi-gallery large-columns-5 medium-columns-3 small-columns-1 row-full-width slider row-slider slider-nav-simple slider-nav-outside"  data-flickity-options='{&quot;imagesLoaded&quot;: true, &quot;groupCells&quot;: &quot;100%&quot;, &quot;dragThreshold&quot; : 5, &quot;cellAlign&quot;: &quot;left&quot;,&quot;wrapAround&quot;: false,&quot;contain&quot;: true,&quot;prevNextButtons&quot;: true,&quot;percentPosition&quot;: true,&quot;pageDots&quot;: true, &quot;rightToLeft&quot;: false, &quot;autoPlay&quot; : 3000}' >
+<?php $brandWrap = count($brands) > 5; ?>
+    <div class="row home-brandlogo-slider lightbox-multi-gallery large-columns-5 medium-columns-3 small-columns-2 row-full-width slider row-slider slider-nav-simple slider-nav-outside"  data-flickity-options='{"imagesLoaded": true, "groupCells": 1, "dragThreshold": 5, "cellAlign": "left", "wrapAround": <?= $brandWrap ? 'true' : 'false' ?>, "contain": <?= $brandWrap ? 'false' : 'true' ?>, "prevNextButtons": true, "percentPosition": true, "pageDots": true, "rightToLeft": false, "pauseAutoPlayOnHover": true, "autoPlay": <?= $brandWrap ? 3500 : 'false' ?>}' >
 
   <?php foreach ($brands as $brand): ?>
 <?php include __DIR__ . '/components/home/brand.php'; ?>
@@ -98,22 +99,25 @@
 				<div class="col-inner"  >
 
 		<div class="tabbed-content home-tab-choosewhisky">
+			<div class="home-tab-choosewhisky__overlay">
+				<div id="text-271047807" class="text dtsubtitle">
+					<p><?php foreach ($home['copy']['regions_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
+				</div>
 
-			<ul class="nav nav-simple nav-uppercase nav-size-normal nav-left" role="tablist"><?php foreach ($home['category_tabs'] as $index => $tab): $layout = $presentation['tabs'][$index]; ?>
-<li id="<?= e($layout['tab_id']) ?>" class="tab <?= $index === 0 ? 'active ' : '' ?>has-icon" role="presentation"><a href="#<?= e($layout['panel_id']) ?>" role="tab" aria-selected="<?= $index === 0 ? 'true' : 'false' ?>" aria-controls="<?= e($layout['panel_id']) ?>"><span><?= e($tab['title']) ?></span></a></li>
-<?php endforeach; ?></ul><div class="tab-panels"><?php foreach ($home['category_tabs'] as $index => $tab): $layout = $presentation['tabs'][$index]; ?>
+				<ul class="nav nav-simple nav-uppercase nav-size-normal nav-left" role="tablist"><?php foreach ($home['category_tabs'] as $index => $tab): $layout = $presentation['tabs'][$index]; ?>
+<li id="<?= e($layout['tab_id']) ?>" class="tab <?= $index === 0 ? 'active ' : '' ?>has-icon" role="presentation"><a href="#<?= e($layout['panel_id']) ?>" role="tab" aria-selected="<?= $index === 0 ? 'true' : 'false' ?>" aria-controls="<?= e($layout['panel_id']) ?>" data-tab-url="<?= e($tab['url']) ?>"><span><?= e($tab['title']) ?></span></a></li>
+<?php endforeach; ?></ul>
+
+				<a href="<?= e($home['category_tabs'][0]['url'] ?? '/danh-muc/wine') ?>" class="button white is-outline choosetype-seemore" >
+					<span>Khám phá sản phẩm</span>
+				</a>
+			</div>
+
+			<div class="tab-panels"><?php foreach ($home['category_tabs'] as $index => $tab): $layout = $presentation['tabs'][$index]; ?>
 <div id="<?= e($layout['panel_id']) ?>" class="panel <?= $index === 0 ? 'active ' : '' ?>entry-content" role="tabpanel" aria-labelledby="<?= e($layout['tab_id']) ?>">
 <?php include __DIR__ . '/components/home/category-banner.php'; ?>
 </div>
 <?php endforeach; ?></div></div>
-	<div id="text-271047807" class="text dtsubtitle">
-
-<p><?php foreach ($home['copy']['regions_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
-			</div>
-
-<a href="/danh-muc/wine" class="button white is-outline choosetype-seemore" >
-		<span>Khám phá sản phẩm</span>
-	</a>
 
 		</div>
 					</div>

@@ -56,9 +56,14 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         <section class="hero row" aria-labelledby="product-name">
             <!-- Left Gallery Column -->
             <div class="gallery col product-gallerycol">
+                <?php $heroImage = trim((string) ($product['image'] ?? '')); ?>
                 <div class="hero-image product-images woocommerce-product-gallery">
                     <span class="image-label">DUVIN SELECTION</span>
-                    <img id="product-image" src="<?= e($product['image']) ?>" class="wp-post-image ux-skip-lazy" alt="<?= e($product['name']) ?>" width="1200" height="1200" fetchpriority="high">
+<?php if ($heroImage !== ''): ?>
+                    <img id="product-image" src="<?= e($heroImage) ?>" class="wp-post-image ux-skip-lazy" alt="<?= e($product['name']) ?>" width="1200" height="1200" fetchpriority="high">
+<?php else: ?>
+                    <div id="product-image" class="product-image-placeholder product-image-placeholder--hero" role="img" aria-label="<?= e($product['name']) ?>"><span>Hình ảnh đang cập nhật</span></div>
+<?php endif; ?>
                 </div>
                 <div class="image-caption">
                     <span>CHÍNH HÃNG NHẬP KHẨU</span>
@@ -249,45 +254,55 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
     </section>
 
     <!-- Expert Reviews Section -->
-    <section class="section">
+    <section class="section <?= empty($reviews) ? 'pdp-section--empty' : '' ?>">
         <div class="container">
             <div class="section-heading">
                 <div>
                     <p class="eyebrow">Góc nhìn từ chuyên gia</p>
                     <h2>Đánh giá &amp; Nhận định</h2>
                 </div>
-                <p>Tham khảo đánh giá từ các hội đồng nếm thử uy tín.</p>
+                <?php if (!empty($reviews)): ?>
+                    <p>Tham khảo đánh giá từ các hội đồng nếm thử uy tín.</p>
+                <?php endif; ?>
             </div>
-            <div class="reviews">
-                <?php foreach ($reviews as $review): ?>
-                    <article class="review">
-                        <div class="score"><?= (int) $review['score'] ?><small>/100 PTS</small></div>
-                        <div>
-                            <h3><?= e($review['name']) ?></h3>
-                            <blockquote>“<?= e($review['quote']) ?>”</blockquote>
-                            <span class="review-source-label">Hội đồng nếm thử độc lập</span>
-                        </div>
-                    </article>
-                <?php endforeach; ?>
-            </div>
+            <?php if (!empty($reviews)): ?>
+                <div class="reviews">
+                    <?php foreach ($reviews as $review): ?>
+                        <article class="review">
+                            <div class="score"><?= (int) $review['score'] ?><small>/100 PTS</small></div>
+                            <div>
+                                <h3><?= e($review['name']) ?></h3>
+                                <blockquote>“<?= e($review['quote']) ?>”</blockquote>
+                                <span class="review-source-label">Hội đồng nếm thử độc lập</span>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p class="pdp-empty-notice">Hiện chưa có đánh giá từ hội đồng chuyên gia cho sản phẩm này.</p>
+            <?php endif; ?>
         </div>
     </section>
 
     <!-- FAQ Section -->
-    <section class="section">
-        <div class="container faq-wrap">
+    <section class="section <?= empty($faqs) ? 'pdp-section--empty' : '' ?>">
+        <div class="container faq-wrap <?= empty($faqs) ? 'faq-wrap--empty' : '' ?>">
             <div>
                 <p class="eyebrow">Duvin giải đáp</p>
                 <h2>Câu hỏi thường gặp</h2>
                 <p class="faq-intro">Một số thông tin hữu ích giúp bạn chọn lựa chai vang phù hợp nhất.</p>
             </div>
             <div>
-                <?php foreach ($faqs as $index => [$question, $answer]): ?>
-                    <details <?= $index === 0 ? 'open' : '' ?>>
-                        <summary><?= e(sprintf($question, $product['name'])) ?></summary>
-                        <p><?= e($answer) ?></p>
-                    </details>
-                <?php endforeach; ?>
+                <?php if (!empty($faqs)): ?>
+                    <?php foreach ($faqs as $index => [$question, $answer]): ?>
+                        <details <?= $index === 0 ? 'open' : '' ?>>
+                            <summary><?= e(sprintf($question, $product['name'])) ?></summary>
+                            <p><?= e($answer) ?></p>
+                        </details>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="pdp-empty-notice">Hiện chưa có câu hỏi thường gặp cho sản phẩm này. Quý khách vui lòng liên hệ đội ngũ Duvin để được tư vấn trực tiếp.</p>
+                <?php endif; ?>
             </div>
         </div>
     </section>
@@ -305,7 +320,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                 </div>
 
                 <div id="related-grid" class="row large-columns-4 medium-columns-3 small-columns-2 row-small slider row-slider slider-nav-simple slider-nav-outside"
-                     data-flickity-options='{"imagesLoaded": true, "groupCells": "100%", "dragThreshold": 5, "cellAlign": "left", "wrapAround": false, "prevNextButtons": true, "percentPosition": true, "pageDots": true, "rightToLeft": false}'>
+                     data-flickity-options='{"imagesLoaded": true, "groupCells": "100%", "dragThreshold": 5, "cellAlign": "left", "wrapAround": false, "contain": true, "prevNextButtons": true, "percentPosition": true, "pageDots": true, "rightToLeft": false}'>
                     <?php foreach ($relatedProducts as $index => $cardProduct): ?>
                         <?php include __DIR__ . '/components/catalog/product-card.php'; ?>
                     <?php endforeach; ?>

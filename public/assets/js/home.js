@@ -8,6 +8,7 @@
 		initSlider();
 		initTabs();
 		initMobileMenu();
+		initMegaMenuAndOverlays();
 		initSidebarMenuTabs();
 		initSmoothScroll();
 		lazyLoadImages();
@@ -51,7 +52,7 @@
 		// Autoplay
 		function startAutoplay() {
 			stopAutoplay();
-			if (slides.length > 1) autoplayInterval = setInterval(nextSlide, 3000);
+			if (slides.length > 1) autoplayInterval = setInterval(nextSlide, 5500);
 		}
 
 		function stopAutoplay() {
@@ -76,6 +77,9 @@
 		// Keyboard navigation
 		document.addEventListener('keydown', (e) => {
 			if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
+			const rootClass = document.documentElement?.classList;
+			if (rootClass?.contains('duvin-overlay-open') || rootClass?.contains('has-off-canvas')) return;
+			if (document.querySelector?.('.mfp-wrap:not(.mfp-removing), #age-gate-overlay.is-active, #shop-sidebar.is-open')) return;
 			if (e.key === 'ArrowLeft') prevSlide();
 			if (e.key === 'ArrowRight') nextSlide();
 		});
@@ -171,11 +175,112 @@
 				const active = item === tab;
 				item.classList.toggle('active', active);
 				item.setAttribute('aria-selected', active ? 'true' : 'false');
+				item.querySelector?.('[role="tab"]')?.setAttribute('aria-selected', active ? 'true' : 'false');
 			});
 			menu.querySelectorAll('ul.nav-sidebar[data-tab]').forEach(list => {
 				list.classList.toggle('hidden', list.getAttribute('data-tab') !== target);
 			});
 		}, true);
+	}
+
+	/* ============================================================================
+	   Mega Menu Keyboard / ARIA & Mobile Overlay Focus Restoration
+	   ============================================================================ */
+	function initMegaMenuAndOverlays() {
+		const megaTrigger = document.querySelector?.('.duvin-mega-trigger');
+		const megaLink = megaTrigger?.querySelector?.(':scope > a.nav-top-link');
+		let dismissedUntilLeave = false;
+
+		if (megaTrigger && megaLink) {
+			const setExpanded = (expanded) => {
+				megaTrigger.classList.toggle('is-mega-open', expanded);
+				megaLink.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+				if (expanded) megaTrigger.classList.remove('is-mega-dismissed');
+			};
+
+			megaTrigger.addEventListener('mouseenter', () => {
+				dismissedUntilLeave = false;
+				setExpanded(true);
+			});
+
+			megaTrigger.addEventListener('mouseleave', () => {
+				dismissedUntilLeave = false;
+				megaTrigger.classList.remove('is-mega-dismissed');
+				setExpanded(false);
+			});
+
+			megaTrigger.addEventListener('focusin', () => {
+				if (dismissedUntilLeave) return;
+				setExpanded(true);
+			});
+
+			megaTrigger.addEventListener('focusout', (e) => {
+				const next = e.relatedTarget;
+				if (!next || !megaTrigger.contains(next)) {
+					dismissedUntilLeave = false;
+					megaTrigger.classList.remove('is-mega-dismissed');
+					setExpanded(false);
+				}
+			});
+
+			// Touch devices: first tap opens Mega Menu instead of navigating away immediately
+			megaLink.addEventListener('click', (e) => {
+				if (window.matchMedia?.('(hover: none)')?.matches && !megaTrigger.classList.contains('is-mega-open')) {
+					e.preventDefault();
+					setExpanded(true);
+				}
+			});
+
+			megaLink.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowDown') {
+					e.preventDefault();
+					dismissedUntilLeave = false;
+					setExpanded(true);
+					megaTrigger.querySelector?.('.duvin-mega a')?.focus();
+				}
+			});
+
+			document.addEventListener('keydown', (e) => {
+				if (e.key !== 'Escape') return;
+				const isOpen = megaTrigger.classList.contains('is-mega-open') || megaTrigger.matches?.(':hover') || megaTrigger.contains?.(document.activeElement);
+				if (!isOpen) return;
+				dismissedUntilLeave = true;
+				megaTrigger.classList.add('is-mega-dismissed');
+				setExpanded(false);
+				if (megaTrigger.contains(document.activeElement) && document.activeElement !== megaLink) {
+					megaLink.focus();
+				}
+			});
+		}
+
+		// Track trigger that opened Magnific Popup (#main-menu / #search-lightbox) and restore focus on close
+		let lastMfpTrigger = null;
+		let hadMfpOpen = !!document.querySelector?.('.mfp-wrap:not(.mfp-removing)');
+
+		document.addEventListener('click', (e) => {
+			const opener = e.target?.closest?.('[data-open="#main-menu"], [data-open="#search-lightbox"]');
+			if (opener) lastMfpTrigger = opener;
+		}, true);
+
+		if (typeof MutationObserver !== 'undefined' && document.body) {
+			const mfpObserver = new MutationObserver(() => {
+				const isOpen = !!document.querySelector('.mfp-wrap:not(.mfp-removing)');
+				if (hadMfpOpen && !isOpen) {
+					if (lastMfpTrigger && (!document.activeElement || document.activeElement === document.body || !document.body.contains(document.activeElement))) {
+						lastMfpTrigger.focus?.();
+					}
+					lastMfpTrigger = null;
+				}
+				hadMfpOpen = isOpen;
+			});
+			mfpObserver.observe(document.body, { childList: true, subtree: false });
+		}
+
+		window.addEventListener?.('resize', debounce(() => {
+			if (window.innerWidth >= 850 && document.getElementById?.('main-menu')?.closest?.('.mfp-wrap')) {
+				document.querySelector?.('.mfp-wrap .mfp-close')?.click();
+			}
+		}, 150));
 	}
 
 	/* ============================================================================

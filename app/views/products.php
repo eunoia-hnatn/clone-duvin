@@ -26,7 +26,7 @@
 <div class="row row-collapse" id="row-2072426548">
 
 
-	<div id="col-677058388" class="col center-maxwidth-50 medium-12 small-12 large-12" data-animate="fadeInLeft" data-animate-transform="true" data-animate-transition="true" data-animated="true">
+	<div id="col-677058388" class="col center-maxwidth-50 medium-12 small-12 large-12">
 				<div class="col-inner">
 
 
@@ -163,7 +163,7 @@
 
 	<div id="gap-1918719898" class="gap-element clearfix"></div>
 	<div class="row row-filter-product">
-  <div class="col large-3"></div>
+  <div class="col large-3 hide-for-medium"></div>
   <div class="col large-9" data-animate="fadeInRight" data-animate-transform="true" data-animate-transition="true" data-animated="true">
 	  <div class="category-filtering category-filter-row show-for-medium">
 		<button type="button" data-filter-open aria-controls="shop-sidebar" aria-expanded="false" class="filter-button uppercase plain">

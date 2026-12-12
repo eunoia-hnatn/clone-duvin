@@ -9,14 +9,17 @@
   z-index: 40;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(20px, 3vw, 48px);
-  padding: clamp(28px, 3vw, 44px) max(24px, calc((100vw - 1200px) / 2));
+  padding: clamp(28px, 3vw, 44px) max(var(--duvin-gutter, 24px), calc((100% - (var(--duvin-container-max, 1220px) - (var(--duvin-gutter, 24px) * 2))) / 2));
   background: var(--duvin-cream-50);
   border-top: 1px solid var(--duvin-sand-300);
   border-bottom: 2px solid var(--duvin-brass-600);
   box-shadow: 0 18px 34px rgb(43 38 34 / 14%);
   text-align: left;
 }
-.duvin-mega-trigger:hover .duvin-mega, .duvin-mega-trigger:focus-within .duvin-mega { display: grid; animation: duvin-mega-enter 180ms ease-out both; }
+.duvin-mega-trigger:hover .duvin-mega,
+.duvin-mega-trigger:focus-within .duvin-mega,
+.duvin-mega-trigger.is-mega-open .duvin-mega { display: grid; animation: duvin-mega-enter 180ms ease-out both; }
+.duvin-mega-trigger.is-mega-dismissed:not(.is-mega-open) .duvin-mega { display: none; }
 @keyframes duvin-mega-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 .duvin-mega__column { min-width: 0; }
 .duvin-mega__column + .duvin-mega__column { border-left: 1px solid var(--duvin-sand-300); padding-left: clamp(20px, 2.5vw, 40px); }
@@ -49,6 +52,23 @@
 .duvin-mega__empty { padding: 8px 4px; color: var(--duvin-charcoal-600); font-size: 14px; }
 
 /* Existing tab switching remains in home.js. */
+#main-menu.mobile-sidebar {
+  width: min(340px, 88vw);
+  max-width: 100vw;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.off-canvas-left.mfp-ready .mfp-content {
+  height: 100%;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 #main-menu .sidebar-menu-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--duvin-sand-300); }
 #main-menu .sidebar-menu-tabs__tab { min-width: 0; margin: 0; }
 #main-menu .sidebar-menu-tabs__tab-link {

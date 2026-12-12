@@ -1,5 +1,4 @@
 <div class="blog-header-wrapper">
-<link rel="stylesheet" id="duvin-blog-css" href="/assets/css/blog.css">
 	<section class="section" id="section_671957014">
 		<div class="section-bg fill">
 
@@ -24,7 +23,7 @@
 <div class="row row-collapse" id="row-514975268">
 
 
-	<div id="col-793170825" class="col center-maxwidth-50 medium-12 small-12 large-12" data-animate="fadeInLeft" data-animate-transform="true" data-animate-transition="true" data-animated="true">
+	<div id="col-793170825" class="col center-maxwidth-50 medium-12 small-12 large-12">
 				<div class="col-inner">
 
 
@@ -38,7 +37,7 @@
 	<div id="text-1612071350" class="text dtile">
 
 
-<h2>KHÁM PHÁ THẾ GIỚI RƯỢU VANG BẤT TẬN</h2>
+<h1>KHÁM PHÁ THẾ GIỚI RƯỢU VANG BẤT TẬN</h1>
 	</div>
 
 		<div class="p-zero-margin">
@@ -178,7 +177,7 @@ Nơi chia sẻ những kiến thức sâu sắc về các dòng rượu vang, qu
 
 
 
-    <div class="row large-columns-3 medium-columns- small-columns-1 row-normal">
+    <div class="row large-columns-3 medium-columns-2 small-columns-1 row-normal">
   <?php foreach ($articles as $article): ?>
 <?php include __DIR__ . '/components/content/article-card.php'; ?>
 <?php endforeach; ?></div>

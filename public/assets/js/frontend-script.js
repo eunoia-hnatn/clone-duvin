@@ -59,35 +59,87 @@ document.addEventListener('DOMContentLoaded', function() {
 
 //Xử lý section choose a type of whisky trên Home
 document.addEventListener('DOMContentLoaded', function() {
-    // Di chuyển phần tử .dtsubtitle vào vị trí trên cùng trong <ul class="nav">
-    const subtitle = document.querySelector('.home-section-choosewhisky .dtsubtitle');
-    const navList = document.querySelector('.home-section-choosewhisky .nav');
-    const exploreButton = document.querySelector('.home-section-choosewhisky a.choosetype-seemore');
-
-    if (subtitle && navList) {
-        navList.insertBefore(subtitle, navList.firstChild); // Di chuyển subtitle lên đầu
+    const chooseRoot = document.querySelector('.home-section-choosewhisky .home-tab-choosewhisky');
+    if (!chooseRoot) {
+        return;
     }
 
-    // Di chuyển nút "Khám phá sản phẩm" vào vị trí dưới cùng trong <ul>
-    if (exploreButton && navList) {
-        navList.appendChild(exploreButton); // Di chuyển exploreButton xuống cuối
-    }
+    const navList = chooseRoot.querySelector('.nav[role="tablist"]');
+    const exploreButton = chooseRoot.querySelector('a.choosetype-seemore');
+    const tabLinks = Array.from(chooseRoot.querySelectorAll('.nav > li > a[role="tab"]'));
+    const panels = Array.from(chooseRoot.querySelectorAll('.tab-panels .panel'));
 
-    // Thêm sự kiện click cho nút "Khám phá sản phẩm"
-    if (exploreButton) {
-        exploreButton.addEventListener('click', function(event) {
-            event.preventDefault(); // Ngăn chặn hành động mặc định của nút
+    function activateTab(targetTab) {
+        if (!targetTab) {
+            return;
+        }
+        const targetPanelId = targetTab.getAttribute('aria-controls');
 
-            // Tìm phần tử banner trong panel active
-            const activePanel = document.querySelector('.home-section-choosewhisky .tab-panels .panel.active');
-            if (activePanel) {
-                const bannerLink = activePanel.querySelector('.home-section-choosewhisky .banner.has-hover a.fill');
-                if (bannerLink) {
-                    bannerLink.click(); // Nhấp vào link bên trong banner
-                }
+        tabLinks.forEach((tab) => {
+            const isSelected = tab === targetTab;
+            tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+            tab.closest('li')?.classList.toggle('active', isSelected);
+        });
+
+        panels.forEach((panel) => {
+            const isActive = panel.id === targetPanelId;
+            panel.classList.toggle('active', isActive);
+            panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+        });
+
+        if (exploreButton) {
+            const activePanel = targetPanelId ? document.getElementById(targetPanelId) : null;
+            const bannerHref = activePanel?.querySelector('a.fill[href]')?.getAttribute('href');
+            const nextHref = targetTab.dataset.tabUrl || bannerHref;
+            if (nextHref) {
+                exploreButton.setAttribute('href', nextHref);
             }
+        }
+    }
+
+    function syncChooseWineState() {
+        let activeTab = chooseRoot.querySelector('.nav > li.active > a[role="tab"]');
+        if (!activeTab) {
+            const activePanel = chooseRoot.querySelector('.tab-panels .panel.active');
+            if (activePanel && activePanel.id) {
+                activeTab = tabLinks.find((tab) => tab.getAttribute('aria-controls') === activePanel.id) || tabLinks[0];
+            } else {
+                activeTab = tabLinks[0];
+            }
+        }
+        activateTab(activeTab);
+    }
+
+    if (navList) {
+        tabLinks.forEach((tab, index) => {
+            tab.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                activateTab(tab);
+            });
+
+            tab.addEventListener('keydown', (event) => {
+                let targetIndex = -1;
+                if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+                    targetIndex = (index + 1) % tabLinks.length;
+                } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+                    targetIndex = (index - 1 + tabLinks.length) % tabLinks.length;
+                } else if (event.key === 'Home') {
+                    targetIndex = 0;
+                } else if (event.key === 'End') {
+                    targetIndex = tabLinks.length - 1;
+                }
+                if (targetIndex >= 0 && tabLinks[targetIndex]) {
+                    event.preventDefault();
+                    activateTab(tabLinks[targetIndex]);
+                    tabLinks[targetIndex].focus();
+                }
+            });
         });
     }
+
+    syncChooseWineState();
 });
 
 // Xử lý see more trong product description
@@ -293,28 +345,50 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-//Click URL when click on image on Logo Slider on Homepage home-brandlogo-slider
-  document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.home-brandlogo-slider .box-image').forEach(boxImage => {
-      boxImage.addEventListener('click', function() {
-        // Tìm phần tử .box-text chứa thẻ <p> kế bên
-        const galleryCol = this.closest('.gallery-col');
-        if (!galleryCol) {
+// Fallback clean placeholder when a non-empty product image URL fails to load (404 / broken asset).
+(function () {
+    function replaceBrokenProductImage(img) {
+        if (!img || img.tagName !== 'IMG' || img.dataset.duvinPlaceholderApplied === '1') {
             return;
         }
-        const boxText = galleryCol.querySelector('.box-text p');
-        if (!boxText) {
+        const isHeroImage = img.id === 'product-image' && !!img.closest('#product-detail-view .hero-image');
+        const isCardImage = !isHeroImage && !!img.closest('.product-small .box-image a');
+        if (!isHeroImage && !isCardImage) {
             return;
         }
-        
-        // Lấy URL từ thẻ <p>
-        const url = boxText.innerText;
+        img.dataset.duvinPlaceholderApplied = '1';
+        const placeholder = document.createElement('div');
+        placeholder.className = isHeroImage
+            ? 'product-image-placeholder product-image-placeholder--hero'
+            : 'product-image-placeholder';
+        if (isHeroImage) {
+            placeholder.id = 'product-image';
+        }
+        placeholder.setAttribute('role', 'img');
+        placeholder.setAttribute('aria-label', img.getAttribute('alt') || 'Hình ảnh sản phẩm');
+        const label = document.createElement('span');
+        label.textContent = 'Hình ảnh đang cập nhật';
+        placeholder.appendChild(label);
+        img.replaceWith(placeholder);
+    }
 
-        // Mở URL trong tab mới
-        if (url && url.trim()) {
-            window.open(url.trim(), '_blank');
-        }
-      });
-    });
-  });
+    document.addEventListener('error', function (event) {
+        replaceBrokenProductImage(event.target);
+    }, true);
+
+    function scanBrokenProductImages() {
+        document
+            .querySelectorAll('#product-detail-view .hero-image img, .product-small .box-image a img')
+            .forEach(function (img) {
+                if (img.complete && img.naturalWidth === 0) {
+                    replaceBrokenProductImage(img);
+                }
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', scanBrokenProductImages);
+    window.addEventListener('load', scanBrokenProductImages);
+})();
+
+// Brand cards use semantic <a class="brand-card-link" href="..."> anchors directly in brand.php.
 

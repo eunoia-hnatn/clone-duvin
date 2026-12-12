@@ -43,15 +43,17 @@
 <link rel="apple-touch-icon" href="/assets/images/cropped-favicon.png" />
 <meta name="msapplication-TileImage" content="/assets/images/cropped-favicon.png" />
 
-	<!-- Duvin stylesheets -->
-	<link rel="stylesheet" href="<?= e(asset('/assets/css/duvin-light.css')) ?>" />
+	<!-- Legacy theme layer (loaded before Duvin 2026 Design Tokens) -->
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/legacy-flatsome.css')) ?>" />
+
+	<!-- Duvin stylesheets (Brand Design Tokens 2026) -->
+	<link rel="stylesheet" href="<?= e(asset('/assets/css/duvin-light.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/age-gate.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/pusher.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/mega-menu.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/search.css')) ?>" />
-<?php foreach ($pageStyles ?? [] as $styleHref): ?>
-	<link rel="stylesheet" href="<?= e(asset((string) $styleHref)) ?>" />
+<?php foreach (array_values(array_unique(array_map('strval', $pageStyles ?? []))) as $styleHref): ?>
+	<link rel="stylesheet" href="<?= e(asset($styleHref)) ?>" />
 <?php endforeach; ?>
 </head>
 <body class="<?= isset($body_class) ? htmlspecialchars($body_class) : 'home page-template page-template-page-blank page-template-page-blank-php page page-id-21' ?> theme-flatsome header-shadow lightbox nav-dropdown-has-shadow catalog-mode">
@@ -81,7 +83,7 @@
             <div class="flex-col show-for-medium flex-grow">
           <ul class="nav nav-center nav-small mobile-nav  nav-divided">
               <li class="header-contact-wrapper">
-		<ul id="header-contact" class="nav nav-divided nav-uppercase header-contact"><?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
+		<ul id="header-contact-mobile" class="nav nav-divided nav-uppercase header-contact"><?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
 </li>
           </ul>
       </div>
@@ -117,19 +119,19 @@
             <ul class="header-nav header-nav-main nav nav-left  nav-size-large nav-spacing-large nav-uppercase" >
               <li class="header-search-form search-form html relative has-icon">
 	<div class="header-search-form-wrapper">
-		<div class="searchform-wrapper ux-search-box relative form-flat is-normal"><form role="search" method="get" class="searchform" action="/san-pham">
+		<div class="searchform-wrapper ux-search-box relative is-normal"><form role="search" method="get" class="searchform" action="/san-pham">
 	<div class="flex-row relative">
 						<div class="flex-col flex-grow">
 			<label class="screen-reader-text" for="duvin-search-field-0">Tìm kiếm:</label>
-			<input type="search" id="duvin-search-field-0" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" aria-controls="search-results-0" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
+			<input type="search" id="duvin-search-field-0" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-results-0" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
 			<input type="hidden" name="post_type" value="product" />
 					</div>
 		<div class="flex-col">
-			<button type="submit" value="Tìm kiếm" class="ux-search-submit submit-button secondary button  icon mb-0" aria-label="Gửi">
-				<i class="icon-search" ></i>			</button>
+			<button type="submit" value="Tìm kiếm" class="ux-search-submit submit-button button icon mb-0" aria-label="Tìm kiếm">
+				<i class="icon-search" aria-hidden="true"></i>			</button>
 		</div>
 	</div>
-	<div id="search-results-0" class="live-search-results text-left z-top" role="region" aria-label="Gợi ý tìm kiếm" hidden></div>
+	<div id="search-results-0" class="live-search-results text-left z-top" role="listbox" aria-label="Gợi ý tìm kiếm" hidden></div>
 </form>
 </div>	</div>
 </li>
@@ -147,22 +149,22 @@
               <li class="header-search header-search-lightbox has-icon">
 			<a href="#search-lightbox" aria-label="Tìm kiếm" data-open="#search-lightbox" data-focus="input.search-field"
 		class="is-small">
-		<i class="icon-search nav-icon-search"></i></a>
+		<i class="icon-search nav-icon-search" aria-hidden="true"></i></a>
 
-	<div id="search-lightbox" class="mfp-hide dark text-center">
-		<div class="searchform-wrapper ux-search-box relative form-flat is-large"><form role="search" method="get" class="searchform" action="/san-pham">
+	<div id="search-lightbox" class="mfp-hide text-center">
+		<div class="searchform-wrapper ux-search-box relative is-large"><form role="search" method="get" class="searchform" action="/san-pham">
 	<div class="flex-row relative">
 						<div class="flex-col flex-grow">
 			<label class="screen-reader-text" for="duvin-search-field-1">Tìm kiếm:</label>
-			<input type="search" id="duvin-search-field-1" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" aria-controls="search-results-1" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
+			<input type="search" id="duvin-search-field-1" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-results-1" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
 			<input type="hidden" name="post_type" value="product" />
 					</div>
 		<div class="flex-col">
-			<button type="submit" value="Tìm kiếm" class="ux-search-submit submit-button secondary button  icon mb-0" aria-label="Gửi">
-				<i class="icon-search" ></i>			</button>
+			<button type="submit" value="Tìm kiếm" class="ux-search-submit submit-button button icon mb-0" aria-label="Tìm kiếm">
+				<i class="icon-search" aria-hidden="true"></i>			</button>
 		</div>
 	</div>
-	<div id="search-results-1" class="live-search-results text-left z-top" role="region" aria-label="Gợi ý tìm kiếm" hidden></div>
+	<div id="search-results-1" class="live-search-results text-left z-top" role="listbox" aria-label="Gợi ý tìm kiếm" hidden></div>
 </form>
 </div>	</div>
 </li>

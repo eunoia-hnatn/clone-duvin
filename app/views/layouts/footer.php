@@ -161,21 +161,21 @@ $footerTel     = $footerContact['hotline'];
 
 	<div class="sidebar-menu no-scrollbar ">
 
-			<ul class="sidebar-menu-tabs flex nav nav-line-bottom nav-uppercase">
-				<li class="sidebar-menu-tabs__tab active" data-tab-target="1">
-					<a class="sidebar-menu-tabs__tab-link" href="#">
+			<ul class="sidebar-menu-tabs flex nav nav-line-bottom nav-uppercase" role="tablist" aria-label="Menu điều hướng">
+				<li class="sidebar-menu-tabs__tab active" data-tab-target="1" role="presentation">
+					<a class="sidebar-menu-tabs__tab-link" id="mobile-menu-tab-1" href="#mobile-menu-panel-1" role="tab" aria-selected="true" aria-controls="mobile-menu-panel-1">
 						<span class="sidebar-menu-tabs__tab-text">Giới thiệu</span>
 					</a>
 				</li>
-				<li class="sidebar-menu-tabs__tab" data-tab-target="2">
-					<a class="sidebar-menu-tabs__tab-link" href="#">
+				<li class="sidebar-menu-tabs__tab" data-tab-target="2" role="presentation">
+					<a class="sidebar-menu-tabs__tab-link" id="mobile-menu-tab-2" href="#mobile-menu-panel-2" role="tab" aria-selected="false" aria-controls="mobile-menu-panel-2">
 						<span class="sidebar-menu-tabs__tab-text">Sản phẩm</span>
 					</a>
 				</li>
 			</ul>
 
-			<ul class="nav nav-sidebar nav-vertical nav-uppercase" data-tab="1"><?php $menuItems = $site['menus']['footer_0']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
-			<ul class="nav nav-sidebar nav-vertical nav-uppercase hidden" data-tab="2"><li class="mobile-wine-menu"><details><summary>Wine</summary><?php foreach (($site['wine_mega'] ?? []) as $heading => $links): ?><div class="mobile-wine-menu__group"><strong><?= e($heading) ?></strong><?php foreach ($links as $link): ?><a href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a><?php endforeach; ?></div><?php endforeach; ?></details></li><?php $menuItems = $site['menus']['footer_1']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
+			<ul id="mobile-menu-panel-1" class="nav nav-sidebar nav-vertical nav-uppercase" data-tab="1" role="tabpanel" aria-labelledby="mobile-menu-tab-1"><?php $menuItems = $site['menus']['footer_0']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
+			<ul id="mobile-menu-panel-2" class="nav nav-sidebar nav-vertical nav-uppercase hidden" data-tab="2" role="tabpanel" aria-labelledby="mobile-menu-tab-2"><li class="mobile-wine-menu"><details><summary>Wine</summary><?php foreach (($site['wine_mega'] ?? []) as $heading => $links): ?><div class="mobile-wine-menu__group"><strong><?= e($heading) ?></strong><?php foreach ($links as $link): ?><a href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a><?php endforeach; ?></div><?php endforeach; ?></details></li><?php $menuItems = $site['menus']['footer_1']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
 
 	</div>
 
