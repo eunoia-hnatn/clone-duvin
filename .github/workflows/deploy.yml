@@ -4,42 +4,45 @@ on:
   push:
     branches:
       - main
-  
+
   workflow_dispatch:
 
 jobs:
   web-deploy:
-    name: 🎉 Syncing PHP Code
+    name: 🎉 Syncing PHP Code (Sequential FTP)
     runs-on: ubuntu-latest
 
     steps:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 2 # Chỉ lấy 2 commit gần nhất để so sánh file khác biệt nhanh hơn
 
-      - name: 📂 Sync files via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ./htdocs/
-          local-dir: ./
-          # --- CÁC THAM SỐ TỐI ƯU ---
-          protocol: ftp
-          port: 21
-          state-name: .ftp-deploy-sync-state-v4.json
-          dangerous-clean-slate: false
-          timeout: 60000 # Tăng thời gian chờ response lên 60 giây để tránh đứt kết nối
-          exclude: |
-            **/.git*
-            **/.git/**
-            **/.env*
-            .github/**
-            docs/**
-            tests/**
-            scripts/**
-            database/**
-            storage/**
-            public/uploads/products/**
+      - name: 📦 Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: 📂 Sync files sequentially via lftp (anti-0B)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -e "
+            set ftp:ssl-allow no;
+            set ftp:passive-mode true;
+            set net:timeout 30;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 3;
+            open -u $FTP_USER,$FTP_PASS $FTP_HOST;
+            mirror --reverse --parallel=1 --ignore-time --verbose \
+              --exclude-glob .git* \
+              --exclude-glob .git/** \
+              --exclude-glob .env* \
+              --exclude-glob .github/** \
+              --exclude-glob docs/** \
+              --exclude-glob tests/** \
+              --exclude-glob scripts/** \
+              --exclude-glob database/** \
+              --exclude-glob storage/** \
+              --exclude-glob public/uploads/products/** \
+              ./ /htdocs/;
+            bye;
+          "
