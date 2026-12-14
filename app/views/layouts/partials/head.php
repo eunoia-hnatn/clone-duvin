@@ -43,10 +43,7 @@
 	<!-- Layer 2: Legacy grid overrides -> Layer 3: Design System & Components -->
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/legacy-flatsome.css')) ?>" />
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/duvin-light.css')) ?>" />
-	<link rel="stylesheet" href="<?= e(asset('/assets/css/age-gate.css')) ?>" />
-	<link rel="stylesheet" href="<?= e(asset('/assets/css/pusher.css')) ?>" />
-	<link rel="stylesheet" href="<?= e(asset('/assets/css/mega-menu.css')) ?>" />
-	<link rel="stylesheet" href="<?= e(asset('/assets/css/search.css')) ?>" />
+	<link rel="stylesheet" href="<?= e(asset('/assets/css/duvin-widgets.css')) ?>" />
 	<?php foreach ($pageStyles ?? [] as $styleHref): ?>
 	<link rel="stylesheet" href="<?= e(asset((string) $styleHref)) ?>" />
 	<?php endforeach; ?>
