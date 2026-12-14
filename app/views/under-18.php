@@ -7,7 +7,7 @@
  */
 $remaining = max(1, (int) ($remainingSeconds ?? 1800));
 ?>
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="vi">
 <head>
     <meta charset="UTF-8" />

@@ -7,7 +7,7 @@
 	<title><?= htmlspecialchars($pageTitle ?? 'Duvin', ENT_QUOTES, 'UTF-8') ?></title>
 	<meta name="description" content="<?= htmlspecialchars($metaDescription ?? "Duvin - Bộ sưu tập rượu vang cao cấp từ khắp thế giới.", ENT_QUOTES) ?>"/>
 	<meta name="robots" content="follow, index"/>
-	<link rel="canonical" href="<?= e($canonicalUrl) ?>" />
+	<link rel="canonical" href="<?= e($canonicalUrl) ?>" /> 
 	<meta property="og:locale" content="vi_VN" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="<?= htmlspecialchars($pageTitle ?? "Duvin - Fine Wine Collection", ENT_QUOTES) ?>" />
