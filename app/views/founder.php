@@ -460,7 +460,7 @@
   <div class="banner has-hover" id="banner-944704205">
           <div class="banner-inner fill">
         <div class="banner-bg fill">
-            <img loading="lazy" decoding="async" width="1253" height="704" src="/assets/images/duvin9.jpg" class="bg attachment-original size-original" alt="dangtau infuence banner | DuVin" title="dangtau infuence banner | DuVin">
+            <img loading="lazy" decoding="async" width="1253" height="704" src="/assets/images/duvin9.jpg" class="bg attachment-original size-original" alt="Câu chuyện nhà sáng lập | DuVin" title="Câu chuyện nhà sáng lập | DuVin">
                     </div>
 		
         <div class="banner-layers container">
@@ -777,7 +777,7 @@
 	</div>
 	
 
-<a href="/danh-muc/world-whisky/whisky-the-lakes" class="button white is-outline">
+<a href="/danh-muc/wine" class="button white is-outline">
 		<span>KHÁM PHÁ NGAY</span>
 	</a>
 
@@ -904,7 +904,7 @@
 
 	<section class="section dark" id="section_2074843298">
 		<div class="section-bg fill">
-			<img loading="lazy" decoding="async" width="1920" height="1280" src="/assets/images/duvin5.jpg" class="bg attachment-original size-original" alt="dt whisky club banner | DuVin" title="dt whisky club banner | DuVin">						<div class="section-bg-overlay absolute fill"></div>
+			<img loading="lazy" decoding="async" width="1920" height="1280" src="/assets/images/duvin5.jpg" class="bg attachment-original size-original" alt="Cộng đồng yêu vang | DuVin" title="Cộng đồng yêu vang | DuVin">						<div class="section-bg-overlay absolute fill"></div>
 			
 
 		</div>

@@ -18,12 +18,14 @@
 
 #product-detail-view .hero {
   display: grid;
+  max-width: none;
   grid-template-columns: 1fr 1fr;
-  gap: 50px;
+  gap: clamp(24px, 4vw, 50px);
   align-items: start;
   margin-top: 20px;
-  margin-bottom: 50px;
+  margin-bottom: var(--duvin-section-space);
 }
+#product-detail-view .hero > .col { padding-inline: 0; }
 
 #product-detail-view .gallery {
   position: sticky;
@@ -77,15 +79,16 @@
 }
 
 #product-detail-view .info h1 {
-  font-size: 34px;
+  font-size: var(--duvin-type-h1);
   line-height: 1.25;
   margin: 0 0 12px 0;
   font-weight: 700;
 }
 
 #product-detail-view .intro {
-  color: var(--pdp-muted);
-  font-size: 15px;
+  color: var(--duvin-charcoal-600);
+  font-size: var(--duvin-type-body);
+  line-height: 1.65;
   margin: 0 0 20px 0;
 }
 
@@ -110,9 +113,10 @@
   white-space: nowrap;
   background: transparent;
   border: 1px solid var(--pdp-line);
-  color: var(--pdp-muted);
+  color: var(--duvin-charcoal-900);
   font-size: 13px;
-  padding: 6px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
@@ -172,7 +176,8 @@
 #product-detail-view .attribute select {
   width: 100%;
   max-width: 130px;
-  padding: 6px 10px;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 1px solid var(--pdp-red);
   color: var(--pdp-red);
   background: #fff;
@@ -199,6 +204,10 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+
+#product-detail-view .productcontact-copy{grid-column:1/-1;cursor:pointer}
+#product-detail-view .copy-fallback textarea{display:block;width:100%;min-height:110px;margin-top:8px;padding:10px;border:1px solid var(--pdp-line);resize:vertical}
+.pdp-copy-temp{position:fixed;left:-9999px;top:0}
 
 #product-detail-view .contact .button {
   display: inline-flex;
@@ -267,8 +276,8 @@
 
 #product-detail-view .details-section {
   background: var(--pdp-cream);
-  padding: 60px 0;
-  margin-top: 40px;
+  padding: var(--duvin-section-space) 0;
+  margin-top: var(--duvin-section-space);
 }
 
 #product-detail-view .reading {
@@ -285,7 +294,7 @@
 }
 
 #product-detail-view .section-heading h2 {
-  font-size: 30px;
+  font-size: var(--duvin-type-h2);
   margin: 0;
 }
 
@@ -297,7 +306,7 @@
 }
 
 #product-detail-view .body-copy {
-  font-size: 15px;
+  font-size: var(--duvin-type-body);
   color: #444;
   line-height: 1.8;
   margin-bottom: 24px;
@@ -455,10 +464,11 @@
   padding-bottom: 16px;
 }
 
-#product-detail-view .related-section {
-  padding: 60px 0;
+#product-detail-view #related-section {
+  padding: var(--duvin-section-space) 0;
   border-top: 1px solid var(--pdp-line);
 }
+#product-detail-view #related-grid { max-width: none; }
 
 #product-detail-view .related-filters {
   border: 0;
@@ -481,7 +491,9 @@
 }
 
 #product-detail-view .filter-pill span {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   border: 1px solid var(--pdp-line);
   padding: 8px 16px;
   font-size: 13px;
@@ -511,6 +523,101 @@
   display: none;
 }
 
+/* Consultation hierarchy and copy feedback */
+#product-detail-view .contact {
+  padding: clamp(20px, 2.5vw, 32px);
+  border: 1px solid var(--duvin-sand-300);
+  border-top: 2px solid var(--duvin-brass-600);
+  background: var(--duvin-cream-50);
+}
+#product-detail-view .contact h2 {
+  margin: 0 0 18px;
+  color: var(--duvin-red-900);
+  font-family: var(--duvin-font-heading);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#product-detail-view .contact .buttons { gap: 10px; }
+#product-detail-view .contact .button {
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-family: var(--duvin-font-body);
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: .02em;
+  text-transform: none !important;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+#product-detail-view .contact .button.productcontact-zalo {
+  background: var(--duvin-red-600) !important;
+  border-color: var(--duvin-red-600) !important;
+  color: var(--duvin-cream-50) !important;
+}
+#product-detail-view .contact .button.productcontact-zalo:hover {
+  background: var(--duvin-red-900) !important;
+  border-color: var(--duvin-red-900) !important;
+}
+#product-detail-view .contact .button.productcontact-phone,
+#product-detail-view .contact .button.productcontact-mess {
+  background: transparent !important;
+  border-color: var(--duvin-sand-400) !important;
+  color: var(--duvin-red-900) !important;
+}
+#product-detail-view .contact .button.productcontact-phone:hover,
+#product-detail-view .contact .button.productcontact-mess:hover {
+  background: var(--duvin-cream-100) !important;
+  border-color: var(--duvin-red-900) !important;
+}
+#product-detail-view .contact .button.productcontact-copy {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--duvin-red-900) !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#product-detail-view .contact .button.productcontact-copy:hover { background: var(--duvin-cream-100) !important; }
+#product-detail-view .contact .button:focus-visible,
+#product-detail-view .copy-fallback textarea:focus-visible {
+  outline: 2px solid var(--duvin-red-900);
+  outline-offset: 2px;
+}
+#product-detail-view .copy-fallback { margin: 20px 0; padding: 18px; border: 1px solid var(--duvin-sand-300); background: var(--duvin-cream-100); }
+#product-detail-view .copy-fallback[hidden] { display: none; }
+#product-detail-view .copy-fallback label { display: block; color: var(--duvin-charcoal-900); font-size: 15px; font-weight: 700; }
+#product-detail-view .copy-fallback textarea {
+  width: 100%;
+  min-height: 130px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--duvin-sand-400);
+  border-radius: 2px;
+  background: var(--duvin-cream-50);
+  color: var(--duvin-charcoal-900);
+  font: 15px/1.5 var(--duvin-font-body);
+  resize: vertical;
+}
+#demo-toast:not(:empty) {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
+  transform: translateX(-50%);
+  border: 1px solid var(--duvin-brass-600);
+  background: var(--duvin-charcoal-900);
+  color: var(--duvin-cream-50);
+  box-shadow: 0 8px 24px rgb(43 38 34 / 20%);
+  font: 15px/1.5 var(--duvin-font-body);
+  text-align: center;
+}
+
 @media (max-width: 900px) {
   #product-detail-view .hero {
     grid-template-columns: 1fr;
@@ -532,4 +639,17 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+@media (max-width: 549px) {
+  #product-detail-view .contact .buttons { grid-template-columns: 1fr; }
+  #product-detail-view .contact .button.wide,
+  #product-detail-view .productcontact-copy { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { #product-detail-view .contact .button { transition: none; } }
+/* PDP controls and related cards must remain reachable by keyboard. */
+#product-detail-view :is(a, button, select, summary, input):focus-visible,
+#product-detail-view .filter-pill:focus-within span { outline: 2px solid var(--duvin-red-900); outline-offset: 3px; }
+#product-detail-view #related-section .product-small.box { border: 1px solid var(--duvin-sand-300); border-radius: var(--duvin-card-radius); transition: border-color 180ms ease, box-shadow 180ms ease; }
+#product-detail-view #related-section .product-small.box:is(:hover, :focus-within) { border-color: var(--duvin-brass-600); box-shadow: var(--duvin-card-shadow); }
+@media (max-width: 549px) { #product-detail-view .price-line { align-items: flex-start; flex-wrap: wrap; } #product-detail-view .attributes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { #product-detail-view #related-section .product-small.box { transition: none; } }
 

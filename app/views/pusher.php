@@ -19,7 +19,7 @@ $contact = $settings['contact'] ?? [
 <div id="pusher-widget" class="pusher-widget" aria-label="Liên hệ nhanh">
 
     <!-- Các nút liên hệ (hiện khi mở) -->
-    <div class="pusher-options" id="pusherOptions" aria-hidden="true">
+    <div class="pusher-options" id="pusherOptions" aria-hidden="true" inert>
 
         <a href="tel:<?= htmlspecialchars($contact['hotline'], ENT_QUOTES) ?>"
            class="pusher-option pusher-option--phone"
@@ -44,6 +44,7 @@ $contact = $settings['contact'] ?? [
             <span class="pusher-option__label">Zalo OA</span>
         </a>
 
+        <?php if (!empty($contact['zalo_expert']) && rtrim($contact['zalo_expert'], '/') !== rtrim($contact['zalo_oa'] ?? '', '/')): ?>
         <a href="<?= htmlspecialchars($contact['zalo_expert'], ENT_QUOTES) ?>"
            class="pusher-option pusher-option--zalo-expert"
            target="_blank" rel="noopener noreferrer"
@@ -54,6 +55,7 @@ $contact = $settings['contact'] ?? [
             </span>
             <span class="pusher-option__label">Zalo Chuyên gia</span>
         </a>
+        <?php endif; ?>
 
         <a href="<?= htmlspecialchars($contact['messenger'], ENT_QUOTES) ?>"
            class="pusher-option pusher-option--facebook"
@@ -62,7 +64,7 @@ $contact = $settings['contact'] ?? [
            title="Nhắn Messenger">
             <span class="pusher-option__icon">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-                    <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+                    <path d="M12 2C6.48 2 2 6.15 2 11.27c0 2.86 1.4 5.42 3.6 7.12V22l3.3-1.82c.98.28 2.02.42 3.1.42 5.52 0 10-4.15 10-9.27S17.52 2 12 2zm1 12.5-2.55-2.72L5.5 14.5l5.4-5.75 2.65 2.72 4.95-2.72z"/>
                 </svg>
             </span>
             <span class="pusher-option__label">Messenger</span>
@@ -93,7 +95,7 @@ $contact = $settings['contact'] ?? [
 
 </div>
 
-<!-- Pusher: Nút Scroll-to-top (độc lập) — đặt sau widget để CSS sibling selector hoạt động -->
+<!-- Nút lên đầu trang đặt sau widget để CSS điều chỉnh khi menu liên hệ mở. -->
 <button id="scrollToTop"
         class="pusher-scroll-top"
         aria-label="Lên đầu trang"

@@ -4,6 +4,26 @@ declare(strict_types=1);
 
 final class CatalogRepository extends BaseRepository
 {
+    public function filterChoices(bool $gift = false): array
+    {
+        $groups = $gift ? [
+            'gift_recipient' => ['title' => 'Người nhận', 'type' => 'gift_recipient'],
+            'gift_occasion' => ['title' => 'Dịp tặng', 'type' => 'gift_occasion'],
+            'gift_box' => ['title' => 'Loại hộp', 'type' => 'gift_box'],
+        ] : [
+            'wine_type' => ['title' => 'Loại vang', 'type' => 'wine_type'],
+            'country' => ['title' => 'Quốc gia', 'type' => 'country'],
+            'region' => ['title' => 'Vùng', 'type' => 'region'],
+            'grape' => ['title' => 'Giống nho', 'type' => 'grape'],
+            'producer' => ['title' => 'Nhà sản xuất', 'type' => 'producer'],
+        ];
+        foreach ($groups as &$group) {
+            $group['options'] = $this->fetchAll('SELECT t.name, t.slug, t.parent_id, parent.slug AS country_slug FROM taxonomies t LEFT JOIN taxonomies parent ON parent.id = t.parent_id WHERE t.type = :type AND t.is_active = 1 ORDER BY t.display_order ASC, t.name ASC', ['type' => $group['type']]);
+        }
+        unset($group);
+        return $groups;
+    }
+
     /**
      * @return array<int, array{id: string, class: string, title: string, options: array<int, array{label: string, url: string, count: ?int}>}>
      */
@@ -93,7 +113,7 @@ final class CatalogRepository extends BaseRepository
     public function detail(): array
     {
         return [
-            'show_price' => $this->fetchSetting('catalog_show_price', '0') === '1',
+            'show_price' => false,
             'price_note' => $this->priceNote(),
         ];
     }

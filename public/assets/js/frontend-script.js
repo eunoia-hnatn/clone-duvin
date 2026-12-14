@@ -1,22 +1,8 @@
-//lấy content trong subtitle của slider tại home và hiện trong dot, đồng thời cho dots sang bên trái chung với col ở trên
+// Hiển thị tên slide trên tab Flickity; vị trí tab do container CSS quyết định.
 document.addEventListener('DOMContentLoaded', function() {
     const mainSlider = document.querySelector('.home-mainslider');
     if (!mainSlider) {
         return;
-    }
-
-    function updateDotsPosition() {
-        const colInner = mainSlider.querySelector('.center-maxwidth-50 .col-inner');
-        const dotsContainer = mainSlider.querySelector('.flickity-page-dots');
-
-        if (colInner && dotsContainer) {
-            if (window.innerWidth <= 849) {
-                dotsContainer.style.left = '';
-                return;
-            }
-            const marginLeft = window.getComputedStyle(colInner).marginLeft;
-            dotsContainer.style.left = marginLeft;
-        }
     }
 
     function enhanceSliderDots() {
@@ -34,16 +20,11 @@ document.addEventListener('DOMContentLoaded', function() {
         dots.forEach((dot, index) => {
             if (subtitles[index]) {
                 dot.textContent = subtitles[index].textContent;
-                dot.setAttribute('aria-label', `Page dot ${index + 1}`);
-
-                const span = document.createElement('span');
-                dot.insertAdjacentElement('afterend', span);
+                dot.setAttribute('aria-label', subtitles[index].textContent.trim());
             }
         });
 
-        updateDotsPosition();
         dotsContainer.classList.add('active');
-        window.addEventListener('resize', updateDotsPosition);
         return true;
     }
 
@@ -292,29 +273,4 @@ document.addEventListener('DOMContentLoaded', function() {
         productStockElement.textContent = stockText;
     }
 });
-
-//Click URL when click on image on Logo Slider on Homepage home-brandlogo-slider
-  document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.home-brandlogo-slider .box-image').forEach(boxImage => {
-      boxImage.addEventListener('click', function() {
-        // Tìm phần tử .box-text chứa thẻ <p> kế bên
-        const galleryCol = this.closest('.gallery-col');
-        if (!galleryCol) {
-            return;
-        }
-        const boxText = galleryCol.querySelector('.box-text p');
-        if (!boxText) {
-            return;
-        }
-        
-        // Lấy URL từ thẻ <p>
-        const url = boxText.innerText;
-
-        // Mở URL trong tab mới
-        if (url && url.trim()) {
-            window.open(url.trim(), '_blank');
-        }
-      });
-    });
-  });
 

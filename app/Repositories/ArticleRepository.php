@@ -10,7 +10,7 @@ final class ArticleRepository extends BaseRepository
     public function all(): array
     {
         $rows = $this->fetchAll("
-            SELECT a.id, a.title, a.slug, a.excerpt, a.content, a.image_url, a.published_at,
+            SELECT a.id, a.title, a.slug, a.excerpt, a.content, a.image_url, a.published_at, a.category_id,
                    c.name AS category_name, c.slug AS category_slug
             FROM articles a
             LEFT JOIN article_categories c ON a.category_id = c.id
@@ -25,7 +25,7 @@ final class ArticleRepository extends BaseRepository
     {
         $cleanSlug = trim($slug, '/');
         $row = $this->fetch("
-            SELECT a.id, a.title, a.slug, a.excerpt, a.content, a.image_url, a.published_at,
+            SELECT a.id, a.title, a.slug, a.excerpt, a.content, a.image_url, a.published_at, a.category_id,
                    c.name AS category_name, c.slug AS category_slug
             FROM articles a
             LEFT JOIN article_categories c ON a.category_id = c.id
@@ -54,6 +54,26 @@ final class ArticleRepository extends BaseRepository
             'page'  => $page,
             'pages' => $pages,
             'total' => count($articles),
+        ];
+    }
+
+    public function categoryBySlug(string $slug): ?array
+    {
+        return $this->fetch('SELECT id, name, slug FROM article_categories WHERE slug = :slug LIMIT 1', ['slug' => $slug]);
+    }
+
+    public function paginateCategory(int $categoryId, int $page, int $perPage = 3): array
+    {
+        if ($page < 1 || $perPage < 1) {
+            throw new InvalidArgumentException('Pagination values must be positive.');
+        }
+        $items = array_values(array_filter($this->all(), static fn (array $article): bool => (int) $article['category_id'] === $categoryId));
+        $pages = max(1, (int) ceil(count($items) / $perPage));
+        return [
+            'items' => $page <= $pages ? array_slice($items, ($page - 1) * $perPage, $perPage) : [],
+            'page' => $page,
+            'pages' => $pages,
+            'total' => count($items),
         ];
     }
 
@@ -86,6 +106,7 @@ final class ArticleRepository extends BaseRepository
 
         return [
             'id'            => (int) $r['id'],
+            'category_id'   => (int) ($r['category_id'] ?? 0),
             'title'         => (string) $r['title'],
             'slug'          => (string) $r['slug'],
             'url'           => '/blog/' . (string) $r['slug'] . '/',

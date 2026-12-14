@@ -13,7 +13,7 @@ final class CategoryRepository extends BaseRepository
             SELECT t.id, t.name AS title, t.slug, t.description, t.type,
                    t.image_url, t.display_order, t.is_active
             FROM taxonomies t
-            WHERE t.is_active = 1 AND t.type IN ('wine_type', 'country')
+            WHERE t.is_active = 1 AND t.type IN ('wine_type', 'country', 'region', 'producer')
             ORDER BY t.display_order ASC, t.id ASC
         ");
 
@@ -28,16 +28,13 @@ final class CategoryRepository extends BaseRepository
     public function findBySlug(string $path): ?array
     {
         $slug = trim($path, '/');
-        $segments = explode('/', $slug);
-        $lastSlug = end($segments);
-
         $row = $this->fetch("
             SELECT t.id, t.name AS title, t.slug, t.description, t.type,
                    t.image_url, t.display_order, t.is_active
             FROM taxonomies t
-            WHERE t.is_active = 1 AND (t.slug = :slug OR t.slug = :lastSlug)
+            WHERE t.is_active = 1 AND t.type IN ('wine_type', 'country', 'region', 'producer') AND (t.slug = :slug)
             LIMIT 1
-        ", ['slug' => $slug, 'lastSlug' => $lastSlug]);
+        ", ['slug' => $slug]);
 
         if ($row !== null) {
             return $this->formatCategory($row);

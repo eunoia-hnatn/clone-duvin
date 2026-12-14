@@ -8,9 +8,34 @@
 		initSlider();
 		initTabs();
 		initMobileMenu();
+		initSidebarMenuTabs();
 		initSmoothScroll();
 		lazyLoadImages();
+		initReveal();
 	});
+
+	function initReveal() {
+		const candidates = document.querySelectorAll('#main [data-animate], #main .product-small.box');
+		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const observer = candidates.length && !reduced && window.IntersectionObserver
+			? new window.IntersectionObserver(entries => {
+				entries.forEach(entry => {
+					if (!entry.isIntersecting) return;
+					entry.target.classList.add('is-visible');
+					observer.unobserve(entry.target);
+				});
+			}, { rootMargin: '0px 0px 40px 0px', threshold: 0.08 })
+			: null;
+		candidates.forEach(node => {
+			// The old theme animation waits for a scroll event and can leave content invisible.
+			node.removeAttribute('data-animate');
+			node.style?.removeProperty('opacity');
+			node.style?.removeProperty('transform');
+			if (!observer || node.closest('.home-mainslider') || node.getBoundingClientRect().top < window.innerHeight) return;
+			node.classList.add('duvin-reveal');
+			observer.observe(node);
+		});
+	}
 
 	/* ============================================================================
 	   Hero Slider
@@ -148,6 +173,101 @@
 			if (!mobileMenu.contains(e.target) && !menuToggle.contains(e.target)) {
 				closeMenu();
 			}
+		});
+	}
+
+	/* Mobile drawer tabs and Magnific Popup lifecycle. */
+	function initSidebarMenuTabs() {
+		const menu = document.getElementById('main-menu');
+		if (!menu) return;
+		const tabs = Array.from(menu.querySelectorAll('[role="tab"][data-tab-target]'));
+		const panels = Array.from(menu.querySelectorAll('[role="tabpanel"][data-tab]'));
+		const closeButton = menu.querySelector('.mobile-menu-close');
+		let opener = null;
+		let scrollPosition = 0;
+		let isOpen = false;
+		let previousBodyStyle = null;
+
+		function selectTab(tab, focus = false) {
+			const target = tab.getAttribute('data-tab-target');
+			tabs.forEach(item => {
+				const active = item === tab;
+				item.classList.toggle('active', active);
+				item.setAttribute('aria-selected', String(active));
+				item.tabIndex = active ? 0 : -1;
+			});
+			panels.forEach(panel => { panel.hidden = panel.getAttribute('data-tab') !== target; });
+			if (focus) tab.focus();
+		}
+
+		menu.addEventListener('click', event => {
+			const tab = event.target.closest?.('[role="tab"][data-tab-target]');
+			if (tab && menu.contains(tab)) { event.preventDefault(); event.stopPropagation(); selectTab(tab); }
+		}, true);
+		menu.addEventListener('keydown', event => {
+			const tab = event.target.closest?.('[role="tab"][data-tab-target]');
+			if (!tab) return;
+			const index = tabs.indexOf(tab);
+			if (index < 0) return;
+			if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+				event.preventDefault();
+				selectTab(tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+			} else if (event.key === 'Home' || event.key === 'End') {
+				event.preventDefault(); selectTab(tabs[event.key === 'Home' ? 0 : tabs.length - 1], true);
+			}
+		});
+		closeButton?.addEventListener('click', () => window.jQuery?.magnificPopup?.close());
+		document.addEventListener('click', event => {
+			const trigger = event.target.closest?.('[data-open="#main-menu"]');
+			if (trigger) opener = trigger;
+		}, true);
+		document.addEventListener('keydown', event => {
+			if (!isOpen) return;
+			if (event.key === 'Escape') { event.preventDefault(); window.jQuery?.magnificPopup?.close(); return; }
+			if (event.key !== 'Tab') return;
+			const focusable = Array.from(menu.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), summary'))
+				.filter(node => !node.closest('[hidden]') && (node.matches('summary') || !node.closest('details:not([open])')) && node.getClientRects().length);
+			if (!focusable.length) return;
+			const first = focusable[0], last = focusable[focusable.length - 1];
+			if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+			else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+		}, true);
+
+		if (!window.jQuery) return;
+		window.jQuery(document).on('mfpOpen', () => {
+			const wrap = menu.closest('.mfp-wrap');
+			if (!wrap) return;
+			isOpen = true;
+			wrap.classList.add('duvin-menu-wrap');
+			scrollPosition = window.scrollY;
+			document.documentElement.classList.add('duvin-menu-open');
+			document.body.classList.add('duvin-menu-open');
+			previousBodyStyle = {top: document.body.style.top, position: document.body.style.position, width: document.body.style.width};
+			document.body.style.top = `-${scrollPosition}px`;
+			document.body.style.position = 'fixed';
+			document.body.style.width = '100%';
+			if (opener) opener.setAttribute('aria-expanded', 'true');
+			const current = menu.querySelector('[aria-current="page"]');
+			if (current) {
+				current.closest('details')?.setAttribute('open', '');
+				const panel = current.closest('[role="tabpanel"]');
+				const tab = tabs.find(item => item.getAttribute('aria-controls') === panel?.id);
+				if (tab) selectTab(tab);
+			}
+			closeButton?.focus();
+			// Magnific Popup focuses its wrapper 16ms after mfpOpen.
+			setTimeout(() => { if (isOpen) closeButton?.focus(); }, 30);
+		});
+		window.jQuery(document).on('mfpAfterClose', () => {
+			if (!isOpen) return;
+			isOpen = false;
+			document.documentElement.classList.remove('duvin-menu-open');
+			document.body.classList.remove('duvin-menu-open');
+			document.body.style.top = previousBodyStyle.top;
+			document.body.style.position = previousBodyStyle.position;
+			document.body.style.width = previousBodyStyle.width;
+			window.scrollTo(0, scrollPosition);
+			if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
 		});
 	}
 

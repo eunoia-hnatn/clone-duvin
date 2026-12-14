@@ -9,7 +9,7 @@
                 <div class="text-box-content text dark">
                     <div class="text-inner text-left">
                         <div id="<?= e($layout['ids'][2]) ?>" class="text dtile">
-                            <h2><?php foreach ($slide['title_lines'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : '<br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
+                            <h2><?php foreach ($slide['title_lines'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>
                         </div>
                     </div>
                 </div>

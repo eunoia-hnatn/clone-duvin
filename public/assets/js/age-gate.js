@@ -28,6 +28,8 @@
 
     // Không có overlay hoặc age gate bị tắt → thoát
     if (!overlay) return;
+    var previousFocus = null;
+    var backgroundElements = [];
 
     // Đọc số phút lưu cookie từ data attribute (default 7 ngày = 10080 phút)
     var cookieMinutes = parseInt(overlay.getAttribute('data-cookie-minutes'), 10) || 10080;
@@ -55,14 +57,14 @@
      * Hiện modal và khoá cuộn trang.
      */
     function showModal() {
+        previousFocus = document.activeElement;
         overlay.classList.add('is-active');
         document.body.style.overflow = 'hidden';
-        // Làm mờ nội dung trang (giữ header/footer mờ nhẹ để nhận biết còn trang web)
-        var wrapper = document.getElementById('wrapper');
-        if (wrapper) {
-            wrapper.style.filter = 'blur(8px)';
-            wrapper.style.pointerEvents = 'none';
-        }
+        backgroundElements = Array.from(document.body.children)
+            .filter(function (element) { return element !== overlay && element.tagName !== 'SCRIPT'; })
+            .map(function (element) { var wasInert = element.inert; element.inert = true; return [element, wasInert]; });
+        var firstButton = overlay.querySelector('button');
+        if (firstButton) firstButton.focus();
     }
 
     /**
@@ -71,12 +73,25 @@
     function hideModal() {
         overlay.classList.remove('is-active');
         document.body.style.overflow = '';
-        var wrapper = document.getElementById('wrapper');
-        if (wrapper) {
-            wrapper.style.filter = '';
-            wrapper.style.pointerEvents = '';
-        }
+        backgroundElements.forEach(function (entry) { entry[0].inert = entry[1]; });
+        backgroundElements = [];
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
     }
+
+    overlay.addEventListener('keydown', function (event) {
+        if (event.key !== 'Tab') return;
+        var buttons = overlay.querySelectorAll('button:not([disabled])');
+        if (!buttons.length) return;
+        var first = buttons[0];
+        var last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
 
     // Khởi tạo khi DOM sẵn sàng
     document.addEventListener('DOMContentLoaded', function () {

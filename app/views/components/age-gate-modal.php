@@ -20,7 +20,7 @@ $ag = $settings['age_gate'];
         <!-- Logo -->
         <div class="age-gate-logo">
             <img src="/assets/images/duvin-logo-red-transparent.png"
-                 alt="Duvin" width="120" height="auto" />
+                 alt="Duvin" width="120" />
         </div>
 
         <!-- Title -->

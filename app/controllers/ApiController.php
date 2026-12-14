@@ -11,6 +11,12 @@ declare(strict_types=1);
  */
 final class ApiController extends BaseController
 {
+    public function searchIndex(): void
+    {
+        header('Cache-Control: public, max-age=300');
+        $this->json(['products' => (new SearchService())->index()]);
+    }
+
     public function __construct(
         private GoogleSheetImportService $importer = new GoogleSheetImportService()
     ) {
@@ -63,6 +69,9 @@ final class ApiController extends BaseController
         }
 
         $syncResult = $this->importer->syncBatch($payload);
+        if (($syncResult['success_rows'] ?? 0) > 0) {
+            (new SearchService())->invalidate();
+        }
         $httpStatus = ($syncResult['ok'] ?? false) === true ? 200 : 422;
 
         return [
