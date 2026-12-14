@@ -38,9 +38,7 @@ $contact = $settings['contact'] ?? [
            aria-label="Zalo OA"
            title="Nhắn Zalo OA">
             <span class="pusher-option__icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
-                    <path d="M12 2C6.48 2 2 5.92 2 10.75c0 2.68 1.38 5.08 3.56 6.69-.16 1.24-.62 2.41-1.36 3.39-.14.18-.02.45.21.45 1.54 0 3.04-.46 4.28-1.28 1.05.32 2.16.5 3.31.5 5.52 0 10-3.92 10-8.75S17.52 2 12 2zm-3.2 11.5H5.6c-.28 0-.45-.31-.28-.54l2.48-3.46H5.75c-.25 0-.45-.2-.45-.45s.2-.45.45-.45h3.05c.28 0 .45.31.28.54L6.6 12.6h2.2c.25 0 .45.2.45.45s-.2.45-.45.45zm9.9-.45c0 .25-.2.45-.45.45s-.45-.2-.45-.45v-2.1c0-1.08-.87-1.95-1.95-1.95s-1.95.87-1.95 1.95v2.1c0 .25-.2.45-.45.45s-.45-.2-.45-.45v-2.1c0-1.57 1.28-2.85 2.85-2.85s2.85 1.28 2.85 2.85v2.1z"/>
-                </svg>
+                <img src="/assets/images/zalo1-icon.png" alt="Zalo OA" width="22" height="22" />
             </span>
         </a>
 
@@ -51,9 +49,7 @@ $contact = $settings['contact'] ?? [
            aria-label="Zalo Chuyên gia"
            title="Tư vấn bởi Chuyên gia">
             <span class="pusher-option__icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
-                    <path d="M12 2C6.48 2 2 5.92 2 10.75c0 2.68 1.38 5.08 3.56 6.69-.16 1.24-.62 2.41-1.36 3.39-.14.18-.02.45.21.45 1.54 0 3.04-.46 4.28-1.28 1.05.32 2.16.5 3.31.5 5.52 0 10-3.92 10-8.75S17.52 2 12 2z"/>
-                </svg>
+                <img src="/assets/images/zalo1-icon.png" alt="Zalo Chuyên gia" width="22" height="22" />
             </span>
         </a>
         <?php endif; ?>

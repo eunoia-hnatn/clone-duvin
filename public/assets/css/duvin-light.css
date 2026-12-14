@@ -2069,6 +2069,12 @@ button.secondary:hover,
 #row-1772542579 a,
 #text-838481137 a,
 #text-3657797876 a,
+.footer-wrapper,
+#footer,
+.absolute-footer {
+  padding-bottom: 16px !important;
+  margin-bottom: 0 !important;
+}
 .footer-wrapper .footer-contact a {
   color: var(--text-primary, #2B2622) !important;
   text-decoration: none !important;
