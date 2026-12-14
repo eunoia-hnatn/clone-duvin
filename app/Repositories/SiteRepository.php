@@ -83,10 +83,8 @@ final class SiteRepository extends BaseRepository
             'wine_mega' => [
                 'Loại vang' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $wineTypes),
                 'Quốc gia' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $countries),
+                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham?grape=' . rawurlencode($t['slug'])], array_slice($grapes, 0, 8)),
                 'Nhà sản xuất' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $producers),
-                'Vùng' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $regions),
-                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham?grape=' . rawurlencode($t['slug'])], $grapes),
-                'Quà tặng' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $gifts),
             ],
             'menus' => [
                 'header_contact' => [
@@ -131,7 +129,10 @@ final class SiteRepository extends BaseRepository
                         'children' => [],
                     ],
                 ],
-                'header_2' => is_array($menusConfig['header_2'] ?? null) ? $menusConfig['header_2'] : [],
+                'header_2' => array_values(array_filter(
+                    is_array($menusConfig['header_2'] ?? null) ? $menusConfig['header_2'] : [],
+                    static fn (array $item): bool => mb_strtolower((string) ($item['label'] ?? ''), 'UTF-8') !== 'wine knowledge'
+                )),
                 'header_3' => array_merge([
                     [
                         'attributes' => ['id' => 'menu-item-wine', 'class' => 'menu-item menu-item-type-taxonomy menu-item-object-product_cat menu-item-has-children has-dropdown'],
@@ -141,15 +142,6 @@ final class SiteRepository extends BaseRepository
                         'icon_before' => false,
                         'children_attributes' => ['class' => 'sub-menu nav-dropdown nav-dropdown-default'],
                         'children' => $wineChildren,
-                    ],
-                    [
-                        'attributes' => ['class' => 'menu-item menu-item-has-children has-dropdown'],
-                        'link_attributes' => ['class' => 'nav-top-link', 'href' => '/san-pham', 'aria-expanded' => 'false', 'aria-haspopup' => 'menu'],
-                        'label' => 'Nhà Sản Xuất',
-                        'icon_attributes' => ['class' => 'icon-angle-down'],
-                        'icon_before' => false,
-                        'children_attributes' => ['class' => 'sub-menu nav-dropdown nav-dropdown-default'],
-                        'children' => $producerChildren,
                     ],
                 ], is_array($menusConfig['header_3_static'] ?? null) ? $menusConfig['header_3_static'] : []),
                 'footer_0' => is_array($menusConfig['footer_0'] ?? null) ? $menusConfig['footer_0'] : [],

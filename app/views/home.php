@@ -189,11 +189,6 @@
 	<div id="col-1065571273" class="col small-12 large-12"  data-animate="fadeInLeft">
 				<div class="col-inner"  >
 
-	<div id="text-2557870156" class="text dtsubtitle">
-
-<p><?php foreach ($home['copy']['gifts_eyebrow'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
-			</div>
-
 	<div id="text-143498331" class="text dtile">
 
 <h2><?php foreach ($home['copy']['gifts_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></h2>

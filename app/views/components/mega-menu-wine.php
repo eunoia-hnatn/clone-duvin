@@ -1,5 +1,5 @@
-<li id="menu-item-wine" class="menu-item duvin-mega-trigger">
-    <a class="nav-top-link" href="/danh-muc/wine" aria-haspopup="true">Wine</a>
+<li id="menu-item-wine" class="menu-item menu-item-has-children duvin-mega-trigger">
+    <a class="nav-top-link" href="/danh-muc/wine" aria-haspopup="true">Wine <i class="icon-angle-down"></i></a>
     <div class="duvin-mega" aria-label="Danh mục rượu vang">
         <?php foreach (($site['wine_mega'] ?? []) as $heading => $links): ?>
             <div class="duvin-mega__column">

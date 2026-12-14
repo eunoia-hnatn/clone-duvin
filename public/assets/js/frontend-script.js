@@ -54,6 +54,15 @@ document.addEventListener('DOMContentLoaded', function() {
         navList.appendChild(exploreButton); // Di chuyển exploreButton xuống cuối
     }
 
+    // Ngăn auto-scroll nhảy trang khi bấm chuyển tab Vùng rượu vang
+    if (navList) {
+        navList.querySelectorAll('a[href^="#"]').forEach(function(tabLink) {
+            tabLink.addEventListener('click', function(event) {
+                event.preventDefault();
+            });
+        });
+    }
+
     // Thêm sự kiện click cho nút "Khám phá sản phẩm"
     if (exploreButton) {
         exploreButton.addEventListener('click', function(event) {
@@ -93,8 +102,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Tạo nút "Thu gọn"
     const seeLessButton = document.createElement('button');
     seeLessButton.className = 'see-less';
-    seeLessButton.textContent = 'Thu gọn'; // Thay đổi text thành "Thu gọn"
-    seeLessButton.style.display = 'none'; // Ẩn nút "Thu gọn" mặc định
+    seeLessButton.textContent = 'Thu gọn';
+    seeLessButton.hidden = true;
 
     // Tạo lớp gradient
     const gradientOverlay = document.createElement('div');

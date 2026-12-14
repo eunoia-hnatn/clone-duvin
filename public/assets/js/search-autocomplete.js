@@ -37,12 +37,18 @@
             const box = text('div', 'Không tìm thấy chai phù hợp.'); box.className = 'duvin-search-message';
             const link = text('a', 'Nhờ Duvin tìm chai'); link.href = field.dataset.consultUrl || '/san-pham'; link.target = '_blank'; link.rel = 'noopener';
             box.append(document.createElement('br'), link); results.append(box);
-          } else matches.forEach(({p}) => {
-            const link = document.createElement('a'); link.className = 'duvin-search-item'; link.href = '/san-pham/' + encodeURIComponent(p.slug);
-            const img = document.createElement('img'); img.src = p.image; img.alt = ''; img.loading = 'lazy';
-            const body = document.createElement('span'); body.append(text('strong', p.name), text('small', [p.country, p.producer].filter(Boolean).join(' · ')));
-            link.append(img, body); results.append(link);
-          });
+          } else {
+            matches.forEach(({p}) => {
+              const link = document.createElement('a'); link.className = 'duvin-search-item'; link.href = '/san-pham/' + encodeURIComponent(p.slug);
+              const img = document.createElement('img'); img.src = p.image; img.alt = ''; img.loading = 'lazy';
+              const body = document.createElement('span'); body.append(text('strong', p.name), text('small', [p.country, p.producer].filter(Boolean).join(' · ')));
+              link.append(img, body); results.append(link);
+            });
+            const allLink = text('a', 'Xem tất cả kết quả cho "' + field.value.trim() + '"');
+            allLink.className = 'duvin-search-message';
+            allLink.href = '/san-pham?s=' + encodeURIComponent(field.value.trim());
+            results.append(allLink);
+          }
           results.hidden = false; field.setAttribute('aria-expanded', 'true');
         } catch (_) { close(); }
       }, 250);

@@ -256,11 +256,11 @@ verify(substr_count($categoryFilteredHtml, 'data-catalog-card') === 2, 'Category
 $_GET = [];
 $_SERVER['REQUEST_URI'] = '/san-pham';
 $mega = $site->content()['wine_mega'];
-verify(array_keys($mega) === ['Loại vang', 'Quốc gia', 'Nhà sản xuất', 'Vùng', 'Giống nho', 'Quà tặng'], 'Mega menu shares six taxonomy groups with mobile');
+verify(array_keys($mega) === ['Loại vang', 'Quốc gia', 'Giống nho', 'Nhà sản xuất'], 'Mega menu shares four taxonomy groups with mobile');
 verify(array_column($mega['Quốc gia'], 'label') === ['Pháp', 'Ý', 'Chile', 'Tây Ban Nha', 'Mỹ', 'Úc'], 'Mega country group contains only countries');
 verify(count($mega['Giống nho']) > 0, 'Mega grape group is populated');
-verify(count($mega['Vùng']) > 0 && count($mega['Quà tặng']) > 0, 'Mega region and gift groups are populated');
-verify(substr_count($homeHtml, 'duvin-mega__column') === 6, 'Header renders six mega menu columns');
+verify(count($mega['Nhà sản xuất']) > 0, 'Mega producer group is populated');
+verify(substr_count($homeHtml, 'duvin-mega__column') === 4, 'Header renders four mega menu columns');
 verify(str_contains($homeHtml, 'role="tablist"') && str_contains($homeHtml, 'id="menu-panel-products"'), 'Mobile menu renders accessible tabs');
 verify(str_contains($categoryFilteredHtml, 'aria-current="page"'), 'Mobile menu marks the current category');
 $regionChoices = $catalog->filterChoices()['region']['options'];

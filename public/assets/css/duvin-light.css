@@ -71,6 +71,9 @@
 
 /* --- Brand Variables Locked in :root --- */
 :root {
+  --duvin-container-max: 1200px;
+  --duvin-radius-sm: 2px;
+  --duvin-radius-md: 4px;
   /* ==========================================================================
      DUVIN 2026 DESIGN TOKENS (Brand Guidelines & BA Confirmed Brass Group)
      ========================================================================== */
