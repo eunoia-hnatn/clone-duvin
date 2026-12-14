@@ -15,7 +15,7 @@ final class CategoryRepository extends BaseRepository
             FROM taxonomies t
             WHERE t.is_active = 1 AND t.type IN ('wine_type', 'country', 'region', 'producer')
             ORDER BY t.display_order ASC, t.id ASC
-        ");
+        ");  
 
         $result = [];
         foreach ($rows as $row) {
