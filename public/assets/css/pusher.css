@@ -50,10 +50,10 @@
 
     /* Transition mượt cho hiện/ẩn + trượt lên/xuống khi menu mở/đóng */
     transition: visibility 0.25s ease, opacity 0.25s ease,
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+                background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
 }
 
 /* Hiện khi đã scroll xuống */
@@ -76,7 +76,7 @@
 }
 
 /* Khi menu liên hệ MỞ: đẩy nút scroll-top lên trên khối options thay vì ẩn đi */
-.pusher-widget.is-open~.pusher-scroll-top {
+.pusher-widget.is-open ~ .pusher-scroll-top {
     bottom: 264px;
 }
 
@@ -182,10 +182,7 @@
     transition: background-color 0.2s ease, opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
 }
 
-.pusher-widget.is-open .pusher-option {
-    opacity: 1;
-    transform: none;
-}
+.pusher-widget.is-open .pusher-option { opacity: 1; transform: none; }
 
 .pusher-option:hover,
 .pusher-option:focus-visible {
@@ -194,13 +191,7 @@
     color: #fff;
     text-decoration: none;
 }
-
-.pusher-toggle:focus-visible,
-.pusher-option:focus-visible,
-.pusher-scroll-top:focus-visible {
-    outline: 2px solid var(--duvin-red-900);
-    outline-offset: 3px;
-}
+.pusher-toggle:focus-visible, .pusher-option:focus-visible, .pusher-scroll-top:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 3px; }
 
 .pusher-option__icon {
     display: flex;
@@ -219,44 +210,22 @@
 }
 
 /* ─── Stagger animation ─── */
-.pusher-widget.is-open .pusher-option:nth-child(1) {
-    transition-delay: 0.05s;
-}
-
-.pusher-widget.is-open .pusher-option:nth-child(2) {
-    transition-delay: 0.10s;
-}
-
-.pusher-widget.is-open .pusher-option:nth-child(3) {
-    transition-delay: 0.15s;
-}
-
-.pusher-widget.is-open .pusher-option:nth-child(4) {
-    transition-delay: 0.20s;
-}
+.pusher-widget.is-open .pusher-option:nth-child(1) { transition-delay: 0.05s; }
+.pusher-widget.is-open .pusher-option:nth-child(2) { transition-delay: 0.10s; }
+.pusher-widget.is-open .pusher-option:nth-child(3) { transition-delay: 0.15s; }
+.pusher-widget.is-open .pusher-option:nth-child(4) { transition-delay: 0.20s; }
 
 /* ─── Pulse animation khi toggle đóng ─── */
 @keyframes pusher-pulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(182, 32, 37, 0.45);
-    }
-
-    70% {
-        box-shadow: 0 0 0 14px rgba(182, 32, 37, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(182, 32, 37, 0);
-    }
+    0%   { box-shadow: 0 0 0 0 rgba(182, 32, 37, 0.45); }
+    70%  { box-shadow: 0 0 0 14px rgba(182, 32, 37, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(182, 32, 37, 0); }
 }
 
-.pusher-widget:not(.is-open) .pusher-toggle {
-    animation: none;
-}
+.pusher-widget:not(.is-open) .pusher-toggle { animation: none; }
 
 /* ─── Responsive mobile ─── */
 @media (max-width: 549px) {
-
     /* Khi menu ĐÓNG: scroll-top ngay trên toggle (top 72px + 10px) = 82px */
     .pusher-scroll-top {
         right: 16px;
@@ -266,11 +235,7 @@
     }
 
     /* Khi menu MỞ: đẩy lên trên đỉnh menu (284px + 16px) = 300px */
-    .pusher-widget.is-open~.pusher-scroll-top {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-    }
+    .pusher-widget.is-open ~ .pusher-scroll-top { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .pusher-widget {
         bottom: 20px;
@@ -288,14 +253,6 @@
         padding: 0 14px 0 10px;
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
-
-    .pusher-options,
-    .pusher-option,
-    .pusher-toggle,
-    .pusher-scroll-top {
-        transition: none;
-        animation: none;
-    }
+    .pusher-options, .pusher-option, .pusher-toggle, .pusher-scroll-top { transition: none; animation: none; }
 }
