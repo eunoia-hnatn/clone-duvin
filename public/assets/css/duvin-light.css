@@ -2997,15 +2997,24 @@ a.choosetype-seemore:hover {
 /* 7. Luxury Gift Banners (#banner-1158509399 & #banner-1939053351) */
 #banner-1158509399,
 #banner-1939053351 {
-  border-radius: 8px !important;
+  border-radius: 0 !important;
   border: 1px solid var(--border, #D9D2C3) !important;
   overflow: hidden !important;
 }
 
 #banner-1158509399 .banner-bg img,
 #banner-1939053351 .banner-bg img {
-  border-radius: 8px !important;
+  border-radius: 0 !important;
   object-fit: cover !important;
+}
+
+.duvin-topbar-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  object-fit: contain;
+  display: inline-block;
+  margin-right: 4px;
 }
 
 /* Breadcrumbs - Harmonized typography & neutral palette for About page (/ve-duvin) */
