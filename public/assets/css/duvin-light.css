@@ -2072,8 +2072,16 @@ button.secondary:hover,
 .footer-wrapper,
 #footer,
 .absolute-footer {
-  padding-bottom: 16px !important;
+  padding-bottom: 0 !important;
   margin-bottom: 0 !important;
+}
+#footer #section_645310097 {
+  padding-top: 28px !important;
+  padding-bottom: 12px !important;
+  min-height: 0 !important;
+}
+#footer #row-256155669 > .col {
+  padding-bottom: 0 !important;
 }
 .footer-wrapper .footer-contact a {
   color: var(--text-primary, #2B2622) !important;

@@ -1154,10 +1154,12 @@ a:hover {
 	border-radius: 0 !important;
 }
 .homeslider-whisky-range .banner-inner,
-.home-section-gift .banner,
-.home-section-gift .banner-inner,
-.home-section-gift .box-image,
-.home-section-gift img {
+#section_451098536 .banner,
+#section_451098536 .banner-inner,
+#section_451098536 .box-image,
+#section_451098536 img,
+.banner-linear-bottom .banner,
+.banner-linear-bottom .banner-inner {
 	border-radius: 0 !important;
 }
 

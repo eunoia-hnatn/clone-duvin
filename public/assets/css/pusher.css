@@ -167,10 +167,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    border-radius: 50%;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
     text-decoration: none;
     font-family: var(--duvin-font-body);
     font-size: 15px;
@@ -192,6 +194,15 @@
     box-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
     color: #fff;
     text-decoration: none;
+}
+.pusher-option--zalo,
+.pusher-option--zalo-expert {
+    background-color: #ffffff !important;
+    border: 1px solid var(--duvin-sand-300, #D9D2C3);
+}
+.pusher-option--zalo:hover,
+.pusher-option--zalo-expert:hover {
+    background-color: var(--duvin-cream-100, #F4F1EA) !important;
 }
 .pusher-toggle:focus-visible, .pusher-option:focus-visible, .pusher-scroll-top:focus-visible { outline: 2px solid var(--duvin-red-900); outline-offset: 3px; }
 

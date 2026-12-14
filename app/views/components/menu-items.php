@@ -11,7 +11,7 @@
         $childrenAttrs = $item['children_attributes'] ?? [];
 ?>
 <li <?= htmlAttributes($attrs) ?>>
-    <a <?= htmlAttributes($linkAttrs) ?>><?php if ($iconAttrs !== null && $iconBefore): ?><i <?= htmlAttributes($iconAttrs) ?>></i><?php endif; ?><?php if ($labelWrapper === 'span'): ?><span><?php endif; ?><?= e($item['label'] ?? '') ?><?php if ($labelWrapper === 'span'): ?></span><?php endif; ?><?php if ($iconAttrs !== null && !$iconBefore): ?><i <?= htmlAttributes($iconAttrs) ?>></i><?php endif; ?></a>
+    <a <?= htmlAttributes($linkAttrs) ?>><?php if (!empty($item['icon_html'])): ?><?= $item['icon_html'] ?><?php elseif ($iconAttrs !== null && $iconBefore): ?><i <?= htmlAttributes($iconAttrs) ?>></i><?php endif; ?><?php if ($labelWrapper === 'span'): ?><span><?php endif; ?><?= e($item['label'] ?? '') ?><?php if ($labelWrapper === 'span'): ?></span><?php endif; ?><?php if ($iconAttrs !== null && !$iconBefore): ?><i <?= htmlAttributes($iconAttrs) ?>></i><?php endif; ?></a>
     <?php if ($children !== []): ?>
     <ul <?= htmlAttributes($childrenAttrs) ?>><?php $menuItems = $children; include __FILE__; ?></ul>
     <?php endif; ?>
