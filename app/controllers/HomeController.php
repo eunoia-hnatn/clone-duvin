@@ -21,6 +21,7 @@ final class HomeController extends BaseController
         }));
         $this->render('home', [
             'pageTitle'    => 'Duvin — Bộ Sưu Tập Rượu Vang Cao Cấp',
+            'bodyClass'    => 'home page-template page-template-page-blank page-template-page-blank-php page page-id-21',
             'pageStyles'   => ['/assets/css/home.css'],
             'preloadImage' => $home['hero_slides'][0]['image']['src'] ?? null,
             'home'         => $home,

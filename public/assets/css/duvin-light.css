@@ -71,9 +71,6 @@
 
 /* --- Brand Variables Locked in :root --- */
 :root {
-  --duvin-container-max: 1200px;
-  --duvin-radius-sm: 2px;
-  --duvin-radius-md: 4px;
   /* ==========================================================================
      DUVIN 2026 DESIGN TOKENS (Brand Guidelines & BA Confirmed Brass Group)
      ========================================================================== */
@@ -2069,24 +2066,24 @@ button.secondary:hover,
 #row-1772542579 a,
 #text-838481137 a,
 #text-3657797876 a,
+.footer-wrapper .footer-contact a {
+  color: var(--text-primary, #2B2622) !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease !important;
+}
 .footer-wrapper,
 #footer,
 .absolute-footer {
   padding-bottom: 0 !important;
   margin-bottom: 0 !important;
 }
-#footer #section_645310097 {
+#footer .duvin-footer-section {
   padding-top: 28px !important;
   padding-bottom: 12px !important;
   min-height: 0 !important;
 }
 #footer #row-256155669 > .col {
   padding-bottom: 0 !important;
-}
-.footer-wrapper .footer-contact a {
-  color: var(--text-primary, #2B2622) !important;
-  text-decoration: none !important;
-  transition: color 0.2s ease !important;
 }
 
 .footer-contact a:hover,
@@ -3297,4 +3294,11 @@ a.choosetype-seemore:hover {
 /* Shared interaction baseline */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--duvin-brass-600,#9c7a3c);outline-offset:3px}
 a,button,summary,input[type="checkbox"],select{cursor:pointer}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

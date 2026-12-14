@@ -12,7 +12,7 @@
   max-height: min(70vh, 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(24px, 2.5vw, 36px) max(24px, calc((100vw - var(--duvin-container-max, 1200px)) / 2));
+  padding: clamp(24px, 2.5vw, 36px) max(24px, calc((100vw - var(--duvin-content-width, 1220px)) / 2));
   background: var(--duvin-cream-50);
   border-top: 1px solid var(--duvin-sand-300);
   border-bottom: 2px solid var(--duvin-brass-600);

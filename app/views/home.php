@@ -177,7 +177,7 @@
 
 	</section><?php endif; ?>
 
-	<section class="section" id="section_451098536">
+	<section class="section duvin-gift-section" id="section_451098536">
 		<div class="section-bg fill" >
 
 		</div>
