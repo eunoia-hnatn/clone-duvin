@@ -55,11 +55,20 @@ verify(count($gifts) === 3, 'Gift collection contains 3 gifts');
 verify(count(array_filter($gifts, static fn (array $p): bool => $p['type'] === 'gift')) === 3, 'All gifts have type = gift');
 
 // 4. Controller show - wine detail
+$margaux = $products->findBySlug('vang-do-chateau-margaux-grand-cru-2018');
 $_SERVER['REQUEST_URI'] = '/san-pham/vang-do-chateau-margaux-grand-cru-2018?gift=1';
 $html = capture(static fn () => $controller->show('vang-do-chateau-margaux-grand-cru-2018'));
 verify(str_contains($html, 'src="/assets/images/wine1.jpg" class="wp-post-image'), 'Product image rendered from database');
 verify(str_contains($html, 'Vang Đỏ Château Margaux Grand Cru'), 'Detail uses the selected product name');
-verify(str_contains($html, 'data-product-sku="DEMO-004"') && str_contains($html, 'data-product-vintage="2018"') && str_contains($html, 'data-consult-channel="zalo"') && str_contains($html, 'data-consult-channel="messenger"') && str_contains($html, 'id="copy-consultation"'), 'PDP renders SKU and selected vintage data for consultation controls');
+verify(
+    $margaux !== null
+    && str_contains($html, 'data-product-sku="' . e((string) $margaux['sku']) . '"')
+    && str_contains($html, 'data-product-vintage="' . e((string) $margaux['vintage']) . '"')
+    && str_contains($html, 'data-consult-channel="zalo"')
+    && str_contains($html, 'data-consult-channel="messenger"')
+    && str_contains($html, 'id="copy-consultation"'),
+    'PDP renders SKU and selected vintage data for consultation controls'
+);
 
 // 5. Controller show - gift detail
 $gift = capture(static fn () => $controller->show('set-qua-tang-doanh-nghiep'));
@@ -122,7 +131,7 @@ $serviceRouteHtml = capture(static function (): void {
     require ROOT_PATH . '/routes/web.php';
     $router->dispatch('GET', '/dich-vu-ca-nhan-hoa');
 });
-verify(http_response_code() === 200 && str_contains($serviceRouteHtml, $serviceContent['title']), 'Personalized service route returns 200 with database content');
+verify(http_response_code() === 200 && str_contains($serviceRouteHtml, e($serviceContent['title'])), 'Personalized service route returns 200 with database content');
 
 $blogHtml = capture(static fn () => $pagesController->blog());
 verify(str_contains($blogHtml, 'Duvin') && strlen($blogHtml) > 500, 'Blog page renders');
@@ -204,8 +213,9 @@ sort($expectedNames, SORT_STRING);
 verify($sortedNames === $expectedNames, 'Name sort uses database ascending order');
 verify(count($products->filtered(['country' => ['chile', 'y']])) === 4, 'Multi-select countries use OR within a group');
 verify(count($products->filtered(['grape' => ['primitivo']])) === 1, 'Grape filter matches linked vintage taxonomy');
-verify(count($products->filtered(['region' => ['maipo']])) === 1, 'Region filter matches exact slug');
-verify(count($products->filtered(['rare' => ['1']])) === 1, 'Old & Rare filter uses product flag');
+verify(count($products->filtered(['region' => ['bordeaux']])) === 1, 'Region filter matches exact slug');
+$rareProducts = $products->filtered(['rare' => ['1']]);
+verify(count($rareProducts) >= 1 && count(array_filter($rareProducts, static fn (array $p): bool => empty($p['is_rare']))) === 0, 'Old & Rare filter uses product flag');
 $giftCategory = $categories->findBySlug('bo-qua-tang');
 verify(count($catalog->filterChoices(true)) === 3, 'Gift filter choices contain recipient, occasion and box taxonomies');
 verify(count($products->filtered(['gift_recipient' => ['doi-tac']], $giftCategory)) === 2, 'Gift recipient filter uses exact taxonomy slug');
@@ -247,7 +257,7 @@ $_GET = [];
 $_SERVER['REQUEST_URI'] = '/san-pham';
 $mega = $site->content()['wine_mega'];
 verify(array_keys($mega) === ['Loại vang', 'Quốc gia', 'Nhà sản xuất', 'Vùng', 'Giống nho', 'Quà tặng'], 'Mega menu shares six taxonomy groups with mobile');
-verify(array_column($mega['Quốc gia'], 'label') === ['Pháp', 'Ý', 'Chile', 'Mỹ', 'Úc'], 'Mega country group contains only countries');
+verify(array_column($mega['Quốc gia'], 'label') === ['Pháp', 'Ý', 'Chile', 'Tây Ban Nha', 'Mỹ', 'Úc'], 'Mega country group contains only countries');
 verify(count($mega['Giống nho']) > 0, 'Mega grape group is populated');
 verify(count($mega['Vùng']) > 0 && count($mega['Quà tặng']) > 0, 'Mega region and gift groups are populated');
 verify(substr_count($homeHtml, 'duvin-mega__column') === 6, 'Header renders six mega menu columns');

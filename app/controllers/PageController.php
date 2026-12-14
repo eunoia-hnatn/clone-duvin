@@ -44,6 +44,7 @@ class PageController extends BaseController
             $this->notFound();
             return;
         }
+        http_response_code(200);
         $this->render('personalized-service', [
             'pageTitle' => ($content['title'] ?? 'Dịch vụ cá nhân hoá') . ' | Duvin',
             'pageStyles' => ['/assets/css/personalized-service.css'],

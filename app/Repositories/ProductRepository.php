@@ -58,8 +58,10 @@ final class ProductRepository extends BaseRepository
         if (in_array('1', (array) ($filters['rare'] ?? []), true)) $conditions[] = 'p.is_rare = 1';
         $search = trim((string) ($filters['s'] ?? ''));
         if ($search !== '') {
-            $conditions[] = "(p.name LIKE :search ESCAPE '!' OR p.sku LIKE :search ESCAPE '!')";
-            $params['search'] = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
+            $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
+            $conditions[] = "(p.name LIKE :search_name ESCAPE '!' OR p.sku LIKE :search_sku ESCAPE '!')";
+            $params['search_name'] = $pattern;
+            $params['search_sku'] = $pattern;
         }
         $slug = (string) ($category['slug'] ?? '');
         if ($slug !== '' && !in_array($slug, ['all', 'san-pham', 'wine'], true)) {
