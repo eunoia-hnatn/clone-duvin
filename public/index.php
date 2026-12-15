@@ -24,22 +24,22 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
-$router = require dirname(__DIR__) . '/bootstrap/app.php';
-require ROOT_PATH . '/routes/web.php';
-
 header('Content-Type: text/html; charset=UTF-8');
 $isHead = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD';
 if ($isHead) {
     ob_start();
 }
 try {
+    $router = require dirname(__DIR__) . '/bootstrap/app.php';
+    require ROOT_PATH . '/routes/web.php';
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/');
 } catch (Throwable $e) {
     if ($isHead) {
         ob_end_clean();
     }
     http_response_code(500);
-    $debug = Config::get('APP_DEBUG') === 'true' || Config::get('APP_DEBUG') === true || isset($_GET['debug']);
+    $appDebug = class_exists('Config', false) ? Config::get('APP_DEBUG') : null;
+    $debug = $appDebug === 'true' || $appDebug === true || isset($_GET['debug']);
     if ($debug) {
         echo '<h1>Application Error (500)</h1>';
         echo '<p><strong>Message:</strong> ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</p>';

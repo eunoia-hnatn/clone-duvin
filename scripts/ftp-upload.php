@@ -103,10 +103,21 @@ $failed = 0;
 echo "Bat dau dong bo {$total} files len {$host}{$remoteRoot} (che do 1 luong chong 0B)...\n";
 
 foreach ($files as $idx => [$localPath, $relPath, $localSize]) {
-    $remotePath = $remoteRoot . '/' . $relPath;
-    $ensureRemoteDir($conn, dirname($remotePath));
+    if (!$conn) {
+        $conn = @ftp_connect($host, 21, 30);
+        if ($conn && @ftp_login($conn, $user, $pass)) {
+            ftp_pasv($conn, true);
+        } else {
+            $conn = false;
+        }
+    }
 
-    $remoteSize = @ftp_size($conn, $remotePath);
+    $remotePath = $remoteRoot . '/' . $relPath;
+    if ($conn) {
+        $ensureRemoteDir($conn, dirname($remotePath));
+    }
+
+    $remoteSize = $conn ? @ftp_size($conn, $remotePath) : -1;
     if (!$force && $remoteSize === $localSize && $localSize > 0) {
         $skipped++;
         continue;
@@ -114,7 +125,15 @@ foreach ($files as $idx => [$localPath, $relPath, $localSize]) {
 
     $ok = false;
     for ($attempt = 1; $attempt <= 3; $attempt++) {
-        if (@ftp_put($conn, $remotePath, $localPath, FTP_BINARY)) {
+        if (!$conn) {
+            $conn = @ftp_connect($host, 21, 30);
+            if ($conn && @ftp_login($conn, $user, $pass)) {
+                ftp_pasv($conn, true);
+            } else {
+                $conn = false;
+            }
+        }
+        if ($conn && @ftp_put($conn, $remotePath, $localPath, FTP_BINARY)) {
             $verifySize = @ftp_size($conn, $remotePath);
             if ($verifySize === $localSize) {
                 $ok = true;
@@ -123,10 +142,14 @@ foreach ($files as $idx => [$localPath, $relPath, $localSize]) {
         }
         usleep(300000);
         // Reconnect neu server InfinityFree ngat ket noi giua chung
-        @ftp_close($conn);
+        if ($conn) {
+            @ftp_close($conn);
+        }
         $conn = @ftp_connect($host, 21, 30);
         if ($conn && @ftp_login($conn, $user, $pass)) {
             ftp_pasv($conn, true);
+        } else {
+            $conn = false;
         }
     }
 
@@ -139,7 +162,9 @@ foreach ($files as $idx => [$localPath, $relPath, $localSize]) {
     }
 }
 
-@ftp_close($conn);
+if ($conn) {
+    @ftp_close($conn);
+}
 echo "Hoan tat! Uploaded: {$uploaded} | Skipped (khop size): {$skipped} | Failed: {$failed}\n";
 exit($failed > 0 ? 1 : 0);
 

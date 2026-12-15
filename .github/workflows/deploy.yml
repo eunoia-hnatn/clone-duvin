@@ -16,33 +16,12 @@ jobs:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
 
-      - name: 📦 Install lftp
-        run: sudo apt-get update && sudo apt-get install -y lftp
+      - name: 📦 Verify PHP FTP extension
+        run: php -r "if (!function_exists('ftp_connect')) { fwrite(STDERR, 'Missing PHP ftp extension' . PHP_EOL); exit(1); }"
 
-      - name: 📂 Sync files sequentially via lftp (anti-0B)
+      - name: 📂 Sync files sequentially via PHP FTP (anti-0B, skip matched size)
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USERNAME }}
           FTP_PASS: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          lftp -e "
-            set ftp:ssl-allow no;
-            set ftp:passive-mode true;
-            set net:timeout 30;
-            set net:max-retries 3;
-            set net:reconnect-interval-base 3;
-            open -u $FTP_USER,$FTP_PASS $FTP_HOST;
-            mirror --reverse --parallel=1 --ignore-time --verbose \
-              --exclude-glob .git* \
-              --exclude-glob .git/** \
-              --exclude-glob .env* \
-              --exclude-glob .github/** \
-              --exclude-glob docs/** \
-              --exclude-glob tests/** \
-              --exclude-glob scripts/** \
-              --exclude-glob database/** \
-              --exclude-glob storage/** \
-              --exclude-glob public/uploads/products/** \
-              ./ /htdocs/;
-            bye;
-          "
+        run: php scripts/ftp-upload.php
