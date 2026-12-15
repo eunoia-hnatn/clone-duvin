@@ -7,7 +7,7 @@ final class CategoryRepository extends BaseRepository
     /**
      * @return array<string, array<string, mixed>>
      */
-    public function all(): array
+    public function all(): array 
     {
         $rows = $this->fetchAll("
             SELECT t.id, t.name AS title, t.slug, t.description, t.type,
