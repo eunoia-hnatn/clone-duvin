@@ -2364,14 +2364,23 @@ button.secondary:hover,
   font-size: 16px;
 }
 
-.header-contact i,
-.header-contact .duvin-topbar-icon {
+.header-contact i {
   font-size: 16px;
+  line-height: 1;
+}
+
+.header-contact .duvin-topbar-icon {
   width: 16px;
   height: 16px;
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
+}
+
+#top-bar .header-contact > li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .bg-cream {
@@ -2549,11 +2558,14 @@ body {
   overflow: hidden !important;
 }
 
-.homeslider-whisky-range .flickity-slider > * {
-  box-sizing: border-box;
-  max-width: none !important;
+.homeslider-whisky-range .flickity-slider > *,
+.homeslider-whisky-range .flickity-slider > .price-slide-banner {
+  box-sizing: border-box !important;
+  max-width: calc((100% - 20px) / 2) !important;
   width: calc((100% - 20px) / 2) !important;
-  margin-right: 20px;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  margin-right: 20px !important;
 }
 
 .homeslider-whisky-range .banner.has-hover,
@@ -2710,10 +2722,11 @@ body {
     height: 440px !important;
   }
 
-  .homeslider-whisky-range .flickity-slider > * {
-    max-width: none !important;
+  .homeslider-whisky-range .flickity-slider > *,
+  .homeslider-whisky-range .flickity-slider > .price-slide-banner {
+    max-width: calc((100% - 16px) / 2) !important;
     width: calc((100% - 16px) / 2) !important;
-    margin-right: 16px;
+    margin-right: 16px !important;
   }
 
   .homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-title {
@@ -2771,7 +2784,8 @@ body {
     height: 400px !important;
   }
 
-  .homeslider-whisky-range .flickity-slider > * {
+  .homeslider-whisky-range .flickity-slider > *,
+  .homeslider-whisky-range .flickity-slider > .price-slide-banner {
     max-width: 85% !important;
     width: 85% !important;
     margin-right: 14px !important;

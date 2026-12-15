@@ -1023,6 +1023,7 @@ body.duvin-menu-open .back-to-top {
 
     width: 58px;
     height: 58px;
+    margin: 0 !important;
     border-radius: 50%;
     border: 2px solid var(--duvin-red, #B62025);
     background-color: #fff;
@@ -1093,6 +1094,7 @@ body.duvin-menu-open .back-to-top {
 .pusher-toggle {
     width: 58px;
     height: 58px;
+    margin: 0 !important;
     border-radius: 50%;
     border: none;
     cursor: pointer;
@@ -1165,6 +1167,7 @@ body.duvin-menu-open .back-to-top {
     height: 58px !important;
     min-width: 58px !important;
     min-height: 58px !important;
+    margin: 0 !important;
     padding: 0 !important;
     border-radius: 50% !important;
     text-decoration: none;

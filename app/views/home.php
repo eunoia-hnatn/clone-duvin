@@ -142,7 +142,7 @@
             "imagesLoaded": true,
             "lazyLoad": 1,
             "freeScroll": false,
-            "groupCells": true,
+            "groupCells": 2,
             "wrapAround": true,
             "autoPlay": 3500,
             "pauseAutoPlayOnHover" : true,
