@@ -17,6 +17,13 @@ $user = getenv('FTP_USER') ?: ($argv[2] ?? '');
 $pass = getenv('FTP_PASS') ?: ($argv[3] ?? '');
 $force = in_array('--force', $argv, true);
 $codeOnly = in_array('--code-only', $argv, true);
+$fileListPath = null;
+foreach ($argv as $arg) {
+    if (str_starts_with($arg, '--file-list=')) {
+        $fileListPath = substr($arg, strlen('--file-list='));
+        break;
+    }
+}
 $remoteRoot = '/htdocs';
 $localRoot = dirname(__DIR__);
 
@@ -69,33 +76,60 @@ $ensureRemoteDir = static function ($conn, string $dir) use (&$createdDirs): voi
     }
 };
 
-$iterator = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($localRoot, FilesystemIterator::SKIP_DOTS)
-);
-
 $files = [];
-foreach ($iterator as $fileInfo) {
-    /** @var SplFileInfo $fileInfo */
-    if (!$fileInfo->isFile()) {
-        continue;
-    }
-    $rel = str_replace('\\', '/', substr($fileInfo->getPathname(), strlen($localRoot) + 1));
+$shouldSkip = static function (string $rel) use ($excludeFiles, $excludePrefixes): bool {
     if (in_array($rel, $excludeFiles, true) || str_starts_with(basename($rel), '.env')) {
-        continue;
+        return true;
     }
-    $skip = false;
     foreach ($excludePrefixes as $prefix) {
         if ($rel === $prefix || str_starts_with($rel, $prefix . '/')) {
-            $skip = true;
-            break;
+            return true;
         }
     }
-    if (!$skip) {
-        $files[] = [$fileInfo->getPathname(), $rel, $fileInfo->getSize()];
+    return false;
+};
+
+if ($fileListPath !== null) {
+    if (!is_file($fileListPath)) {
+        fwrite(STDERR, "Khong tim thay file list: {$fileListPath}\n");
+        exit(1);
+    }
+    $lines = file($fileListPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    foreach ($lines as $line) {
+        $rel = ltrim(str_replace('\\', '/', trim($line)), '/');
+        if ($rel === '' || $shouldSkip($rel)) {
+            continue;
+        }
+        $fullPath = $localRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+        if (is_file($fullPath)) {
+            $files[] = [$fullPath, $rel, filesize($fullPath) ?: 0];
+        }
+    }
+} else {
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($localRoot, FilesystemIterator::SKIP_DOTS)
+    );
+
+    foreach ($iterator as $fileInfo) {
+        /** @var SplFileInfo $fileInfo */
+        if (!$fileInfo->isFile()) {
+            continue;
+        }
+        $rel = str_replace('\\', '/', substr($fileInfo->getPathname(), strlen($localRoot) + 1));
+        if (!$shouldSkip($rel)) {
+            $files[] = [$fileInfo->getPathname(), $rel, $fileInfo->getSize()];
+        }
     }
 }
 
 $total = count($files);
+if ($total === 0) {
+    echo "Khong co file nao can upload.\n";
+    if ($conn) {
+        @ftp_close($conn);
+    }
+    exit(0);
+}
 $uploaded = 0;
 $skipped = 0;
 $failed = 0;
@@ -117,10 +151,12 @@ foreach ($files as $idx => [$localPath, $relPath, $localSize]) {
         $ensureRemoteDir($conn, dirname($remotePath));
     }
 
-    $remoteSize = $conn ? @ftp_size($conn, $remotePath) : -1;
-    if (!$force && $remoteSize === $localSize && $localSize > 0) {
-        $skipped++;
-        continue;
+    if (!$force) {
+        $remoteSize = $conn ? @ftp_size($conn, $remotePath) : -1;
+        if ($remoteSize === $localSize && $localSize > 0) {
+            $skipped++;
+            continue;
+        }
     }
 
     $ok = false;
