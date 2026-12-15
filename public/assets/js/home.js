@@ -276,6 +276,7 @@
 	   ============================================================================ */
 	function initSmoothScroll() {
 		document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+				if (anchor.closest('[role="tablist"], .tabbed-content, .nav-tabs, .tabs')) return;
 				anchor.addEventListener('click', function (e) {
 					const href = this.getAttribute('href');
 					if (!href || href === '#') return;

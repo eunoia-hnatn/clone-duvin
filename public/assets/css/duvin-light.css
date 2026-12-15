@@ -2079,7 +2079,7 @@ button.secondary:hover,
 }
 #footer .duvin-footer-section {
   padding-top: 28px !important;
-  padding-bottom: 12px !important;
+  padding-bottom: 0 !important;
   min-height: 0 !important;
 }
 #footer #row-256155669 > .col {
@@ -2977,7 +2977,7 @@ a.choosetype-seemore:hover {
 /* 6. Footer Copyright Center Alignment */
 #row-256155669 {
   padding-top: 15px;
-  padding-bottom: 25px;
+  padding-bottom: 0 !important;
   margin-left: auto;
   margin-right: auto;
 }

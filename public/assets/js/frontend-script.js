@@ -54,13 +54,61 @@ document.addEventListener('DOMContentLoaded', function() {
         navList.appendChild(exploreButton); // Di chuyển exploreButton xuống cuối
     }
 
-    // Ngăn auto-scroll nhảy trang khi bấm chuyển tab Vùng rượu vang
-    if (navList) {
-        navList.querySelectorAll('a[href^="#"]').forEach(function(tabLink) {
-            tabLink.addEventListener('click', function(event) {
-                event.preventDefault();
-            });
+    // Ngăn auto-scroll nhảy trang khi bấm chuyển tab Vùng rượu vang + auto-slide giống Hero
+    const chooseSection = document.querySelector('.home-section-choosewhisky');
+    const tabItems = navList ? Array.from(navList.querySelectorAll('li.tab')) : [];
+    const tabLinks = navList ? Array.from(navList.querySelectorAll('li.tab > a[href^="#"]')) : [];
+    let regionAutoTimer = null;
+
+    function activateRegionTab(index) {
+        if (tabItems.length === 0) return;
+        const targetIndex = ((index % tabItems.length) + tabItems.length) % tabItems.length;
+        const targetTab = tabItems[targetIndex];
+        const targetLink = targetTab.querySelector('a[href^="#"]');
+        const panelId = targetLink ? targetLink.getAttribute('href').slice(1) : '';
+        const panels = chooseSection ? Array.from(chooseSection.querySelectorAll('.tab-panels > .panel')) : [];
+
+        tabItems.forEach((item, idx) => {
+            const isActive = idx === targetIndex;
+            item.classList.toggle('active', isActive);
+            const link = item.querySelector('a[role="tab"]');
+            if (link) {
+                link.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            }
         });
+        panels.forEach((panel) => {
+            panel.classList.toggle('active', panel.id === panelId);
+        });
+    }
+
+    function startRegionAutoSlide() {
+        stopRegionAutoSlide();
+        if (tabItems.length <= 1) return;
+        regionAutoTimer = setInterval(function() {
+            const currentIndex = Math.max(0, tabItems.findIndex(item => item.classList.contains('active')));
+            activateRegionTab(currentIndex + 1);
+        }, 3500);
+    }
+
+    function stopRegionAutoSlide() {
+        if (regionAutoTimer !== null) {
+            clearInterval(regionAutoTimer);
+            regionAutoTimer = null;
+        }
+    }
+
+    tabLinks.forEach(function(tabLink, idx) {
+        tabLink.addEventListener('click', function(event) {
+            event.preventDefault();
+            activateRegionTab(idx);
+            startRegionAutoSlide();
+        });
+    });
+
+    if (chooseSection && tabItems.length > 1) {
+        chooseSection.addEventListener('mouseenter', stopRegionAutoSlide);
+        chooseSection.addEventListener('mouseleave', startRegionAutoSlide);
+        startRegionAutoSlide();
     }
 
     // Thêm sự kiện click cho nút "Khám phá sản phẩm"
