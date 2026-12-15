@@ -294,11 +294,27 @@ body.under18-page {
     position: relative;
 }
 
+#wide-nav {
+    position: relative;
+}
+
 #wide-nav .flex-row,
 #wide-nav .flex-col,
 #wide-nav .header-bottom-nav,
 .duvin-mega-trigger {
     position: static !important;
+}
+
+.duvin-mega-trigger:hover::after,
+.duvin-mega-trigger:focus-within::after,
+.duvin-mega-trigger.is-open::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 14px);
+    height: 28px;
+    z-index: 39;
 }
 
 .duvin-mega {
@@ -321,7 +337,8 @@ body.under18-page {
 }
 
 .duvin-mega-trigger:hover .duvin-mega,
-.duvin-mega-trigger:focus-within .duvin-mega {
+.duvin-mega-trigger:focus-within .duvin-mega,
+.duvin-mega-trigger.is-open .duvin-mega {
     display: grid;
     animation: duvin-mega-enter 180ms ease-out both;
 }
@@ -1054,7 +1071,7 @@ body.duvin-menu-open .back-to-top {
 
 /* Khi menu liên hệ MỞ: đẩy nút scroll-top lên trên khối options thay vì ẩn đi */
 .pusher-widget.is-open~.pusher-scroll-top {
-    bottom: 280px;
+    bottom: 320px;
 }
 
 /* ─── Nút liên hệ (position: fixed độc lập) ─── */
@@ -1144,10 +1161,10 @@ body.duvin-menu-open .back-to-top {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 46px !important;
-    height: 46px !important;
-    min-width: 46px !important;
-    min-height: 46px !important;
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    min-height: 58px !important;
     padding: 0 !important;
     border-radius: 50% !important;
     text-decoration: none;
@@ -1264,9 +1281,11 @@ body.duvin-menu-open .back-to-top {
     }
 
     .pusher-option {
-        font-size: 14px;
-        min-height: 44px;
-        padding: 0 14px 0 10px;
+        width: 52px !important;
+        height: 52px !important;
+        min-width: 52px !important;
+        min-height: 52px !important;
+        padding: 0 !important;
     }
 }
 

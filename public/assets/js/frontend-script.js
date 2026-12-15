@@ -111,6 +111,35 @@ document.addEventListener('DOMContentLoaded', function() {
         startRegionAutoSlide();
     }
 
+    // Giữ mega menu Wine ổn định khi rê chuột từ nút WINE xuống vùng nội dung
+    const megaTrigger = document.querySelector('.duvin-mega-trigger');
+    if (megaTrigger) {
+        let megaCloseTimer = null;
+        const openMega = function() {
+            if (megaCloseTimer !== null) {
+                clearTimeout(megaCloseTimer);
+                megaCloseTimer = null;
+            }
+            megaTrigger.classList.add('is-open');
+        };
+        const scheduleCloseMega = function() {
+            if (megaCloseTimer !== null) {
+                clearTimeout(megaCloseTimer);
+            }
+            megaCloseTimer = setTimeout(function() {
+                megaTrigger.classList.remove('is-open');
+                megaCloseTimer = null;
+            }, 180);
+        };
+        megaTrigger.addEventListener('mouseenter', openMega);
+        megaTrigger.addEventListener('mouseleave', scheduleCloseMega);
+        const megaPanel = megaTrigger.querySelector('.duvin-mega');
+        if (megaPanel) {
+            megaPanel.addEventListener('mouseenter', openMega);
+            megaPanel.addEventListener('mouseleave', scheduleCloseMega);
+        }
+    }
+
     // Thêm sự kiện click cho nút "Khám phá sản phẩm"
     if (exploreButton) {
         exploreButton.addEventListener('click', function(event) {

@@ -2364,8 +2364,14 @@ button.secondary:hover,
   font-size: 16px;
 }
 
-.header-contact i {
+.header-contact i,
+.header-contact .duvin-topbar-icon {
   font-size: 16px;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
 .bg-cream {
@@ -2445,6 +2451,39 @@ body {
   overflow-x: hidden;
   overflow-x: clip;
   max-width: 100%;
+}
+
+/* 1b. Hero Left Content Vertical Balance & Bottom Pagination Tabs */
+@media (min-width: 850px) {
+  #section_1194579430 .home-mainslider .banner.has-hover {
+    padding-top: min(70vh, 620px) !important;
+  }
+
+  #section_1194579430 .home-mainslider .slider > .row > .col:first-child,
+  #section_1194579430 .home-mainslider .flickity-slider > .row > .col:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #section_1194579430 .home-mainslider .slider > .row > .col:first-child > .col-inner,
+  #section_1194579430 .home-mainslider .flickity-slider > .row > .col:first-child > .col-inner,
+  #section_1194579430 .home-mainslider .slider > .row > .col:first-child .row-collapse,
+  #section_1194579430 .home-mainslider .flickity-slider > .row > .col:first-child .row-collapse {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #section_1194579430 .home-mainslider .center-maxwidth-50 > .col-inner,
+  #section_1194579430 .home-mainslider .full-50center-col > .col-inner {
+    padding-top: 24px !important;
+    padding-bottom: 96px !important;
+  }
+
+  #section_1194579430 .home-mainslider .flickity-page-dots {
+    bottom: 24px !important;
+  }
 }
 
 @media (max-width: 849px) {
