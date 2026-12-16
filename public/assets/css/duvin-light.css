@@ -128,7 +128,7 @@
   --duvin-content-width: 1220px;
   --duvin-page-gutter: clamp(16px, 2.35vw, 32px);
   --duvin-section-space: clamp(44px, 5vw, 72px);
-  --duvin-card-radius: 6px;
+  --duvin-card-radius: 0px;
   --duvin-card-shadow: 0 8px 24px rgb(43 38 34 / 10%);
   --duvin-type-h1: clamp(2rem, 3.3vw, 3.25rem);
   --duvin-type-h2: clamp(1.75rem, 2.75vw, 2.5rem);
@@ -2755,7 +2755,7 @@ body {
   display: block !important;
   background-color: var(--surface, #F4F1EA);
   border: 1px solid var(--border, #D9D2C3);
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(43, 38, 34, 0.04);
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
@@ -3177,7 +3177,7 @@ a.choosetype-seemore:hover {
 .home-brandlogo-slider .brand-box-image {
   background-color: var(--surface, #F4F1EA);
   border: 1px solid var(--border, #D9D2C3);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 14px 18px;
   display: flex;
   align-items: center;
@@ -3317,7 +3317,7 @@ a.choosetype-seemore:hover {
   max-width: 32% !important;
   margin-right: 16px !important;
   transform: none !important;
-  border-radius: 8px !important;
+  border-radius: 0 !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
@@ -3325,14 +3325,14 @@ a.choosetype-seemore:hover {
 .slider-workshop .banner {
   height: 380px !important;
   min-height: 380px !important;
-  border-radius: 8px !important;
+  border-radius: 0 !important;
 }
 
 .slider-workshop .banner-bg img {
   height: 100% !important;
   width: 100% !important;
   object-fit: cover !important;
-  border-radius: 8px !important;
+  border-radius: 0 !important;
 }
 
 .slider-workshop .flickity-page-dots {

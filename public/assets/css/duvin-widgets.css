@@ -28,7 +28,7 @@
     width: 100%;
     max-width: 460px;
     padding: 48px 40px 40px;
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid var(--border, #D9D2C3);
     text-align: center;
     box-shadow: 0 12px 60px rgba(0, 0, 0, 0.35);
@@ -211,7 +211,7 @@ body.under18-page {
     width: 90%;
     max-width: 440px;
     padding: 48px 40px 40px;
-    border-radius: 6px;
+    border-radius: 0;
     text-align: center;
     box-shadow: 0 12px 60px rgba(0, 0, 0, 0.12);
     border: 1px solid var(--duvin-border, #E8E4DC);
@@ -770,8 +770,8 @@ body.duvin-menu-open .back-to-top {
     height: 44px;
     overflow: hidden;
     border: 1px solid var(--duvin-sand-300);
-    border-radius: 24px;
-    background: #f7f7f7;
+    border-radius: 0;
+    background: #FFFFFF;
 }
 
 .header-search-form .searchform:focus-within .flex-row,
