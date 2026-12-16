@@ -329,10 +329,10 @@ body.under18-page {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: clamp(24px, 2.5vw, 36px) max(24px, calc((100vw - var(--duvin-content-width, 1220px)) / 2));
-    background: var(--duvin-cream-50);
-    border-top: 1px solid var(--duvin-sand-300);
-    border-bottom: 2px solid var(--duvin-brass-600);
-    box-shadow: 0 18px 34px rgb(43 38 34 / 14%);
+    background: #FFFFFF;
+    border-top: 1px solid #EAE6DF;
+    border-bottom: 2px solid var(--duvin-red, #B62025);
+    box-shadow: 0 18px 34px rgb(43 38 34 / 10%);
     text-align: left;
 }
 
@@ -360,7 +360,7 @@ body.under18-page {
 }
 
 .duvin-mega__column+.duvin-mega__column {
-    border-left: 1px solid var(--duvin-sand-300);
+    border-left: 1px solid #EAE6DF;
     padding-left: clamp(16px, 2vw, 32px);
 }
 
@@ -372,8 +372,8 @@ body.under18-page {
 .duvin-mega__heading {
     margin: 0 0 16px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--duvin-brass-600);
-    color: var(--duvin-red-900);
+    border-bottom: 1px solid #EAE6DF;
+    color: var(--duvin-red, #B62025);
     font-family: var(--duvin-font-heading);
     font-size: clamp(20px, 1.7vw, 25px);
     font-weight: 600;
@@ -406,8 +406,8 @@ body.under18-page {
 
 .duvin-mega__column a:hover,
 .duvin-mega__column a:focus-visible {
-    color: var(--duvin-red-900) !important;
-    background: var(--duvin-cream-100);
+    color: var(--duvin-red, #B62025) !important;
+    background: var(--duvin-red-50, #FBF1F0);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -842,8 +842,8 @@ body.duvin-menu-open .back-to-top {
 
 .header-search-form .searchform-wrapper .ux-search-submit:hover,
 #search-lightbox .ux-search-submit:hover {
-    background: var(--duvin-cream-200) !important;
-    color: var(--duvin-red-900) !important;
+    background: transparent !important;
+    color: var(--duvin-red, #B62025) !important;
 }
 
 .header-search-form .ux-search-submit i,
@@ -868,10 +868,10 @@ body.duvin-menu-open .back-to-top {
     max-height: min(70vh, 520px);
     overflow-y: auto;
     padding: 8px;
-    background: var(--duvin-cream-50);
-    border: 1px solid var(--duvin-sand-300);
-    border-top: 2px solid var(--duvin-brass-600);
-    box-shadow: 0 16px 32px rgb(43 38 34 / 16%);
+    background: #FFFFFF;
+    border: 1px solid #EAE6DF;
+    border-top: 2px solid var(--duvin-red, #B62025);
+    box-shadow: 0 16px 32px rgb(43 38 34 / 12%);
     text-align: left;
 }
 
@@ -886,7 +886,7 @@ body.duvin-menu-open .back-to-top {
     align-items: center;
     min-height: 84px;
     padding: 10px;
-    border-bottom: 1px solid var(--duvin-cream-200);
+    border-bottom: 1px solid #F0ECE6;
     text-decoration: none;
     transition: background-color 180ms ease;
 }
@@ -897,7 +897,7 @@ body.duvin-menu-open .back-to-top {
 
 .duvin-search-item:hover,
 .duvin-search-item:focus-visible {
-    background: var(--duvin-cream-100);
+    background: var(--duvin-red-50, #FBF1F0);
 }
 
 .duvin-search-item img {
@@ -905,7 +905,7 @@ body.duvin-menu-open .back-to-top {
     width: 64px;
     height: 64px;
     object-fit: contain;
-    background: var(--duvin-cream-100);
+    background: #FAF8F5;
 }
 
 .duvin-search-item strong {
@@ -944,7 +944,7 @@ body.duvin-menu-open .back-to-top {
     padding: 8px 16px;
     border: 1px solid var(--duvin-red-600);
     background: var(--duvin-red-600);
-    color: var(--duvin-cream-50) !important;
+    color: #FFFFFF !important;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
