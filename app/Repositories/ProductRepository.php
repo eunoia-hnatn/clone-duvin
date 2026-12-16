@@ -58,10 +58,30 @@ final class ProductRepository extends BaseRepository
         if (in_array('1', (array) ($filters['rare'] ?? []), true)) $conditions[] = 'p.is_rare = 1';
         $search = trim((string) ($filters['s'] ?? ''));
         if ($search !== '') {
-            $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
-            $conditions[] = "(p.name LIKE :search_name ESCAPE '!' OR p.sku LIKE :search_sku ESCAPE '!')";
-            $params['search_name'] = $pattern;
-            $params['search_sku'] = $pattern;
+            $terms = preg_split('/\s+/u', $search) ?: [];
+            $terms = array_slice(array_values(array_filter($terms, static fn (string $t): bool => $t !== '')), 0, 8);
+            foreach ($terms as $i => $term) {
+                $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term) . '%';
+                $key = 'search_' . $i;
+                $conditions[] = "(
+                    p.name LIKE :{$key}_name ESCAPE '!'
+                    OR p.sku LIKE :{$key}_sku ESCAPE '!'
+                    OR COALESCE(t_type.name, '') LIKE :{$key}_type ESCAPE '!'
+                    OR COALESCE(t_country.name, '') LIKE :{$key}_country ESCAPE '!'
+                    OR COALESCE(t_region.name, '') LIKE :{$key}_region ESCAPE '!'
+                    OR COALESCE(t_prod.name, '') LIKE :{$key}_prod ESCAPE '!'
+                    OR EXISTS (
+                        SELECT 1 FROM product_vintages vg
+                        JOIN product_vintage_grapes pvg ON pvg.vintage_id = vg.id
+                        JOIN taxonomies tg ON tg.id = pvg.grape_id
+                        WHERE vg.product_id = p.id AND vg.is_active = 1 AND tg.type = 'grape'
+                          AND tg.name LIKE :{$key}_grape ESCAPE '!'
+                    )
+                )";
+                foreach (['name', 'sku', 'type', 'country', 'region', 'prod', 'grape'] as $suffix) {
+                    $params["{$key}_{$suffix}"] = $pattern;
+                }
+            }
         }
         $slug = (string) ($category['slug'] ?? '');
         if ($slug !== '' && !in_array($slug, ['all', 'san-pham', 'wine'], true)) {

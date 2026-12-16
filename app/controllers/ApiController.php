@@ -13,7 +13,7 @@ final class ApiController extends BaseController
 {
     public function searchIndex(): void
     {
-        header('Cache-Control: public, max-age=300');
+        header('Cache-Control: public, max-age=60');
         $this->json(['products' => (new SearchService())->index()]);
     }
 
