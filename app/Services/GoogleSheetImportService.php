@@ -188,14 +188,48 @@ final class GoogleSheetImportService extends BaseRepository
             }
             $seenSkusInBatch[$sku] = $sheetRow;
 
-            // VR-06: Kiểm tra các trường bắt buộc
-            if ($row['name'] === '' || $row['wine_type'] === '' || $row['origin'] === '' || $row['producer'] === '') {
+            // VR-06: Kiểm tra các trường bắt buộc theo đặc tả BA (B, D, E, F, G, H, J)
+            if (
+                $row['name'] === ''
+                || $row['wine_type'] === ''
+                || $row['grapes'] === ''
+                || $row['origin'] === ''
+                || $row['producer'] === ''
+                || $row['abv'] === ''
+                || $row['short_description'] === ''
+            ) {
                 $errorRows++;
                 $errors[] = [
                     'row'     => $sheetRow,
                     'sku'     => $sku,
                     'code'    => 'VR-06',
-                    'message' => "Dòng {$sheetRow} ({$sku}): Thiếu trường bắt buộc (Tên sản phẩm, Loại rượu, Xuất xứ hoặc Nhà sản xuất).",
+                    'message' => "Dòng {$sheetRow} ({$sku}): Thiếu trường bắt buộc (Tên, Loại rượu, Giống nho, Xuất xứ, Nhà sản xuất, Nồng độ hoặc Giới thiệu tổng quan).",
+                ];
+                continue;
+            }
+
+            // Kiểm tra Loại rượu khớp từ điển chuẩn trong DB (VR-07)
+            $wineTypeSlug = $this->slugify($row['wine_type']);
+            if ($this->taxCache['wine_type'] !== [] && !isset($this->taxCache['wine_type'][$wineTypeSlug])) {
+                $errorRows++;
+                $errors[] = [
+                    'row'     => $sheetRow,
+                    'sku'     => $sku,
+                    'code'    => 'VR-07',
+                    'message' => "Dòng {$sheetRow} ({$sku}): Loại rượu '{$row['wine_type']}' không khớp danh mục chuẩn trên website.",
+                ];
+                continue;
+            }
+
+            // Kiểm tra Thứ tự hiển thị (Quy tắc 5: rỗng -> cuối danh sách; sai định dạng -> báo lỗi)
+            $displayOrder = $this->parseDisplayOrder($row['display_order']);
+            if ($displayOrder === null) {
+                $errorRows++;
+                $errors[] = [
+                    'row'     => $sheetRow,
+                    'sku'     => $sku,
+                    'code'    => 'VR-14',
+                    'message' => "Dòng {$sheetRow} ({$sku}): Thứ tự hiển thị '{$row['display_order']}' phải là số nguyên dương (1, 2, 3...) hoặc để trống.",
                 ];
                 continue;
             }
@@ -220,7 +254,32 @@ final class GoogleSheetImportService extends BaseRepository
                 continue;
             }
 
-            // Xử lý ảnh Base64 -> .webp (VR-11)
+            // Quy tắc 3: Ánh xạ 1-1 bắt buộc cho [Giống nho], [Nồng độ (% ABV)], [Đẳng cấp]
+            $vintageCount = count($validVintages);
+            $grapeGroups = $this->splitSemicolon($row['grapes']);
+            $abvList = $this->splitSemicolon($row['abv']);
+            $classList = $this->splitSemicolon($row['classification']);
+
+            if (count($grapeGroups) !== $vintageCount) {
+                $errorRows++;
+                $errors[] = ['row' => $sheetRow, 'sku' => $sku, 'code' => 'VR-13', 'message' => "Dòng {$sheetRow} ({$sku}): Số cụm Giống nho (" . count($grapeGroups) . ") không khớp số Niên vụ ({$vintageCount})."];
+                continue;
+            }
+            if (count($abvList) !== $vintageCount) {
+                $errorRows++;
+                $errors[] = ['row' => $sheetRow, 'sku' => $sku, 'code' => 'VR-13', 'message' => "Dòng {$sheetRow} ({$sku}): Số cụm Nồng độ (% ABV) (" . count($abvList) . ") không khớp số Niên vụ ({$vintageCount})."];
+                continue;
+            }
+            if ($classList !== [] && count($classList) !== $vintageCount) {
+                $errorRows++;
+                $errors[] = ['row' => $sheetRow, 'sku' => $sku, 'code' => 'VR-13', 'message' => "Dòng {$sheetRow} ({$sku}): Số cụm Đẳng cấp (" . count($classList) . ") không khớp số Niên vụ ({$vintageCount})."];
+                continue;
+            }
+            if ($classList === []) {
+                $classList = array_fill(0, $vintageCount, '');
+            }
+
+            // Xử lý ảnh Base64 -> .webp (VR-11: Bắt buộc đối với sản phẩm mới)
             $existing = $existingProducts[$sku] ?? null;
             $primaryImage = $existing['primary_image'] ?? self::DEFAULT_PLACEHOLDER_IMAGE;
 
@@ -228,23 +287,29 @@ final class GoogleSheetImportService extends BaseRepository
                 try {
                     $primaryImage = $this->imageService->saveBase64AsWebp($row['image_base64'], $sku);
                 } catch (Throwable $imgErr) {
-                    $warnings[] = [
+                    $errorRows++;
+                    $errors[] = [
                         'row'     => $sheetRow,
                         'sku'     => $sku,
                         'code'    => 'VR-11',
-                        'message' => "Dòng {$sheetRow} ({$sku}): Lỗi xử lý ảnh ({$imgErr->getMessage()}), dùng ảnh dự phòng.",
+                        'message' => "Dòng {$sheetRow} ({$sku}): Lỗi xử lý ảnh ({$imgErr->getMessage()}).",
                     ];
+                    continue;
                 }
             } elseif ($existing === null) {
-                $warnings[] = [
+                $errorRows++;
+                $errors[] = [
                     'row'     => $sheetRow,
                     'sku'     => $sku,
                     'code'    => 'VR-11',
-                    'message' => "Dòng {$sheetRow} ({$sku}): Sản phẩm mới chưa có ảnh trong ô, đã gán ảnh mặc định.",
+                    'message' => "Dòng {$sheetRow} ({$sku}): Thiếu Ảnh chính cho sản phẩm mới.",
                 ];
+                continue;
             }
 
-            // Bọc Transaction cô lập cho từng sản phẩm
+            // Bọc Transaction cô lập cho từng sản phẩm (snapshot taxCache phòng rollback)
+            $taxCacheSnapshot = $this->taxCache;
+            $allTaxSlugsSnapshot = $this->allTaxSlugs;
             $pdo = $this->db();
             $pdo->beginTransaction();
             try {
@@ -252,17 +317,12 @@ final class GoogleSheetImportService extends BaseRepository
                 [$countryId, $regionId] = $this->resolveOrigin($row['origin']);
                 $producerId = $this->resolveTaxonomy('producer', $row['producer']);
 
-                $vintageCount = count($validVintages);
-                $abvList = $this->alignPerVintage($this->splitSemicolon($row['abv']), $vintageCount, $sheetRow, $sku, 'Nồng độ', $warnings);
-                $classList = $this->alignPerVintage($this->splitSemicolon($row['classification']), $vintageCount, $sheetRow, $sku, 'Đẳng cấp', $warnings);
-                $grapeGroups = $this->alignPerVintage($this->splitSemicolon($row['grapes']), $vintageCount, $sheetRow, $sku, 'Giống nho', $warnings);
                 $colorList = $this->alignPerVintage($this->splitSemicolon($row['taste_color']), $vintageCount, $sheetRow, $sku, 'Màu sắc', $warnings);
                 $aromaList = $this->alignPerVintage($this->splitSemicolon($row['taste_aroma']), $vintageCount, $sheetRow, $sku, 'Mùi hương', $warnings);
                 $palateList = $this->alignPerVintage($this->splitSemicolon($row['taste_palate']), $vintageCount, $sheetRow, $sku, 'Hương vị', $warnings);
                 $finishList = $this->alignPerVintage($this->splitSemicolon($row['taste_finish']), $vintageCount, $sheetRow, $sku, 'Hậu vị', $warnings);
 
                 $firstClassId = $classList[0] !== '' ? $this->resolveTaxonomy('classification', $classList[0]) : null;
-                $displayOrder = $this->parseDisplayOrder($row['display_order'], $sheetRow);
                 $shortDesc = $this->truncate($row['short_description'], 5000);
                 $fullDesc = $this->truncate($row['full_description'], 15000);
                 $storageAdvice = $this->truncate($row['storage_advice'], 5000);
@@ -375,6 +435,8 @@ final class GoogleSheetImportService extends BaseRepository
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
                 }
+                $this->taxCache = $taxCacheSnapshot;
+                $this->allTaxSlugs = $allTaxSlugsSnapshot;
                 $errorRows++;
                 $errors[] = [
                     'row'     => $sheetRow,
@@ -411,12 +473,11 @@ final class GoogleSheetImportService extends BaseRepository
         $cells = isset($raw['cells']) && is_array($raw['cells']) ? $raw['cells'] : $raw;
         $isIndexed = array_is_list($cells);
 
-        $get = function (int $idx, string $key, ?string $alias = null) use ($cells, $raw, $isIndexed): string {
-            if ($isIndexed) {
-                return $this->cleanText((string) ($cells[$idx] ?? ''));
-            }
-            $val = $cells[$key] ?? $raw[$key] ?? ($alias !== null ? ($cells[$alias] ?? $raw[$alias] ?? null) : null) ?? $cells[$idx] ?? '';
-            return $this->cleanText((string) $val);
+        $get = function (int $idx, string $key, ?string $alias = null, bool $multiline = false) use ($cells, $raw, $isIndexed): string {
+            $rawVal = $isIndexed
+                ? (string) ($cells[$idx] ?? '')
+                : (string) ($cells[$key] ?? $raw[$key] ?? ($alias !== null ? ($cells[$alias] ?? $raw[$alias] ?? null) : null) ?? $cells[$idx] ?? '');
+            return $multiline ? $this->cleanMultilineText($rawVal) : $this->cleanText($rawVal);
         };
 
         $sku = strtoupper($get(0, 'sku'));
@@ -431,14 +492,14 @@ final class GoogleSheetImportService extends BaseRepository
             'producer'          => $get(6, 'producer'),
             'abv'               => $get(7, 'abv'),
             'classification'    => $get(8, 'classification'),
-            'short_description' => $get(9, 'short_description', 'short_desc'),
+            'short_description' => $get(9, 'short_description', 'short_desc', true),
             'taste_color'       => $get(10, 'taste_color', 'tasting_color'),
             'taste_aroma'       => $get(11, 'taste_aroma', 'tasting_aroma'),
             'taste_palate'      => $get(12, 'taste_palate', 'tasting_palate'),
             'taste_finish'      => $get(13, 'taste_finish', 'tasting_finish'),
-            'full_description'  => $get(14, 'full_description', 'description'),
-            'storage_advice'    => $get(15, 'storage_advice', 'serving_guide'),
-            'target_audience'   => $get(16, 'target_audience', 'audience'),
+            'full_description'  => $get(14, 'full_description', 'description', true),
+            'storage_advice'    => $get(15, 'storage_advice', 'serving_guide', true),
+            'target_audience'   => $get(16, 'target_audience', 'audience', true),
             'image_cell'        => $get(17, 'image_cell'),
             'display_order'     => $get(18, 'display_order', 'sort_order'),
             'image_base64'      => trim((string) ($raw['image_base64'] ?? '')),
@@ -538,13 +599,28 @@ final class GoogleSheetImportService extends BaseRepository
     }
 
     /**
-     * Tách chuỗi Xuất xứ ("Bordeaux, Pháp" -> [country_id, region_id]).
+     * Tách chuỗi Xuất xứ theo chuẩn BA "Quốc gia - Vùng" (vd: "Pháp - Bordeaux (Margaux)").
+     * Vẫn tương thích ngược với định dạng cũ "Vùng, Quốc gia" nếu không có dấu " - ".
      *
      * @return array{0: ?int, 1: ?int}
      */
     private function resolveOrigin(string $origin): array
     {
-        $parts = $this->splitComma($origin);
+        $clean = $this->cleanText($origin);
+        if ($clean === '') {
+            return [null, null];
+        }
+
+        if (str_contains($clean, ' - ')) {
+            [$countryName, $regionName] = explode(' - ', $clean, 2);
+            $countryName = trim($countryName);
+            $regionName = trim($regionName);
+            $countryId = $this->resolveTaxonomy('country', $countryName);
+            $regionId = $regionName !== '' ? $this->resolveTaxonomy('region', $regionName, $countryId) : null;
+            return [$countryId, $regionId];
+        }
+
+        $parts = $this->splitComma($clean);
         if ($parts === []) {
             return [null, null];
         }
@@ -678,13 +754,16 @@ final class GoogleSheetImportService extends BaseRepository
         return $val;
     }
 
-    private function parseDisplayOrder(string $raw, int $fallbackOrder): int
+    private function parseDisplayOrder(string $raw): ?int
     {
         $clean = trim($raw);
-        if ($clean !== '' && ctype_digit($clean) && (int) $clean > 0) {
+        if ($clean === '') {
+            return 999999;
+        }
+        if (ctype_digit($clean) && (int) $clean > 0) {
             return (int) $clean;
         }
-        return max(1, $fallbackOrder);
+        return null;
     }
 
     private function uniqueProductSlug(string $name, string $sku): string
@@ -744,6 +823,19 @@ final class GoogleSheetImportService extends BaseRepository
         $cleaned = strip_tags($cleaned);
         $cleaned = (string) preg_replace('/\s+/u', ' ', $cleaned);
         return trim($cleaned);
+    }
+
+    private function cleanMultilineText(string $text): string
+    {
+        $cleaned = str_replace(["\xC2\xA0", "\r\n", "\r"], [' ', "\n", "\n"], $text);
+        $cleaned = strip_tags($cleaned);
+        $lines = array_map(
+            static fn (string $line): string => trim((string) preg_replace('/[ \t]+/u', ' ', $line)),
+            explode("\n", $cleaned)
+        );
+        $joined = implode("\n", $lines);
+        $joined = (string) preg_replace("/\n{3,}/", "\n\n", $joined);
+        return trim($joined);
     }
 
     private function truncate(string $text, int $maxLength): string
