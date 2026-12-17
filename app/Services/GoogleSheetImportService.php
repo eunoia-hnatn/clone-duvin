@@ -188,7 +188,7 @@ final class GoogleSheetImportService extends BaseRepository
             }
             $seenSkusInBatch[$sku] = $sheetRow;
 
-            // VR-06: Kiểm tra các trường bắt buộc theo đặc tả BA (B, D, E, F, G, H, J)
+            // VR-06: Kiểm tra các trường bắt buộc & giới hạn độ dài theo đặc tả BA (B <= 255, G <= 150)
             if (
                 $row['name'] === ''
                 || $row['wine_type'] === ''
@@ -204,6 +204,26 @@ final class GoogleSheetImportService extends BaseRepository
                     'sku'     => $sku,
                     'code'    => 'VR-06',
                     'message' => "Dòng {$sheetRow} ({$sku}): Thiếu trường bắt buộc (Tên, Loại rượu, Giống nho, Xuất xứ, Nhà sản xuất, Nồng độ hoặc Giới thiệu tổng quan).",
+                ];
+                continue;
+            }
+            if (mb_strlen($row['name'], 'UTF-8') > 255) {
+                $errorRows++;
+                $errors[] = [
+                    'row'     => $sheetRow,
+                    'sku'     => $sku,
+                    'code'    => 'VR-06',
+                    'message' => "Dòng {$sheetRow} ({$sku}): Tên sản phẩm vượt quá 255 ký tự.",
+                ];
+                continue;
+            }
+            if (mb_strlen($row['producer'], 'UTF-8') > 150) {
+                $errorRows++;
+                $errors[] = [
+                    'row'     => $sheetRow,
+                    'sku'     => $sku,
+                    'code'    => 'VR-06',
+                    'message' => "Dòng {$sheetRow} ({$sku}): Nhà sản xuất vượt quá 150 ký tự.",
                 ];
                 continue;
             }
@@ -277,6 +297,23 @@ final class GoogleSheetImportService extends BaseRepository
             }
             if ($classList === []) {
                 $classList = array_fill(0, $vintageCount, '');
+            }
+
+            // VR-09: Kiểm tra chặt định dạng & khoảng nồng độ (0.0% - 25.0%) trước khi ghi DB
+            $parsedAbvList = [];
+            $abvErrorMsg = null;
+            foreach ($abvList as $rawAbv) {
+                $parsedAbv = $this->parseAbv($rawAbv);
+                if ($parsedAbv === null) {
+                    $abvErrorMsg = "Dòng {$sheetRow} ({$sku}): Nồng độ '{$rawAbv}' không hợp lệ (yêu cầu số từ 0% đến 25%, ví dụ 13.5%).";
+                    break;
+                }
+                $parsedAbvList[] = $parsedAbv;
+            }
+            if ($abvErrorMsg !== null) {
+                $errorRows++;
+                $errors[] = ['row' => $sheetRow, 'sku' => $sku, 'code' => 'VR-09', 'message' => $abvErrorMsg];
+                continue;
             }
 
             // Xử lý ảnh Base64 -> .webp (VR-11: Bắt buộc đối với sản phẩm mới)
@@ -399,7 +436,7 @@ final class GoogleSheetImportService extends BaseRepository
 
                 // Đồng bộ từng niên vụ & giống nho
                 foreach ($validVintages as $vIdx => $vYear) {
-                    $abvVal = $this->parseAbv($abvList[$vIdx], $sheetRow, $sku, $warnings);
+                    $abvVal = $parsedAbvList[$vIdx];
                     $vClassId = $classList[$vIdx] !== '' ? $this->resolveTaxonomy('classification', $classList[$vIdx]) : $firstClassId;
 
                     $vintageId = $this->upsertVintage(
@@ -733,22 +770,14 @@ final class GoogleSheetImportService extends BaseRepository
         return $aligned;
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $warnings
-     */
-    private function parseAbv(string $raw, int $sheetRow, string $sku, array &$warnings): ?float
+    private function parseAbv(string $raw): ?float
     {
         $clean = str_replace(['%', ' ', ','], ['', '', '.'], trim($raw));
-        if ($clean === '') {
-            return null;
-        }
-        if (!is_numeric($clean)) {
-            $warnings[] = ['row' => $sheetRow, 'sku' => $sku, 'code' => 'VR-09', 'message' => "Dòng {$sheetRow} ({$sku}): Nồng độ '{$raw}' không phải số hợp lệ, đã gán NULL."];
+        if ($clean === '' || !is_numeric($clean)) {
             return null;
         }
         $val = round((float) $clean, 1);
         if ($val < 0.0 || $val > 25.0) {
-            $warnings[] = ['row' => $sheetRow, 'sku' => $sku, 'code' => 'VR-09', 'message' => "Dòng {$sheetRow} ({$sku}): Nồng độ '{$raw}' nằm ngoài khoảng 0-25%, đã gán NULL."];
             return null;
         }
         return $val;

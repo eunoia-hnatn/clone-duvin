@@ -376,4 +376,42 @@ try {
     }
 }
 
+try {
+    $baseRow = [
+        'sku' => 'DV-VAL-01',
+        'name' => 'Vang Đỏ Hợp Lệ',
+        'vintages' => '2020',
+        'wine_type' => 'Vang đỏ',
+        'grapes' => 'Merlot',
+        'origin' => 'Pháp - Bordeaux',
+        'producer' => 'Château Margaux',
+        'abv' => '13.5%',
+        'short_desc' => 'Mô tả hợp lệ.',
+        'image_base64' => $onePixelPngBase64,
+    ];
+    $valRes = $apiController->processSheetSync([
+        'batch_id' => 'test_validation_rules',
+        'headers' => $expectedHeaders,
+        'products' => [
+            array_merge($baseRow, ['row_number' => 2, 'sku' => 'DV-VAL-NAME', 'name' => str_repeat('A', 256)]),
+            array_merge($baseRow, ['row_number' => 3, 'sku' => 'DV-VAL-PROD', 'producer' => str_repeat('B', 151)]),
+            array_merge($baseRow, ['row_number' => 4, 'sku' => 'DV-VAL-ABV', 'abv' => '30%']),
+            array_merge($baseRow, ['row_number' => 5, 'sku' => 'DV-VAL-TYPE', 'wine_type' => 'Rượu ngoại không tồn tại']),
+            array_merge($baseRow, ['row_number' => 6, 'sku' => 'DV-VAL-VINT', 'vintages' => '2018; 2020', 'abv' => '13.5%']),
+            array_merge($baseRow, ['row_number' => 7, 'sku' => 'DV-VAL-ORD', 'sort_order' => '-1']),
+        ],
+    ], $secretKey);
+
+    $codes = array_column($valRes['body']['errors'] ?? [], 'code');
+    verify(
+        $valRes['status'] === 200
+        && ($valRes['body']['success_rows'] ?? -1) === 0
+        && ($valRes['body']['error_rows'] ?? 0) === 6
+        && $codes === ['VR-06', 'VR-06', 'VR-09', 'VR-07', 'VR-13', 'VR-14'],
+        'Sheet sync strictly enforces length limits, ABV range, wine_type dictionary, 1-1 vintage mapping, and display_order'
+    );
+} finally {
+    $pdo->prepare('DELETE FROM import_logs WHERE batch_id = ?')->execute(['test_validation_rules']);
+}
+
 echo "PASS: {$count} database integration and MVC checks\n";

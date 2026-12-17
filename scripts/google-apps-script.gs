@@ -119,7 +119,8 @@ function syncAllRows() {
     inserted: 0,
     updated: 0,
     errors: [],
-    warnings: []
+    warnings: [],
+    seen_skus: {}
   });
 }
 
@@ -156,7 +157,8 @@ function syncSelectedRows() {
     inserted: 0,
     updated: 0,
     errors: [],
-    warnings: []
+    warnings: [],
+    seen_skus: {}
   });
 }
 
@@ -212,6 +214,10 @@ function runSyncLoop_(sheet, headers, startRow, endRow, batchId, stats) {
 
     var numRows = Math.min(DUVIN_CONFIG.READ_CHUNK_SIZE, endRow - cursor + 1);
     var batchRows = readSheetChunkWithImages_(sheet, cursor, numRows, props);
+
+    if (batchRows.length > 0) {
+      batchRows = filterDuplicateSkusInRun_(batchRows, stats);
+    }
 
     if (batchRows.length > 0) {
       sendChunkedRequests_(apiUrl, secretKey, headers, batchRows, batchId, stats);
@@ -272,6 +278,34 @@ function readSheetChunkWithImages_(sheet, startRow, numRows, props) {
   }
 
   return rows;
+}
+
+/**
+ * Chặn trùng Mã sản phẩm (VR-04) xuyên suốt nhiều lượt gửi trong cùng 1 phiên đồng bộ.
+ */
+function filterDuplicateSkusInRun_(rows, stats) {
+  stats.seen_skus = stats.seen_skus || {};
+  var validRows = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var sku = String((r.cells && r.cells[0]) || '').trim().toUpperCase();
+    if (sku !== '' && stats.seen_skus[sku]) {
+      stats.total_rows += 1;
+      stats.error_rows += 1;
+      stats.errors.push({
+        row: r.row_number,
+        sku: sku,
+        code: 'VR-04',
+        message: 'Dòng ' + r.row_number + ' (' + sku + '): Trùng Mã sản phẩm với dòng ' + stats.seen_skus[sku] + ' trong cùng phiên đồng bộ.'
+      });
+      continue;
+    }
+    if (sku !== '') {
+      stats.seen_skus[sku] = r.row_number;
+    }
+    validRows.push(r);
+  }
+  return validRows;
 }
 
 /**
