@@ -1,5 +1,5 @@
 // DUVIN GOOGLE SHEETS 1-WAY SYNC SCRIPT (Duvin_v1 - 19 cot)
-// Huong dan: Ctrl+A xoa sach Ma.gs cu -> Dan toan bo file nay -> Ctrl+S -> F5 lai Google Sheet -> Menu "🍷 Duvin Sync"
+// Huong dan: Ctrl+A xoa sach Code.gs cu -> Dan toan bo file nay -> Ctrl+S -> F5 lai Google Sheet -> Menu "Duvin Sync"
 
 var DUVIN_CONFIG = {
   EXPECTED_HEADERS: [
@@ -30,21 +30,21 @@ var DUVIN_CONFIG = {
 };
 
 /**
- * Tự động tạo menu "🍷 Duvin Sync" khi mở Google Sheet.
+ * Tự động tạo menu "Duvin Sync" khi mở Google Sheet.
  */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('🍷 Duvin Sync')
-    .addItem('🔄 Đồng bộ toàn bộ sản phẩm', 'syncAllRows')
-    .addItem('🎯 Đồng bộ các dòng đang chọn', 'syncSelectedRows')
+    .createMenu('Duvin Sync')
+    .addItem('Đồng bộ toàn bộ sản phẩm', 'syncAllRows')
+    .addItem('Đồng bộ các dòng đang chọn', 'syncSelectedRows')
     .addSeparator()
-    .addItem('🧹 Xóa cache ảnh (Ép gửi lại toàn bộ ảnh)', 'clearImageHashCache')
-    .addItem('⚙️ Cài đặt API URL & Secret Key', 'configureSettings')
+    .addItem('Xóa bộ nhớ đệm ảnh (Gửi lại toàn bộ ảnh)', 'clearImageHashCache')
+    .addItem('Cài đặt đường dẫn & mã kết nối', 'configureSettings')
     .addToUi();
 }
 
 /**
- * Hộp thoại cấu hình DUVIN_API_URL và DUVIN_SECRET_KEY vào Script Properties.
+ * Hộp thoại cấu hình đường dẫn đồng bộ và mã bảo mật.
  */
 function configureSettings() {
   var ui = SpreadsheetApp.getUi();
@@ -52,16 +52,16 @@ function configureSettings() {
 
   var currentUrl = props.getProperty('DUVIN_API_URL') || 'https://duvin.gt.tc/api/admin/sheet-sync';
   var urlRes = ui.prompt(
-    'Cài đặt Endpoint API Duvin',
-    'Nhập URL API đồng bộ (hiện tại: ' + currentUrl + '):',
+    'Cài đặt đường dẫn đồng bộ Duvin',
+    'Nhập đường dẫn đồng bộ (hiện tại: ' + currentUrl + '):',
     ui.ButtonSet.OK_CANCEL
   );
   if (urlRes.getSelectedButton() !== ui.Button.OK) return;
   var newUrl = (urlRes.getResponseText() || '').trim() || currentUrl;
 
   var keyRes = ui.prompt(
-    'Cài đặt GATEWAY_SECRET_KEY',
-    'Nhập GATEWAY_SECRET_KEY trùng với file .env trên hosting:',
+    'Cài đặt mã kết nối bảo mật',
+    'Nhập mã kết nối trùng với cấu hình trên máy chủ:',
     ui.ButtonSet.OK_CANCEL
   );
   if (keyRes.getSelectedButton() !== ui.Button.OK) return;
@@ -72,7 +72,7 @@ function configureSettings() {
     props.setProperty('DUVIN_SECRET_KEY', newKey);
   }
 
-  ui.alert('Đã lưu cấu hình thành công!\nAPI URL: ' + newUrl);
+  ui.alert('Đã lưu cấu hình thành công.\nĐường dẫn: ' + newUrl);
 }
 
 /**
@@ -95,19 +95,32 @@ function clearImageHashCache() {
  * Đồng bộ toàn bộ dữ liệu sản phẩm từ dòng 2 đến dòng cuối cùng.
  */
 function syncAllRows() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = resolveDataSheet_(ss);
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) {
-    SpreadsheetApp.getUi().alert('Bảng tính chưa có dòng dữ liệu sản phẩm nào (từ dòng 2).');
+    ui.alert('Bảng tính chưa có dòng dữ liệu sản phẩm nào (từ dòng 2).');
     return;
   }
 
   var headers = getSheetHeaders_(sheet);
   var check = validateHeadersClient_(headers);
   if (!check.valid) {
-    SpreadsheetApp.getUi().alert('Lỗi cấu trúc bảng (VR-01):\n' + check.message);
+    ui.alert('Lỗi cấu trúc bảng (VR-01):\n' + check.message);
     return;
   }
+
+  var confirm = ui.alert(
+    'Xác nhận đồng bộ toàn bộ sản phẩm',
+    'Hệ thống sẽ đồng bộ toàn bộ dòng dữ liệu trên tab "' + sheet.getName() + '" và tự động ẩn trên website các sản phẩm không còn trong bảng tính.\n\nBạn có muốn tiếp tục?',
+    ui.ButtonSet.YES_NO
+  );
+  if (confirm !== ui.Button.YES) {
+    return;
+  }
+
+  sheet.getRange(2, 1, lastRow - 1, DUVIN_CONFIG.EXPECTED_HEADERS.length).setBackground(null);
 
   var batchId = 'gas_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss');
   clearContinuationState_();
@@ -118,9 +131,12 @@ function syncAllRows() {
     error_rows: 0,
     inserted: 0,
     updated: 0,
+    deactivated: 0,
     errors: [],
     warnings: [],
-    seen_skus: {}
+    seen_skus: {},
+    sheet_skus: [],
+    is_full_sync: true
   });
 }
 
@@ -129,6 +145,10 @@ function syncAllRows() {
  */
 function syncSelectedRows() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getName() === 'Sync Error Log') {
+    SpreadsheetApp.getUi().alert('Bạn đang đứng ở tab "Sync Error Log". Vui lòng chuyển sang tab dữ liệu sản phẩm để bôi đen dòng cần đồng bộ.');
+    return;
+  }
   var range = sheet.getActiveRange();
   if (!range) {
     SpreadsheetApp.getUi().alert('Vui lòng bôi đen ít nhất 1 dòng sản phẩm (từ dòng 2 trở đi).');
@@ -149,6 +169,8 @@ function syncSelectedRows() {
     return;
   }
 
+  sheet.getRange(startRow, 1, endRow - startRow + 1, DUVIN_CONFIG.EXPECTED_HEADERS.length).setBackground(null);
+
   var batchId = 'gas_sel_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss');
   runSyncLoop_(sheet, headers, startRow, endRow, batchId, {
     total_rows: 0,
@@ -156,9 +178,12 @@ function syncSelectedRows() {
     error_rows: 0,
     inserted: 0,
     updated: 0,
+    deactivated: 0,
     errors: [],
     warnings: [],
-    seen_skus: {}
+    seen_skus: {},
+    sheet_skus: [],
+    is_full_sync: false
   });
 }
 
@@ -195,7 +220,7 @@ function runSyncLoop_(sheet, headers, startRow, endRow, batchId, stats) {
   var secretKey = (props.getProperty('DUVIN_SECRET_KEY') || '').trim();
 
   if (!secretKey) {
-    SpreadsheetApp.getUi().alert('Chưa cấu hình GATEWAY_SECRET_KEY!\nHãy vào menu "🍷 Duvin Sync -> ⚙️ Cài đặt API URL & Secret Key".');
+    SpreadsheetApp.getUi().alert('Chưa cấu hình mã kết nối bảo mật.\nVào menu "Duvin Sync -> Cài đặt đường dẫn & mã kết nối" để thiết lập.');
     return;
   }
 
@@ -205,8 +230,8 @@ function runSyncLoop_(sheet, headers, startRow, endRow, batchId, stats) {
     if (Date.now() - startTime >= DUVIN_CONFIG.SAFE_RUNTIME_MS) {
       saveContinuationAndSchedule_(sheet.getName(), cursor, endRow, batchId, stats);
       SpreadsheetApp.getActiveSpreadsheet().toast(
-        'Đã xử lý tới dòng ' + (cursor - 1) + '/' + endRow + '. Hệ thống sẽ tự động chạy tiếp sau 10 giây...',
-        '🍷 Duvin Sync (Đang chạy nền)',
+        'Đã xử lý tới dòng ' + (cursor - 1) + '/' + endRow + '. Hệ thống sẽ tự chạy tiếp sau 10 giây.',
+        'Duvin Sync (Đang chạy nền)',
         10
       );
       return;
@@ -225,14 +250,20 @@ function runSyncLoop_(sheet, headers, startRow, endRow, batchId, stats) {
 
     SpreadsheetApp.getActiveSpreadsheet().toast(
       'Đã đồng bộ tới dòng ' + (cursor + numRows - 1) + '/' + endRow + '...',
-      '🍷 Duvin Sync',
+      'Duvin Sync',
       4
     );
 
     cursor += numRows;
   }
 
+  if (stats.is_full_sync && Array.isArray(stats.sheet_skus) && stats.sheet_skus.length > 0) {
+    reconcileMissingSkus_(apiUrl, secretKey, headers, stats.sheet_skus, batchId, stats);
+  }
+
   clearContinuationState_();
+  highlightErrorRows_(sheet, stats);
+  writeErrorLogSheet_(stats, batchId);
   showFinalReport_(batchId, stats);
 }
 
@@ -273,7 +304,8 @@ function readSheetChunkWithImages_(sheet, startRow, numRows, props) {
       row_number: rowNumber,
       cells: cleanCells,
       image_base64: imageResult.base64,
-      image_hash: imageResult.hash
+      image_hash: imageResult.hash,
+      _sourceUrl: imageResult.sourceUrl || ''
     });
   }
 
@@ -285,6 +317,7 @@ function readSheetChunkWithImages_(sheet, startRow, numRows, props) {
  */
 function filterDuplicateSkusInRun_(rows, stats) {
   stats.seen_skus = stats.seen_skus || {};
+  stats.sheet_skus = stats.sheet_skus || [];
   var validRows = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
@@ -302,10 +335,83 @@ function filterDuplicateSkusInRun_(rows, stats) {
     }
     if (sku !== '') {
       stats.seen_skus[sku] = r.row_number;
+      stats.sheet_skus.push(sku);
     }
     validRows.push(r);
   }
   return validRows;
+}
+
+/**
+ * Đối chiếu cuối phiên (chỉ khi Đồng bộ toàn bộ): ẩn các SKU đã bị xóa khỏi Google Sheet.
+ */
+function reconcileMissingSkus_(apiUrl, secretKey, headers, activeSkus, batchId, stats) {
+  var payload = {
+    batch_id: batchId + '_reconcile',
+    triggered_by: 'google_apps_script',
+    headers: headers,
+    rows: [],
+    reconcile_active_skus: activeSkus
+  };
+  var res = UrlFetchApp.fetch(apiUrl, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'X-Gateway-Key': secretKey, 'Accept': 'application/json' },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+  try {
+    var data = JSON.parse(res.getContentText());
+    stats.deactivated = (stats.deactivated || 0) + Number(data.deactivated || 0);
+  } catch (e) {}
+}
+
+/**
+ * Tô màu đỏ nhạt cho các dòng bị lỗi trên trang tính dữ liệu để dễ nhận biết.
+ */
+function highlightErrorRows_(sheet, stats) {
+  if (!sheet || !stats.errors || stats.errors.length === 0) return;
+  var colCount = DUVIN_CONFIG.EXPECTED_HEADERS.length;
+  var seenRows = {};
+  for (var i = 0; i < stats.errors.length; i++) {
+    var rowNum = Number(stats.errors[i].row || 0);
+    if (rowNum >= 2 && !seenRows[rowNum]) {
+      seenRows[rowNum] = true;
+      sheet.getRange(rowNum, 1, 1, colCount).setBackground('#FDE8E8');
+    }
+  }
+}
+
+/**
+ * Làm mới tab "Sync Error Log" và ghi toàn bộ lỗi của phiên đồng bộ hiện tại.
+ */
+function writeErrorLogSheet_(stats, batchId) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var logSheet = ss.getSheetByName('Sync Error Log');
+  if (!stats.errors || stats.errors.length === 0) {
+    if (logSheet && logSheet.getLastRow() > 1) {
+      logSheet.getRange(2, 1, logSheet.getLastRow() - 1, 6).clearContent();
+    }
+    return;
+  }
+  if (!logSheet) {
+    logSheet = ss.insertSheet('Sync Error Log');
+    logSheet.appendRow(['Thời gian', 'Mã phiên', 'Dòng', 'Mã sản phẩm', 'Mã lỗi', 'Chi tiết lỗi']);
+  } else if (logSheet.getLastRow() > 1) {
+    logSheet.getRange(2, 1, logSheet.getLastRow() - 1, 6).clearContent();
+  }
+  var nowStr = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM-dd HH:mm:ss');
+  var rowsToAppend = stats.errors.map(function(err) {
+    return [
+      nowStr,
+      batchId,
+      err.row || '',
+      err.sku || '',
+      err.code || '',
+      err.message || JSON.stringify(err)
+    ];
+  });
+  logSheet.getRange(2, 1, rowsToAppend.length, 6).setValues(rowsToAppend);
 }
 
 /**
@@ -352,7 +458,7 @@ function extractImageBase64_(cellValue, cellFormula, sku, props) {
 
     // Nếu ảnh của SKU này không thay đổi so với lần sync trước -> bỏ qua gửi lại Base64
     if (sku && props.getProperty('IMG_HASH_' + sku) === hashHex) {
-      return { base64: '', hash: hashHex, label: '[Unchanged Image]' };
+      return { base64: '', hash: hashHex, label: '[Unchanged Image]', sourceUrl: imageUrl };
     }
 
     var mime = blob.getContentType() || 'image/png';
@@ -401,12 +507,20 @@ function sendChunkedRequests_(apiUrl, secretKey, headers, rows, batchId, stats) 
 /**
  * Gửi 1 HTTP POST request về POST /api/admin/sheet-sync và cộng dồn kết quả.
  */
-function flushMiniBatch_(apiUrl, secretKey, headers, batchRows, batchId, stats, props) {
+function flushMiniBatch_(apiUrl, secretKey, headers, batchRows, batchId, stats, props, isRetry) {
+  var cleanBatch = batchRows.map(function(r) {
+    return {
+      row_number: r.row_number,
+      cells: r.cells,
+      image_base64: r.image_base64,
+      image_hash: r.image_hash
+    };
+  });
   var payload = {
     batch_id: batchId,
     triggered_by: 'google_apps_script',
     headers: headers,
-    rows: batchRows
+    rows: cleanBatch
   };
 
   var res = UrlFetchApp.fetch(apiUrl, {
@@ -426,21 +540,51 @@ function flushMiniBatch_(apiUrl, secretKey, headers, batchRows, batchId, stats, 
   try {
     data = JSON.parse(text);
   } catch (e) {
-    throw new Error('Server trả về phản hồi không phải JSON (HTTP ' + code + '): ' + text.substring(0, 200));
+    throw new Error('Máy chủ trả về phản hồi không hợp lệ (mã ' + code + '): ' + text.substring(0, 200));
   }
 
   if (code === 401) {
-    throw new Error('Sai GATEWAY_SECRET_KEY (HTTP 401). Hãy kiểm tra lại cài đặt Secret Key.');
+    throw new Error('Sai mã kết nối bảo mật. Vui lòng kiểm tra lại trong mục Cài đặt.');
   }
 
-  stats.total_rows += Number(data.total_rows || batchRows.length);
+  // Tự động gửi lại ảnh nếu sản phẩm mới trên máy chủ chưa có ảnh do bộ nhớ đệm ảnh cũ
+  var retryRows = [];
+  var remainingErrors = [];
+  if (!isRetry && Array.isArray(data.errors) && data.errors.length > 0) {
+    var rowBySku = {};
+    batchRows.forEach(function(r) {
+      var s = String((r.cells && r.cells[0]) || '').trim().toUpperCase();
+      if (s) rowBySku[s] = r;
+    });
+    data.errors.forEach(function(err) {
+      var errSku = String((err && err.sku) || '').trim().toUpperCase();
+      var orig = rowBySku[errSku];
+      if (err && err.code === 'VR-11' && orig && orig._sourceUrl) {
+        props.deleteProperty('IMG_HASH_' + errSku);
+        var fetched = fetchImageAsBase64ByUrl_(orig._sourceUrl);
+        if (fetched.base64) {
+          orig.image_base64 = fetched.base64;
+          orig.image_hash = fetched.hash;
+          orig.cells[17] = '[CellImage]';
+          orig._sourceUrl = '';
+          retryRows.push(orig);
+          return;
+        }
+      }
+      remainingErrors.push(err);
+    });
+  } else if (Array.isArray(data.errors)) {
+    remainingErrors = data.errors;
+  }
+
+  stats.total_rows += Number(data.total_rows || batchRows.length) - retryRows.length;
   stats.success_rows += Number(data.success_rows || 0);
-  stats.error_rows += Number(data.error_rows || 0);
+  stats.error_rows += remainingErrors.length;
   stats.inserted += Number(data.inserted || 0);
   stats.updated += Number(data.updated || 0);
 
-  if (Array.isArray(data.errors)) {
-    stats.errors = stats.errors.concat(data.errors);
+  if (remainingErrors.length > 0) {
+    stats.errors = stats.errors.concat(remainingErrors);
   }
   if (Array.isArray(data.warnings)) {
     stats.warnings = stats.warnings.concat(data.warnings);
@@ -448,23 +592,61 @@ function flushMiniBatch_(apiUrl, secretKey, headers, batchRows, batchId, stats, 
 
   // Lưu hash ảnh của các sản phẩm đã đồng bộ thành công để lần sau không gửi trùng
   var failedSkus = {};
-  if (Array.isArray(data.errors)) {
-    data.errors.forEach(function(err) {
-      if (err && err.sku) failedSkus[String(err.sku).toUpperCase()] = true;
-    });
-  }
+  remainingErrors.forEach(function(err) {
+    if (err && err.sku) failedSkus[String(err.sku).toUpperCase()] = true;
+  });
   batchRows.forEach(function(r) {
     var sku = String((r.cells && r.cells[0]) || '').trim().toUpperCase();
     if (sku && r.image_base64 && r.image_hash && !failedSkus[sku]) {
       props.setProperty('IMG_HASH_' + sku, r.image_hash);
     }
   });
+
+  if (retryRows.length > 0) {
+    flushMiniBatch_(apiUrl, secretKey, headers, retryRows, batchId + '_img', stats, props, true);
+  }
+}
+
+function fetchImageAsBase64ByUrl_(imageUrl) {
+  try {
+    var response = UrlFetchApp.fetch(imageUrl, { muteHttpExceptions: true });
+    if (response.getResponseCode() !== 200) return { base64: '', hash: '' };
+    var blob = response.getBlob();
+    var bytes = blob.getBytes();
+    var hashBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, bytes);
+    var hashHex = hashBytes.map(function(b) {
+      var v = (b < 0 ? b + 256 : b).toString(16);
+      return v.length === 1 ? '0' + v : v;
+    }).join('');
+    var mime = blob.getContentType() || 'image/png';
+    return { base64: 'data:' + mime + ';base64,' + Utilities.base64Encode(bytes), hash: hashHex };
+  } catch (e) {
+    return { base64: '', hash: '' };
+  }
 }
 
 function getSheetHeaders_(sheet) {
   return sheet.getRange(1, 1, 1, DUVIN_CONFIG.EXPECTED_HEADERS.length).getValues()[0].map(function(h) {
     return String(h || '').trim();
   });
+}
+
+function resolveDataSheet_(ss) {
+  var active = ss.getActiveSheet();
+  if (active && active.getName() !== 'Sync Error Log') {
+    if (validateHeadersClient_(getSheetHeaders_(active)).valid) {
+      return active;
+    }
+  }
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    var s = sheets[i];
+    if (s.getName() === 'Sync Error Log') continue;
+    if (validateHeadersClient_(getSheetHeaders_(s)).valid) {
+      return s;
+    }
+  }
+  return active;
 }
 
 function validateHeadersClient_(headers) {
@@ -514,23 +696,23 @@ function deleteContinuationTriggers_() {
 
 function showFinalReport_(batchId, stats) {
   var lines = [
-    '✅ ĐỒNG BỘ HOÀN TẤT (Mã phiên: ' + batchId + ')',
+    'ĐỒNG BỘ HOÀN TẤT (Mã phiên: ' + batchId + ')',
     '----------------------------------------',
-    '• Tổng số dòng xử lý: ' + stats.total_rows,
-    '• Thành công: ' + stats.success_rows + ' (Thêm mới: ' + stats.inserted + ', Cập nhật: ' + stats.updated + ')',
-    '• Lỗi bỏ qua: ' + stats.error_rows,
-    '• Cảnh báo: ' + stats.warnings.length
+    '- Tổng số dòng xử lý: ' + stats.total_rows,
+    '- Thành công: ' + stats.success_rows + ' (Thêm mới: ' + stats.inserted + ', Cập nhật: ' + stats.updated + (stats.deactivated ? ', Đã ẩn do xóa khỏi bảng tính: ' + stats.deactivated : '') + ')',
+    '- Lỗi bỏ qua: ' + stats.error_rows + (stats.error_rows > 0 ? ' (đã tô đỏ dòng lỗi và ghi đầy đủ vào tab "Sync Error Log")' : ''),
+    '- Cảnh báo: ' + stats.warnings.length
   ];
 
   if (stats.errors.length > 0) {
-    lines.push('\n❌ Chi tiết lỗi (tối đa 10 dòng đầu):');
+    lines.push('\nChi tiết lỗi (tối đa 10 dòng đầu):');
     stats.errors.slice(0, 10).forEach(function(e) {
       lines.push('  - ' + (e.message || JSON.stringify(e)));
     });
   }
 
   if (stats.warnings.length > 0) {
-    lines.push('\n⚠️ Cảnh báo (tối đa 5 dòng đầu):');
+    lines.push('\nCảnh báo (tối đa 5 dòng đầu):');
     stats.warnings.slice(0, 5).forEach(function(w) {
       lines.push('  - ' + (w.message || JSON.stringify(w)));
     });
@@ -542,7 +724,7 @@ function showFinalReport_(batchId, stats) {
     // Khi chạy từ Trigger nền không có UI context -> hiển thị qua Toast
     SpreadsheetApp.getActiveSpreadsheet().toast(
       'Thành công: ' + stats.success_rows + '/' + stats.total_rows + ' (Lỗi: ' + stats.error_rows + ')',
-      '✅ Duvin Sync Hoàn tất',
+      'Duvin Sync hoàn tất',
       15
     );
   }

@@ -119,10 +119,13 @@ final class GoogleSheetImportService extends BaseRepository
 
         $rawList = $payload['rows'] ?? $payload['products'] ?? [];
         $rows = is_array($rawList) ? $rawList : [];
+        $reconcileSkus = isset($payload['reconcile_active_skus']) && is_array($payload['reconcile_active_skus'])
+            ? $payload['reconcile_active_skus']
+            : null;
         $totalRows = count($rows);
         $logId = $this->importLogs->startBatch($batchId, $totalRows, $triggeredBy);
 
-        if ($totalRows === 0) {
+        if ($totalRows === 0 && $reconcileSkus === null) {
             $this->importLogs->finishBatch($logId, 0, 0, []);
             return [
                 'ok'           => true,
@@ -132,6 +135,7 @@ final class GoogleSheetImportService extends BaseRepository
                 'error_rows'   => 0,
                 'inserted'     => 0,
                 'updated'      => 0,
+                'deactivated'  => 0,
                 'warnings'     => [],
                 'errors'       => [],
             ];
@@ -466,6 +470,13 @@ final class GoogleSheetImportService extends BaseRepository
                     }
                 }
 
+                // Ẩn các niên vụ cũ đã bị xóa khỏi dòng này trên Google Sheet
+                $vPlaceholders = implode(', ', array_fill(0, count($validVintages), '?'));
+                $this->query(
+                    "UPDATE product_vintages SET is_active = 0 WHERE product_id = ? AND is_active = 1 AND vintage_year NOT IN ({$vPlaceholders})",
+                    array_merge([$productId], $validVintages)
+                );
+
                 $pdo->commit();
                 $successRows++;
             } catch (Throwable $e) {
@@ -484,6 +495,11 @@ final class GoogleSheetImportService extends BaseRepository
             }
         }
 
+        $deactivated = 0;
+        if ($reconcileSkus !== null) {
+            $deactivated = $this->deactivateMissingProducts($reconcileSkus);
+        }
+
         $this->importLogs->finishBatch($logId, $successRows, $errorRows, array_merge($errors, $warnings));
 
         return [
@@ -494,6 +510,7 @@ final class GoogleSheetImportService extends BaseRepository
             'error_rows'   => $errorRows,
             'inserted'     => $inserted,
             'updated'      => $updated,
+            'deactivated'  => $deactivated,
             'warnings'     => $warnings,
             'errors'       => $errors,
         ];
@@ -768,6 +785,25 @@ final class GoogleSheetImportService extends BaseRepository
             $aligned[] = $items[$i] ?? $last;
         }
         return $aligned;
+    }
+
+    private function deactivateMissingProducts(array $rawSkus): int
+    {
+        $activeSkus = array_values(array_unique(array_filter(array_map(
+            static fn ($s): string => strtoupper(trim((string) $s)),
+            $rawSkus
+        ), static fn (string $s): bool => $s !== '')));
+
+        if ($activeSkus === []) {
+            return 0;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($activeSkus), '?'));
+        $stmt = $this->query(
+            "UPDATE products SET is_active = 0 WHERE is_active = 1 AND sku NOT IN ({$placeholders})",
+            $activeSkus
+        );
+        return $stmt->rowCount();
     }
 
     private function parseAbv(string $raw): ?float

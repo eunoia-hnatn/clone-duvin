@@ -360,6 +360,48 @@ try {
         && ($syncedVintages[1]['classification'] ?? '') === 'Grand Cru Classé',
         'Per-vintage grape and classification map accurately across semicolon-delimited vintages'
     );
+
+    // Re-sync removing 2018 vintage -> 2018 should be deactivated
+    $resyncRes = $apiController->processSheetSync([
+        'batch_id' => 'test_batch_resync_vintage',
+        'headers' => $expectedHeaders,
+        'products' => [
+            [
+                'row_number' => 2,
+                'sku' => 'DV-TEST-SYNC',
+                'name' => 'Vang Đỏ Test Sync Grand Cru',
+                'vintages' => '2019',
+                'wine_type' => 'Vang Đỏ',
+                'grapes' => 'Merlot',
+                'origin' => 'Pháp - Bordeaux',
+                'producer' => 'Château Margaux',
+                'abv' => '14.0%',
+                'classification' => 'Premier Cru',
+                'short_desc' => 'Chai vang test đồng bộ lại chỉ còn 1 niên vụ.',
+                'image_base64' => '',
+            ],
+        ],
+    ], $secretKey);
+    $resyncedVintages = $products->vintagesForProduct($products->findBySlug('vang-do-test-sync-grand-cru'));
+    verify(
+        $resyncRes['status'] === 200 && count($resyncedVintages) === 1 && ($resyncedVintages[0]['year'] ?? '') === '2019',
+        'Re-syncing a product with fewer vintages deactivates removed vintages'
+    );
+
+    // Full-sync reconcile_active_skus deactivates SKUs removed from Sheet
+    $existingSkus = array_values(array_filter(array_column($products->all(), 'sku'), static fn ($s): bool => $s !== 'DV-TEST-SYNC'));
+    $reconcileRes = $apiController->processSheetSync([
+        'batch_id' => 'test_batch_reconcile',
+        'headers' => $expectedHeaders,
+        'rows' => [],
+        'reconcile_active_skus' => $existingSkus,
+    ], $secretKey);
+    verify(
+        $reconcileRes['status'] === 200
+        && ($reconcileRes['body']['deactivated'] ?? 0) === 1
+        && $products->findBySlug('vang-do-test-sync-grand-cru') === null,
+        'Full-sync reconcile deactivates products removed from Google Sheet'
+    );
 } finally {
     $cleanupStmt = $pdo->prepare('SELECT id FROM products WHERE sku = ?');
     $cleanupStmt->execute(['DV-TEST-SYNC']);
@@ -370,7 +412,11 @@ try {
         $pdo->prepare('DELETE FROM products WHERE id = ?')->execute([(int) $testProdId]);
     }
     $pdo->prepare('DELETE FROM taxonomies WHERE slug = ?')->execute(['premier-cru']);
-    $pdo->prepare('DELETE FROM import_logs WHERE batch_id = ?')->execute(['test_batch_sync']);
+    $pdo->prepare('DELETE FROM import_logs WHERE batch_id IN (?, ?, ?)')->execute([
+        'test_batch_sync',
+        'test_batch_resync_vintage',
+        'test_batch_reconcile',
+    ]);
     if (is_file($testUploadFile)) {
         @unlink($testUploadFile);
     }

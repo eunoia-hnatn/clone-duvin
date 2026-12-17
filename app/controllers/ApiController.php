@@ -69,7 +69,7 @@ final class ApiController extends BaseController
         }
 
         $syncResult = $this->importer->syncBatch($payload);
-        if (($syncResult['success_rows'] ?? 0) > 0) {
+        if (($syncResult['success_rows'] ?? 0) > 0 || ($syncResult['deactivated'] ?? 0) > 0) {
             (new SearchService())->invalidate();
         }
         $httpStatus = ($syncResult['ok'] ?? false) === true ? 200 : 422;
