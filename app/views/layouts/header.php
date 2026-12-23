@@ -20,10 +20,10 @@
           </ul>
       </div>
 
-            <div class="flex-col show-for-medium flex-grow">
+      <div class="flex-col show-for-medium flex-grow">
           <ul class="nav nav-center nav-small mobile-nav  nav-divided">
               <li class="header-contact-wrapper">
-		<ul id="header-contact" class="nav nav-divided nav-uppercase header-contact"><?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
+		<ul id="header-contact-mobile" class="nav nav-divided nav-uppercase header-contact"><?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
 </li>
           </ul>
       </div>

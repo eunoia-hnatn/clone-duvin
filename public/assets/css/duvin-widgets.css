@@ -10,27 +10,36 @@
     inset: 0;
     z-index: 99999;
     display: none;
+    flex-direction: column;
     padding: 16px;
     overflow-y: auto;
     align-items: center;
-    justify-content: center;
     background: rgba(22, 22, 22, 0.92);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+    box-sizing: border-box;
 }
 
 .age-gate-overlay.is-active {
     display: flex;
 }
 
+body.duvin-age-gate-open .pusher-stack,
+body.duvin-age-gate-open #pusher-widget,
+body.duvin-age-gate-open #scrollToTop {
+    display: none !important;
+}
+
 .age-gate-card {
     background: var(--surface, #F4F1EA);
     width: 100%;
     max-width: 460px;
-    padding: 48px 40px 40px;
-    border-radius: 0;
+    margin: auto;
+    padding: 40px 32px 34px;
+    border-radius: var(--duvin-radius-none, 0);
     border: 1px solid var(--border, #D9D2C3);
     text-align: center;
+    box-sizing: border-box;
     box-shadow: 0 12px 60px rgba(0, 0, 0, 0.35);
     animation: ageGateFadeIn 0.25s ease;
 }
@@ -72,6 +81,7 @@
 .age-gate-buttons {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 12px;
     width: 100%;
     margin: 0;
@@ -79,24 +89,38 @@
     box-sizing: border-box;
 }
 
-.age-gate-btn {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
+.age-gate-buttons > .age-gate-btn,
+.age-gate-buttons > .age-gate-deny-form {
+    width: 100%;
     margin: 0 !important;
-    box-sizing: border-box !important;
+    box-sizing: border-box;
+}
+
+.age-gate-buttons > .age-gate-deny-form {
+    padding: 0 !important;
+}
+
+.age-gate-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 !important;
+    box-sizing: border-box;
     text-align: center;
     font-family: var(--duvin-font-body);
-    font-size: 0.95rem;
+    font-size: var(--duvin-type-button, 0.875rem);
     font-weight: 600;
+    line-height: var(--duvin-leading-ui, 1.4);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--duvin-tracking-button, 0.06em);
     min-height: 48px;
-    padding: 14px 24px;
-    border-radius: 4px;
-    border: none;
+    padding: 14px 18px;
+    border-radius: var(--duvin-radius-none, 0);
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     outline: none;
 }
 
@@ -106,26 +130,27 @@
 }
 
 .age-gate-btn--confirm {
-    background: var(--duvin-red, #B62025);
+    background: var(--duvin-red-600, #B62025);
+    border-color: var(--duvin-red-600, #B62025);
     color: #fff;
 }
 
 .age-gate-btn--confirm:hover {
-    background: var(--duvin-red-hover, #9c1a1f);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(182, 32, 37, 0.35);
+    background: var(--duvin-red-700, #96191E);
+    border-color: var(--duvin-red-700, #96191E);
+    box-shadow: 0 4px 14px rgba(182, 32, 37, 0.3);
 }
 
 .age-gate-btn--deny {
     background: transparent;
     color: var(--duvin-charcoal-900, #2B2622);
-    border: 1px solid var(--duvin-border, #E8E4DC);
+    border-color: var(--border-strong, #C2B9A6);
 }
 
 .age-gate-btn--deny:hover {
-    border-color: var(--duvin-red, #B62025);
-    color: var(--duvin-red, #B62025);
-    background-color: var(--duvin-bg-soft, #FAF8F5);
+    border-color: var(--duvin-red-600, #B62025);
+    color: var(--duvin-red-600, #B62025);
+    background-color: var(--background, #FBFAF7);
 }
 
 .age-gate-denied {
@@ -141,15 +166,14 @@
 }
 
 .age-gate-deny-form {
+    display: flex;
     margin: 0 !important;
     padding: 0 !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    display: block !important;
+    box-sizing: border-box;
 }
 
 .age-gate-deny-form .age-gate-btn {
-    width: 100% !important;
+    width: 100%;
     margin: 0 !important;
 }
 
@@ -163,14 +187,47 @@
 
 .age-gate-legal {
     margin-top: 24px;
+    font-family: var(--duvin-font-body);
     font-size: 0.75rem;
     color: var(--duvin-charcoal-600, #5B5349);
-    line-height: 1.5;
+    line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+    .age-gate-card {
+        max-width: 560px;
+        padding: 44px 40px 38px;
+    }
+
+    .age-gate-buttons {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .age-gate-buttons > .age-gate-btn,
+    .age-gate-buttons > .age-gate-deny-form {
+        flex: 1 1 calc(50% - 6px);
+        max-width: calc(50% - 6px);
+        min-width: 0;
+        width: calc(50% - 6px);
+    }
+
+    .age-gate-btn {
+        height: 100%;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
 }
 
 @media (max-width: 480px) {
     .age-gate-card {
-        padding: 36px 24px 32px;
+        padding: 32px 20px 28px;
+    }
+
+    .age-gate-logo img {
+        max-height: 64px;
+        margin-bottom: 20px;
     }
 
     .age-gate-title {
@@ -179,6 +236,12 @@
 
     .age-gate-message {
         font-size: 0.88rem;
+        margin-bottom: 24px;
+    }
+
+    .age-gate-btn {
+        padding: 12px 14px;
+        font-size: 0.84rem;
     }
 }
 
@@ -207,14 +270,14 @@ body.under18-page {
 }
 
 .under18-card {
-    background: #fff;
+    background: var(--surface, #F4F1EA);
     width: 90%;
-    max-width: 440px;
-    padding: 48px 40px 40px;
-    border-radius: 0;
+    max-width: 460px;
+    padding: 44px 36px 36px;
+    border-radius: var(--duvin-radius-none, 0);
     text-align: center;
     box-shadow: 0 12px 60px rgba(0, 0, 0, 0.12);
-    border: 1px solid var(--duvin-border, #E8E4DC);
+    border: 1px solid var(--border, #D9D2C3);
     box-sizing: border-box;
 }
 
@@ -269,18 +332,37 @@ body.under18-page {
     margin-bottom: 8px;
 }
 
-.under18-legal {
-    font-size: 0.75rem;
-    color: #aaa;
+.under18-countdown {
+    margin: 0 0 20px;
+    padding: 10px 16px;
+    border: 1px solid var(--border, #D9D2C3);
+    border-radius: var(--duvin-radius-none, 0);
+    background: var(--background, #FBFAF7);
+    font-family: var(--duvin-font-body);
+    font-size: 0.875rem;
+    color: var(--text-primary, #2B2622);
     line-height: 1.5;
-    border-top: 1px solid #f0f0f0;
+}
+
+.under18-countdown strong {
+    color: var(--duvin-red-600, #B62025);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.under18-legal {
+    font-family: var(--duvin-font-body);
+    font-size: 0.75rem;
+    color: var(--duvin-charcoal-600, #5B5349);
+    line-height: 1.55;
+    border-top: 1px solid var(--border, #D9D2C3);
     padding-top: 18px;
     margin: 18px 0 0;
 }
 
 @media (max-width: 480px) {
     .under18-card {
-        padding: 36px 24px 32px;
+        padding: 32px 20px 28px;
     }
 
     .under18-title {
@@ -432,9 +514,12 @@ body.duvin-menu-open {
     overflow: hidden;
 }
 
+body.duvin-menu-open .pusher-stack,
 body.duvin-menu-open #pusher-widget,
 body.duvin-menu-open #scrollToTop,
-body.duvin-menu-open .back-to-top {
+body.duvin-menu-open .back-to-top,
+html.mfp-helper .pusher-stack,
+body:has(.mfp-wrap) .pusher-stack {
     display: none !important;
 }
 
@@ -445,6 +530,12 @@ body.duvin-menu-open .back-to-top {
     overflow: hidden;
     background: #fff;
     transition: transform 240ms ease, opacity 240ms ease;
+}
+
+.mfp-wrap.duvin-menu-wrap.mfp-ready.off-canvas-left .mfp-content {
+    opacity: 1 !important;
+    transform: none !important;
+    background: #fff !important;
 }
 
 .mfp-wrap.duvin-menu-wrap .mfp-container {
@@ -750,7 +841,7 @@ body.duvin-menu-open .back-to-top {
 }
 
 .header-search-form.search-form {
-    width: clamp(180px, 20vw, 300px);
+    width: clamp(220px, 24vw, 300px);
     min-width: 0;
 }
 
@@ -993,37 +1084,40 @@ body.duvin-menu-open .back-to-top {
 
 /* === PUSHER & SCROLL-TO-TOP === */
 /* ============================================================
-   Pusher – Scroll-to-top & Nút liên hệ nhanh
+   Pusher – Scroll-to-top & Nút liên hệ nhanh (Flexbox stack động)
    Bảng màu: --duvin-red (#B62025) | --duvin-red-hover (#9C1A1F)
+   - #scrollToTop và #pusher-widget nằm chung trong .pusher-stack (column flex)
+   - .pusher-options-wrap dùng grid-template-rows: 0fr -> 1fr để tự động khớp
+     chiều cao theo đúng số lượng nút con (2, 3 hoặc 4), đảm bảo khoảng cách
+     giữa nút ^ và nút trên cùng luôn bằng gap giữa các nút con (10px desktop,
+     8px mobile) khi đóng cũng như khi mở.
+   - z-index: 990 cao hơn header/mega/search dropdown, thấp hơn Magnific Popup
+     (.mfp-bg: 1042, .mfp-wrap: 1043), filter drawer (2001) và Age Gate (99999).
    ============================================================ */
 
-/*
- * Vị trí (độc lập, trượt theo trạng thái menu):
- *   Nút contact (toggle):  bottom: 28px, height: 58px
- *   Menu liên hệ bung ra:  toggle(58) + gap(10) + 3 option(46×3) + 2 gap(10×2)
- *                          = 226px → đỉnh menu ở 28+226 = 254px
- *   Nút scroll-top (ĐÓNG): bottom: 90px (ngay trên nút contact), right: 24px
- *   Nút scroll-top (MỞ):  bottom: 270px (cao hơn đỉnh menu 16px)
- *   → Khi menu đóng, nút scroll-top nằm sát nút contact; khi mở, trượt lên
- *     trên khối options. Transition bottom 0.3s ease cho hiệu ứng mượt.
- *
- *   Nút scroll-top có z-index CAO HƠN widget (10000 > 9999) và widget dùng
- *   pointer-events: none cho container (các nút con tự bật lại pointer-events)
- *   để vùng trong suốt của widget không che/quẹt nút scroll-top.
- */
-
-/* ─── Nút scroll-to-top (position: fixed độc lập) ─── */
-.pusher-scroll-top {
+.pusher-stack {
     position: fixed;
     right: 24px;
-    /* Khi menu ĐÓNG: nằm ngay trên nút contact (toggle top 86px + 4px) */
-    bottom: 90px;
-    /* Cao hơn .pusher-widget (9999) để không bao giờ bị widget che */
-    z-index: 10000;
+    bottom: 28px;
+    z-index: 990;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
 
+/* ─── Nút scroll-to-top (flex child phía trên widget) ─── */
+.pusher-scroll-top {
+    position: static;
     width: 58px;
     height: 58px;
+    min-width: 0;
+    min-height: 0;
     margin: 0 !important;
+    padding: 0;
+    line-height: 1;
+    box-sizing: border-box;
     border-radius: 50%;
     border: 2px solid var(--duvin-red, #B62025);
     background-color: #fff;
@@ -1070,31 +1164,40 @@ body.duvin-menu-open .back-to-top {
     flex-shrink: 0;
 }
 
-/* Khi menu liên hệ MỞ: đẩy nút scroll-top lên trên khối options thay vì ẩn đi */
-.pusher-widget.is-open~.pusher-scroll-top {
-    bottom: 320px;
-}
-
-/* ─── Nút liên hệ (position: fixed độc lập) ─── */
+/* ─── Nút liên hệ (flex child phía dưới nút scroll-to-top) ─── */
 .pusher-widget {
-    position: fixed;
-    bottom: 28px;
-    right: 24px;
-    z-index: 9999;
+    position: static;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-    /* Container trong suốt không bắt sự kiện → vùng trống không che nút scroll-top.
-       Các nút con (.pusher-toggle / .pusher-options) tự bật pointer-events lại. */
+    align-items: center;
+    gap: 0;
     pointer-events: none;
+}
+
+/* ─── Wrapper collapse/expand động theo số lượng option ─── */
+.pusher-options-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-bottom: 0;
+    pointer-events: none;
+    transition: grid-template-rows 0.25s ease, margin-bottom 0.25s ease;
+}
+
+.pusher-widget.is-open .pusher-options-wrap {
+    grid-template-rows: 1fr;
+    margin-bottom: 10px;
 }
 
 /* ─── Nút toggle ─── */
 .pusher-toggle {
     width: 58px;
     height: 58px;
+    min-width: 0;
+    min-height: 0;
     margin: 0 !important;
+    padding: 0;
+    line-height: 1;
+    box-sizing: border-box;
     border-radius: 50%;
     border: none;
     cursor: pointer;
@@ -1140,6 +1243,8 @@ body.duvin-menu-open .back-to-top {
 
 /* ─── Danh sách options (cột dọc, sát nhau) ─── */
 .pusher-options {
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1153,6 +1258,7 @@ body.duvin-menu-open .back-to-top {
 }
 
 .pusher-widget.is-open .pusher-options {
+    overflow: visible;
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -1258,42 +1364,45 @@ body.duvin-menu-open .back-to-top {
 /* ─── Responsive mobile ─── */
 @media (max-width: 549px) {
 
-    /* Khi menu ĐÓNG: scroll-top ngay trên toggle (top 72px + 10px) = 82px */
+    .pusher-stack {
+        right: 12px;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: 16px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        gap: 8px;
+    }
+
     .pusher-scroll-top {
-        right: 16px;
-        bottom: 82px;
-        width: 52px;
-        height: 52px;
+        width: 46px;
+        height: 46px;
     }
 
-    /* Khi menu MỞ: đẩy lên trên đỉnh menu (284px + 16px) = 300px */
-    .pusher-widget.is-open~.pusher-scroll-top {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
+    .pusher-widget.is-open .pusher-options-wrap {
+        margin-bottom: 8px;
     }
 
-    .pusher-widget {
-        bottom: 20px;
-        right: 16px;
+    .pusher-options {
+        width: 46px;
+        gap: 8px;
     }
 
     .pusher-toggle {
-        width: 52px;
-        height: 52px;
+        width: 46px;
+        height: 46px;
     }
 
     .pusher-option {
-        width: 52px !important;
-        height: 52px !important;
-        min-width: 52px !important;
-        min-height: 52px !important;
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 46px !important;
+        min-height: 46px !important;
         padding: 0 !important;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
+    .pusher-options-wrap,
     .pusher-options,
     .pusher-option,
     .pusher-toggle,

@@ -5,7 +5,9 @@
  * @var int $remainingSeconds Số giây còn lại trước khi tự động đưa về trang chủ
  * @var int $denyMinutes      Số phút chặn mặc định
  */
-$remaining = max(1, (int) ($remainingSeconds ?? 1800));
+$defaultMinutes = class_exists('SiteRepository') ? SiteRepository::ageGateLockoutMinutes() : 15;
+$lockoutMinutes = max(1, (int) ($denyMinutes ?? $defaultMinutes));
+$remaining = max(1, (int) ($remainingSeconds ?? ($lockoutMinutes * 60)));
 ?>
 <!DOCTYPE html> 
 <html lang="vi">
@@ -14,9 +16,16 @@ $remaining = max(1, (int) ($remainingSeconds ?? 1800));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Truy cập bị từ chối — Duvin</title>
+    <link rel="icon" href="<?= e(asset('/favicon.ico')) ?>" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= e(asset('/assets/images/favicon-32x32.png')) ?>" />
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= e(asset('/assets/images/favicon-16x16.png')) ?>" />
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset('/assets/images/apple-touch-icon.png')) ?>" />
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/SFUBaskervilleBook-Medium.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/SFUFutura-Regular.woff2" crossorigin />
+    <link rel="stylesheet" href="<?= e(asset('/assets/css/duvin-light.css')) ?>" />
     <link rel="stylesheet" href="<?= e(asset('/assets/css/duvin-widgets.css')) ?>" />
 </head>
-<body class="under18-page" data-under18-remaining="<?= $remaining ?>">
+<body class="under18-page" data-under18-remaining="<?= $remaining ?>" data-under18-minutes="<?= $lockoutMinutes ?>">
 
     <div class="under18-card" role="main">
 
@@ -38,8 +47,12 @@ $remaining = max(1, (int) ($remainingSeconds ?? 1800));
 
         <div class="under18-message">
             <strong>Bạn chưa đủ tuổi để truy cập trang này.</strong>
-            Truy cập bị tạm khóa trong <?= (int) ($denyMinutes ?? 30) ?> phút. Website Duvin chỉ dành cho người từ đủ 18 tuổi trở lên theo quy định của pháp luật Việt Nam về kinh doanh rượu.
+            Truy cập bị tạm khóa trong <span data-under18-minutes-label><?= $lockoutMinutes ?></span> phút. Website Duvin chỉ dành cho người từ đủ 18 tuổi trở lên theo quy định của pháp luật Việt Nam về kinh doanh rượu.
         </div>
+
+        <p class="under18-countdown" aria-live="polite">
+            Tự động mở lại sau: <strong data-under18-countdown><?= sprintf('%02d:%02d', intdiv($remaining, 60), $remaining % 60) ?></strong>
+        </p>
 
         <p class="under18-legal">
             Chấp hành Nghị định số 105/2017/NĐ-CP về kinh doanh rượu.<br />

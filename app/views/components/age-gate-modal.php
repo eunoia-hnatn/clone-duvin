@@ -3,7 +3,7 @@
  * Age Gate Modal — Xác minh độ tuổi 18+
  *
  * Component hiển thị popup yêu cầu xác nhận đủ 18 tuổi trước khi xem nội dung.
- * CSS: public/assets/css/age-gate.css
+ * CSS: public/assets/css/duvin-widgets.css
  * JS:  public/assets/js/age-gate.js (kiểm soát Cookie `duvin_age_verified`)
  *
  * Biến:
@@ -14,7 +14,8 @@ $ag = $settings['age_gate'];
 <!-- Age Gate 18+ Modal -->
 <div id="age-gate-overlay" class="age-gate-overlay" role="dialog"
      aria-modal="true" aria-labelledby="age-gate-title"
-     data-cookie-minutes="<?= (int)$ag['cookie_minutes'] ?>">
+     data-cookie-minutes="<?= (int)$ag['cookie_minutes'] ?>"
+     data-lockout-minutes="<?= (int) ($ag['deny_minutes'] ?? SiteRepository::ageGateLockoutMinutes()) ?>">
 
     <div class="age-gate-card">
         <!-- Logo -->

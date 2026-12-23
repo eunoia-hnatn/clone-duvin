@@ -1,4 +1,3 @@
-<link rel="stylesheet" id="duvin-founder-css" href="/assets/css/founder.css">
 <main id="main" class="">
 
 

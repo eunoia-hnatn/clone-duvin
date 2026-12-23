@@ -14,6 +14,7 @@ if (PHP_SAPI === 'cli-server') {
             return false;
         }
         $types = ['css' => 'text/css', 'js' => 'application/javascript', 'svg' => 'image/svg+xml',
+            'ico' => 'image/x-icon', 'png' => 'image/png',
             'woff' => 'font/woff', 'woff2' => 'font/woff2', 'ttf' => 'font/ttf', 'otf' => 'font/otf',
             'txt' => 'text/plain'];
         header('Content-Type: ' . ($types[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? mime_content_type($file)));

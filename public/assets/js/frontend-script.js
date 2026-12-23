@@ -1,13 +1,23 @@
-// Hiển thị tên slide trên tab Flickity; vị trí tab do container CSS quyết định.
+// Chuyển pagination Flickity của Hero thành 5 chấm tròn kèm Tooltip kiểu Topbar (tên lấy động từ slide).
 document.addEventListener('DOMContentLoaded', function() {
     const mainSlider = document.querySelector('.home-mainslider');
     if (!mainSlider) {
         return;
     }
 
+    function syncActiveDot(dots) {
+        dots.forEach((dot) => {
+            if (dot.classList.contains('is-selected')) {
+                dot.setAttribute('aria-current', 'true');
+            } else {
+                dot.removeAttribute('aria-current');
+            }
+        });
+    }
+
     function enhanceSliderDots() {
         const dotsContainer = mainSlider.querySelector('.flickity-page-dots');
-        const dots = mainSlider.querySelectorAll('.flickity-page-dots .dot');
+        const dots = Array.from(mainSlider.querySelectorAll('.flickity-page-dots .dot'));
         if (!dotsContainer || dots.length === 0) {
             return false;
         }
@@ -16,11 +26,89 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         dotsContainer.dataset.duvinEnhanced = '1';
 
+        const sliderEl = mainSlider.querySelector('.slider');
+        const selectSlide = (index) => {
+            if (index < 0 || index >= dots.length) {
+                return;
+            }
+            const flkty = sliderEl && window.jQuery ? window.jQuery(sliderEl).data('flickity') : null;
+            if (flkty && typeof flkty.select === 'function') {
+                if (flkty.selectedIndex !== index) {
+                    if (typeof flkty.uiChange === 'function') {
+                        flkty.uiChange();
+                    }
+                    flkty.select(index);
+                }
+            }
+        };
+
         const subtitles = mainSlider.querySelectorAll('.dtsubtitle p');
         dots.forEach((dot, index) => {
-            if (subtitles[index]) {
-                dot.textContent = subtitles[index].textContent;
-                dot.setAttribute('aria-label', subtitles[index].textContent.trim());
+            const label = subtitles[index] ? subtitles[index].textContent.trim() : `Slide ${index + 1}`;
+            dot.textContent = '';
+            dot.removeAttribute('title');
+            dot.setAttribute('role', 'button');
+            dot.setAttribute('tabindex', '0');
+            dot.setAttribute('aria-label', label);
+            dot.setAttribute('data-tooltip', label);
+
+            const visual = document.createElement('span');
+            visual.className = 'duvin-dot-visual';
+            visual.setAttribute('aria-hidden', 'true');
+            dot.appendChild(visual);
+
+            dot.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    const flkty = sliderEl && window.jQuery ? window.jQuery(sliderEl).data('flickity') : null;
+                    if (flkty && typeof flkty.select === 'function') {
+                        selectSlide(index);
+                    } else {
+                        dot.click();
+                    }
+                }
+            });
+        });
+
+        // Explicit delegated click fallback guarantees switching on both center and hit-area edges.
+        dotsContainer.addEventListener('click', function(event) {
+            const clickedDot = event.target.closest('li.dot');
+            if (!clickedDot) {
+                return;
+            }
+            const dotIndex = dots.indexOf(clickedDot);
+            if (dotIndex < 0) {
+                return;
+            }
+            selectSlide(dotIndex);
+        });
+
+        syncActiveDot(dots);
+
+        if (typeof MutationObserver !== 'undefined') {
+            const dotClassObserver = new MutationObserver(() => syncActiveDot(dots));
+            dots.forEach((dot) => {
+                dotClassObserver.observe(dot, { attributes: true, attributeFilter: ['class'] });
+            });
+        }
+
+        // Tạm dừng autoplay khi focus bàn phím bên trong Hero và chạy lại khi rời khỏi Hero.
+        const pausePlayer = () => {
+            const flkty = sliderEl && window.jQuery ? window.jQuery(sliderEl).data('flickity') : null;
+            if (flkty && typeof flkty.pausePlayer === 'function') {
+                flkty.pausePlayer();
+            }
+        };
+        const resumePlayer = () => {
+            const flkty = sliderEl && window.jQuery ? window.jQuery(sliderEl).data('flickity') : null;
+            if (flkty && typeof flkty.unpausePlayer === 'function') {
+                flkty.unpausePlayer();
+            }
+        };
+        mainSlider.addEventListener('focusin', pausePlayer);
+        mainSlider.addEventListener('focusout', function(event) {
+            if (!event.relatedTarget || !mainSlider.contains(event.relatedTarget)) {
+                resumePlayer();
             }
         });
 

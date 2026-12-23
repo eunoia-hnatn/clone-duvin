@@ -93,8 +93,7 @@ final class SiteRepository extends BaseRepository
                         'link_attributes' => ['class' => 'tooltip', 'title' => $contact['working_hours']],
                         'label' => $contact['working_hours'],
                         'label_wrapper' => 'span',
-                        'icon_attributes' => ['class' => 'icon-clock'],
-                        'icon_before' => true,
+                        'icon_html' => '<svg class="duvin-topbar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
                         'children_attributes' => [],
                         'children' => [],
                     ],
@@ -126,10 +125,7 @@ final class SiteRepository extends BaseRepository
                         'children' => [],
                     ],
                 ],
-                'header_2' => array_values(array_filter(
-                    is_array($menusConfig['header_2'] ?? null) ? $menusConfig['header_2'] : [],
-                    static fn (array $item): bool => mb_strtolower((string) ($item['label'] ?? ''), 'UTF-8') !== 'wine knowledge'
-                )),
+                'header_2' => $this->buildHeaderRightMenu(),
                 'header_3' => array_merge([
                     [
                         'attributes' => ['id' => 'menu-item-wine', 'class' => 'menu-item menu-item-type-taxonomy menu-item-object-product_cat menu-item-has-children has-dropdown'],
@@ -141,10 +137,166 @@ final class SiteRepository extends BaseRepository
                         'children' => $wineChildren,
                     ],
                 ], is_array($menusConfig['header_3_static'] ?? null) ? $menusConfig['header_3_static'] : []),
-                'footer_0' => is_array($menusConfig['footer_0'] ?? null) ? $menusConfig['footer_0'] : [],
+                'footer_0' => $this->buildMobileIntroMenu(is_array($menusConfig['footer_0'] ?? null) ? $menusConfig['footer_0'] : []),
                 'footer_1' => is_array($menusConfig['footer_1'] ?? null) ? $menusConfig['footer_1'] : [],
             ],
         ];
+    }
+
+    /**
+     * Tách điều hướng góc phải Header nhất quán giữa SQLite local và MySQL production:
+     * Về chúng tôi (dropdown nội bộ) · Amis DuVin (subdomain riêng, tab mới) · Kiến thức rượu vang.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function buildHeaderRightMenu(): array
+    {
+        return [
+            [
+                'attributes' => [
+                    'id' => 'menu-item-about',
+                    'class' => 'menu-item menu-item-type-post_type menu-item-object-page menu-item-has-children has-dropdown duvin-about-dropdown',
+                ],
+                'link_attributes' => [
+                    'class' => 'nav-top-link',
+                    'href' => '/ve-duvin',
+                    'aria-haspopup' => 'true',
+                    'aria-expanded' => 'false',
+                ],
+                'label' => 'Về chúng tôi',
+                'icon_attributes' => ['class' => 'icon-angle-down', 'aria-hidden' => 'true'],
+                'icon_before' => false,
+                'children_attributes' => [
+                    'class' => 'sub-menu nav-dropdown nav-dropdown-default duvin-about-menu',
+                    'role' => 'menu',
+                    'aria-label' => 'Menu Về chúng tôi',
+                ],
+                'children' => [
+                    [
+                        'attributes' => ['class' => 'menu-item', 'role' => 'none'],
+                        'link_attributes' => ['class' => 'duvin-about-menu__link', 'href' => '/ve-duvin', 'role' => 'menuitem'],
+                        'label' => 'Về DuVin',
+                        'children' => [],
+                    ],
+                    [
+                        'attributes' => ['class' => 'menu-item', 'role' => 'none'],
+                        'link_attributes' => ['class' => 'duvin-about-menu__link', 'href' => '/ve-nha-sang-lap', 'role' => 'menuitem'],
+                        'label' => 'Về nhà sáng lập',
+                        'children' => [],
+                    ],
+                ],
+            ],
+            [
+                'attributes' => [
+                    'id' => 'menu-item-amis',
+                    'class' => 'menu-item menu-item-type-custom menu-item-amis',
+                ],
+                'link_attributes' => [
+                    'class' => 'nav-top-link',
+                    'href' => 'https://amis.duvin.vn/',
+                    'target' => '_blank',
+                    'rel' => 'noopener noreferrer',
+                ],
+                'label' => 'Amis DuVin',
+                'children' => [],
+            ],
+            [
+                'attributes' => [
+                    'id' => 'menu-item-knowledge',
+                    'class' => 'menu-item menu-item-type-post_type menu-item-object-page',
+                ],
+                'link_attributes' => [
+                    'class' => 'nav-top-link',
+                    'href' => '/kien-thuc-ruou-vang',
+                ],
+                'label' => 'Kiến thức rượu vang',
+                'children' => [],
+            ],
+        ];
+    }
+
+    /**
+     * Đồng bộ cấu trúc Tab "Giới thiệu" trên Mobile Drawer với Desktop Header
+     * và giữ lại các liên kết bổ sung từ DB nếu chưa trùng (VD: Dịch vụ cá nhân hoá).
+     *
+     * @param array<int, mixed> $rawFooter0
+     * @return list<array<string, mixed>>
+     */
+    private function buildMobileIntroMenu(array $rawFooter0): array
+    {
+        $items = [
+            [
+                'attributes' => ['class' => ''],
+                'link_attributes' => ['href' => '/ve-duvin'],
+                'label' => 'Về chúng tôi',
+                'children' => [
+                    [
+                        'attributes' => ['class' => ''],
+                        'link_attributes' => ['href' => '/ve-duvin'],
+                        'label' => 'Về DuVin',
+                        'children' => [],
+                    ],
+                    [
+                        'attributes' => ['class' => ''],
+                        'link_attributes' => ['href' => '/ve-nha-sang-lap'],
+                        'label' => 'Về nhà sáng lập',
+                        'children' => [],
+                    ],
+                ],
+            ],
+            [
+                'attributes' => ['class' => ''],
+                'link_attributes' => [
+                    'href' => 'https://amis.duvin.vn/',
+                    'target' => '_blank',
+                    'rel' => 'noopener noreferrer',
+                ],
+                'label' => 'Amis DuVin',
+                'children' => [],
+            ],
+            [
+                'attributes' => ['class' => ''],
+                'link_attributes' => ['href' => '/kien-thuc-ruou-vang'],
+                'label' => 'Kiến thức rượu vang',
+                'children' => [],
+            ],
+        ];
+
+        $skipHrefs = [
+            '/ve-duvin',
+            '/ve-nha-sang-lap',
+            '/kien-thuc-ruou-vang',
+            '/kien-thuc-whisky',
+            'https://amis.duvin.vn',
+        ];
+
+        foreach ($rawFooter0 as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $href = rtrim(strtolower(trim((string) ($entry['link_attributes']['href'] ?? ''))), '/');
+            if ($href === '' || in_array($href, $skipHrefs, true)) {
+                continue;
+            }
+            $items[] = $entry;
+        }
+
+        return $items;
+    }
+
+    public const DEFAULT_AGE_GATE_LOCKOUT_MINUTES = 15;
+
+    /**
+     * Nguồn cấu hình duy nhất cho thời gian tạm khóa Age Gate (phút).
+     * Ưu tiên biến môi trường AGE_GATE_LOCKOUT_MINUTES, mặc định 15 phút (900 giây).
+     */
+    public static function ageGateLockoutMinutes(): int
+    {
+        $raw = class_exists('Config', false) ? Config::get('AGE_GATE_LOCKOUT_MINUTES') : null;
+        if ($raw !== null && $raw !== '' && is_numeric($raw)) {
+            return max(1, (int) $raw);
+        }
+        return self::DEFAULT_AGE_GATE_LOCKOUT_MINUTES;
     }
 
     /**
@@ -176,7 +328,7 @@ final class SiteRepository extends BaseRepository
             'age_gate' => [
                 'enabled'        => ($kv['age_gate_enabled'] ?? '1') === '1',
                 'cookie_minutes' => max(1, (int) ($kv['age_gate_cookie_min'] ?? 10080)),
-                'deny_minutes'   => max(1, (int) ($kv['age_gate_deny_min'] ?? 30)),
+                'deny_minutes'   => self::ageGateLockoutMinutes(),
                 'title'          => (string) ($kv['age_gate_title'] ?? 'Xác minh độ tuổi'),
                 'message'        => (string) ($kv['age_gate_message'] ?? 'Duvin cung cấp thông tin về sản phẩm rượu vang dành cho người trên 18 tuổi. Vui lòng xác nhận bạn đủ 18 tuổi để tiếp tục.'),
                 'confirm_label'  => 'Tôi đủ 18 tuổi',

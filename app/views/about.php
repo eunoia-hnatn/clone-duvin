@@ -1,4 +1,3 @@
-<link rel="stylesheet" id="duvin-about-css" href="/assets/css/about.css">
 <main id="main" class="">
 
 

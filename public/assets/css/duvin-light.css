@@ -15,38 +15,20 @@
   src: url('/assets/fonts/SFUBaskervilleBook-Regular.woff2') format('woff2');
 }
 
-/* Baskerville Old Face 600 (Medium) */
+/* Baskerville Old Face 500–700 (Medium) */
 @font-face {
   font-family: 'Baskerville Old Face';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500 700;
   font-display: swap;
   src: url('/assets/fonts/SFUBaskervilleBook-Medium.woff2') format('woff2');
 }
 
-/* Baskerville Old Face 700 (Medium mapped to Bold) */
-@font-face {
-  font-family: 'Baskerville Old Face';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/assets/fonts/SFUBaskervilleBook-Medium.woff2') format('woff2');
-}
-
-/* Futura Md BT 400 (Book) */
+/* Futura Md BT 400–500 (Regular) */
 @font-face {
   font-family: 'Futura Md BT';
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/assets/fonts/SFUFutura-Book.woff2') format('woff2');
-}
-
-/* Futura Md BT 500 (Regular) */
-@font-face {
-  font-family: 'Futura Md BT';
-  font-style: normal;
-  font-weight: 500;
+  font-weight: 400 500;
   font-display: swap;
   src: url('/assets/fonts/SFUFutura-Regular.woff2') format('woff2');
 }
@@ -123,11 +105,19 @@
   --info: var(--duvin-blue-600);
 
   /* Typography */
-  --duvin-font-heading: "Baskerville Old Face", "Playfair Display", "Baskerville", Georgia, "Times New Roman", serif;
-  --duvin-font-body: "Futura Md BT", "Plus Jakarta Sans", "Futura", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --duvin-font-heading: "Baskerville Old Face", Georgia, "Times New Roman", serif;
+  --duvin-font-body: "Futura Md BT", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --duvin-content-width: 1220px;
   --duvin-page-gutter: clamp(16px, 2.35vw, 32px);
   --duvin-section-space: clamp(44px, 5vw, 72px);
+  --radius-none: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --duvin-radius-none: 0px;
+  --duvin-radius-sm: 0px;
+  --duvin-radius-md: 0px;
+  --duvin-radius-lg: 0px;
   --duvin-card-radius: 0px;
   --duvin-card-shadow: 0 8px 24px rgb(43 38 34 / 10%);
   --duvin-type-h1: clamp(2rem, 3.3vw, 3.25rem);
@@ -135,6 +125,18 @@
   --duvin-type-h3: clamp(1.375rem, 2vw, 1.875rem);
   --duvin-type-h4: clamp(1.125rem, 1.5vw, 1.375rem);
   --duvin-type-body: clamp(1rem, 1.1vw, 1.0625rem);
+  --duvin-type-nav: clamp(0.875rem, 0.95vw, 0.9375rem);
+  --duvin-type-button: 0.875rem;
+  --duvin-type-label: clamp(0.75rem, 0.85vw, 0.8125rem);
+  --duvin-type-caption: 0.8125rem;
+  --duvin-type-footer: 0.875rem;
+  --duvin-leading-heading: 1.22;
+  --duvin-leading-body: 1.65;
+  --duvin-leading-ui: 1.4;
+  --duvin-tracking-heading: -0.01em;
+  --duvin-tracking-nav: 0.04em;
+  --duvin-tracking-label: 0.08em;
+  --duvin-tracking-button: 0.06em;
   --duvin-hero-height: clamp(400px, 38vw, 520px);
   --duvin-hero-title: clamp(1.75rem, 2.4vw, 2.125rem);
   --duvin-hero-copy: 1rem;
@@ -169,12 +171,18 @@
 }
 
 /* Global Reset & Base Typography */
+html {
+  font-family: var(--duvin-font-body);
+  font-size: 16px;
+}
+
 body {
   font-family: var(--duvin-font-body);
   color: var(--duvin-text-body);
   background-color: var(--duvin-bg);
   font-size: var(--duvin-type-body);
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: var(--duvin-leading-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -185,14 +193,16 @@ h3,
 h4,
 h5,
 h6,
-.heading-font {
+.heading-font,
+.alt-font,
+.is-alt-font {
   font-family: var(--duvin-font-heading);
   color: var(--duvin-text);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--duvin-tracking-heading);
 }
 
-/* Luxury scale for Headings H1–H4 */
+/* Luxury scale for Headings H1–H6 (Vietnamese-safe line-heights) */
 h1 {
   font-size: var(--duvin-type-h1);
   line-height: 1.2;
@@ -201,7 +211,7 @@ h1 {
 
 h2 {
   font-size: var(--duvin-type-h2);
-  line-height: 1.25;
+  line-height: 1.24;
   margin-bottom: 1rem;
 }
 
@@ -215,6 +225,21 @@ h4 {
   font-size: var(--duvin-type-h4);
   line-height: 1.35;
   margin-bottom: 0.5rem;
+}
+
+h5,
+h6 {
+  line-height: 1.4;
+}
+
+/* Override vendor Flatsome font leaks while preserving fl-icons on <i> elements */
+.mfp-close,
+.tooltipster-content,
+.cart-icon strong,
+[data-icon-label]:after,
+a.icon:not(.button),
+button.icon:not(.button) {
+  font-family: var(--duvin-font-body) !important;
 }
 
 /* The same content edges apply to the header, sections, and footer. */
@@ -311,20 +336,21 @@ h4 {
 #main .dtile h2 {
   font-family: var(--duvin-font-heading);
   font-size: var(--duvin-type-h2);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: var(--duvin-leading-heading);
+  letter-spacing: var(--duvin-tracking-heading);
 }
 
 #main .dtsubtitle,
 #main .dtsubtitle p {
   font-family: var(--duvin-font-body);
-  font-size: clamp(0.75rem, 0.9vw, 0.875rem);
-  letter-spacing: 0.08em;
+  font-size: var(--duvin-type-label);
+  letter-spacing: var(--duvin-tracking-label);
+  line-height: var(--duvin-leading-ui);
 }
 
 #main p,
 #main li {
-  line-height: 1.6;
+  line-height: var(--duvin-leading-body);
 }
 
 #main .article-reading-row {
@@ -341,9 +367,20 @@ h4 {
   max-width: calc(760px + 2 * var(--duvin-page-gutter));
 }
 
+#top-bar .header-contact>li>a {
+  font-family: var(--duvin-font-body);
+  font-size: var(--duvin-type-caption);
+  font-weight: 500;
+  line-height: var(--duvin-leading-ui);
+  letter-spacing: var(--duvin-tracking-nav);
+}
+
 #header .nav>li>a {
   font-family: var(--duvin-font-body);
-  font-size: clamp(0.875rem, 1vw, 1rem);
+  font-size: var(--duvin-type-nav);
+  font-weight: 600;
+  line-height: var(--duvin-leading-ui);
+  letter-spacing: var(--duvin-tracking-nav);
 }
 
 #header .nav>li>a,
@@ -352,6 +389,8 @@ h4 {
 }
 
 body,
+label,
+legend,
 button,
 input,
 select,
@@ -359,18 +398,36 @@ textarea {
   font-family: var(--duvin-font-body);
 }
 
+input,
+select,
+textarea {
+  line-height: 1.5;
+}
+
+#masthead {
+  position: relative;
+  z-index: 45;
+}
+
 #header .nav-dropdown {
   background-color: #FFFFFF !important;
-  border: 1px solid #EAE6DF !important;
-  border-top: 2px solid var(--duvin-red, #B62025) !important;
+  border: 1px solid var(--border, #D9D2C3) !important;
+  border-top: 2px solid var(--duvin-red-600, #B62025) !important;
+  border-radius: var(--duvin-radius-none) !important;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08) !important;
-  padding: 8px 0 !important;
+  padding: 6px 0 !important;
+  z-index: 60 !important;
 }
 
 #header .nav-dropdown>li>a {
   font-family: var(--duvin-font-body) !important;
+  font-size: var(--duvin-type-nav);
+  font-weight: 400;
+  line-height: var(--duvin-leading-ui);
+  letter-spacing: 0.02em;
   color: var(--duvin-charcoal-900, #2B2622) !important;
   background-color: transparent !important;
+  border-radius: var(--duvin-radius-none) !important;
   transition: color 180ms ease, background-color 180ms ease;
 }
 
@@ -378,6 +435,76 @@ textarea {
 #header .nav-dropdown>li>a:focus-visible {
   color: var(--duvin-red, #B62025) !important;
   background-color: var(--duvin-red-50, #FBF1F0) !important;
+}
+
+/* Về chúng tôi dropdown (square corner, never clips off right edge, independent of WINE mega menu) */
+.duvin-about-dropdown {
+  position: relative;
+}
+
+.duvin-about-dropdown > .nav-dropdown {
+  left: 0 !important;
+  right: auto !important;
+  top: 100% !important;
+  min-width: 220px !important;
+  max-width: calc(100vw - 32px) !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 6px 0 !important;
+  border-radius: var(--duvin-radius-none) !important;
+  z-index: 60 !important;
+  text-align: left;
+}
+
+.duvin-about-dropdown:hover > .nav-dropdown,
+.duvin-about-dropdown:focus-within > .nav-dropdown,
+.duvin-about-dropdown.current-dropdown > .nav-dropdown,
+.duvin-about-dropdown.is-open > .nav-dropdown {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  left: 0 !important;
+  max-height: none !important;
+}
+
+.duvin-about-dropdown.is-closed > .nav-dropdown {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.duvin-about-dropdown > .nav-dropdown > li {
+  display: block !important;
+  width: 100%;
+  margin: 0 !important;
+}
+
+.duvin-about-dropdown > .nav-dropdown > li > a {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 10px 18px !important;
+  white-space: nowrap;
+  font-family: var(--duvin-font-body) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  color: var(--duvin-charcoal-900, #2B2622) !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+.duvin-about-dropdown > .nav-dropdown > li > a:hover,
+.duvin-about-dropdown > .nav-dropdown > li > a:focus-visible {
+  color: var(--duvin-red-600, #B62025) !important;
+  background-color: var(--duvin-red-50, #FBF1F0) !important;
+}
+
+.duvin-about-dropdown .icon-angle-down {
+  margin-left: 5px;
+  font-size: 0.85em;
+  line-height: 1;
 }
 
 #footer .footer-contact a {
@@ -499,7 +626,7 @@ a.button {
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   padding: 4px 10px !important;
-  border-radius: 4px !important;
+  border-radius: var(--duvin-radius-none) !important;
   display: inline-block !important;
 }
 
@@ -531,8 +658,9 @@ input[type="submit"],
 .age-gate-btn {
   font-family: var(--duvin-font-body) !important;
   font-weight: 600 !important;
+  line-height: var(--duvin-leading-ui);
   text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
+  letter-spacing: var(--duvin-tracking-button) !important;
   transition: all 0.25s ease;
 }
 
@@ -548,7 +676,7 @@ input[type="submit"].primary,
   border: 1px solid var(--duvin-red) !important;
   font-family: var(--duvin-font-body);
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: var(--duvin-radius-none);
   transition: all 0.25s ease;
 }
 
@@ -575,7 +703,7 @@ button.secondary,
   border: 1px solid var(--duvin-border) !important;
   font-family: var(--duvin-font-body);
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: var(--duvin-radius-none);
   transition: all 0.25s ease;
 }
 
@@ -2103,7 +2231,7 @@ button.secondary:hover,
   border: 1px solid var(--duvin-red, #B62025) !important;
   font-family: var(--duvin-font-body) !important;
   font-weight: 600 !important;
-  border-radius: 4px !important;
+  border-radius: var(--duvin-radius-none) !important;
   padding: 10px 28px !important;
   display: inline-block !important;
   text-decoration: none !important;
@@ -2189,15 +2317,25 @@ button.secondary:hover,
 }
 
 /* ===== FOOTER SOCIAL STACK (extracted from footer.php) ===== */
-#stack-2092229133 {
-  display: flex !important;
+#stack-2092229133,
+#footer #stack-2092229133.home-stack-social {
+  display: inline-flex !important;
+  flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 16px !important;
+  gap: 12px !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  --stack-gap: 0px !important;
 }
 
-#stack-2092229133>* {
-  --stack-gap: 1rem;
+#stack-2092229133>*,
+#stack-2092229133.stack-row>*~* {
+  --stack-gap: 0px !important;
+  margin: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 #image_1395129220,
@@ -2207,6 +2345,17 @@ button.secondary:hover,
   max-width: 32px !important;
   max-height: 32px !important;
   flex: 0 0 32px !important;
+  margin: 0 !important;
+}
+
+#image_1395129220 a,
+#image_1831423319 a,
+#image_1395129220 .img-inner,
+#image_1831423319 .img-inner {
+  display: block;
+  line-height: 0;
+  margin: 0;
+  padding: 0;
 }
 
 #image_1395129220 img,
@@ -2228,11 +2377,22 @@ button.secondary:hover,
 }
 
 /* Footer Contact Links Unified Styling */
+#footer,
 .footer-contact,
 .footer-contact p,
+.footer-contact a,
 #row-1772542579,
 #row-1772542579 p {
+  font-family: var(--duvin-font-body);
+  font-size: var(--duvin-type-footer);
+  line-height: 1.6;
   color: var(--text-primary, #2B2622);
+}
+
+#text-1497284481 p {
+  font-family: var(--duvin-font-body);
+  font-size: var(--duvin-type-caption);
+  line-height: 1.6;
 }
 
 .footer-contact a,
@@ -2256,6 +2416,18 @@ button.secondary:hover,
   padding-top: 28px !important;
   padding-bottom: 0 !important;
   min-height: 0 !important;
+}
+
+@media (max-width: 849px) {
+  #footer .duvin-footer-section {
+    padding-bottom: 84px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #footer .footer-contact > .col {
+    padding-bottom: 12px;
+  }
 }
 
 #footer #row-256155669>.col {
@@ -2491,7 +2663,7 @@ button.secondary:hover,
   }
 }
 
-/* Header Right Navigation: prevent wrapping and optimize spacing on narrower desktop (850px-1150px) */
+/* Header Right Navigation: prevent wrapping and optimize spacing across all Desktop widths */
 .header-nav.nav-right,
 .header-main .header-nav-main.nav-right {
   display: flex !important;
@@ -2499,6 +2671,7 @@ button.secondary:hover,
   flex-wrap: nowrap !important;
   justify-content: flex-end !important;
   align-items: center !important;
+  gap: clamp(10px, 1.35vw, 22px);
 }
 
 .header-nav.nav-right>li,
@@ -2506,6 +2679,7 @@ button.secondary:hover,
   display: inline-block !important;
   white-space: nowrap !important;
   flex-shrink: 0 !important;
+  margin: 0 !important;
 }
 
 .header-nav.nav-right>li>a,
@@ -2513,11 +2687,16 @@ button.secondary:hover,
   white-space: nowrap !important;
   display: inline-flex !important;
   align-items: center !important;
+  padding: 6px 2px !important;
 }
 
-@media (min-width: 850px) and (max-width: 1150px) {
+@media (min-width: 850px) and (max-width: 1220px) {
+  .header-search-form.search-form {
+    width: clamp(180px, 21vw, 250px);
+  }
+
   .header-main .searchform-wrapper {
-    max-width: 180px;
+    max-width: min(250px, 100%);
   }
 
   .header-main .search-field {
@@ -2525,16 +2704,21 @@ button.secondary:hover,
     padding-left: 10px !important;
   }
 
+  .header-nav.nav-right,
+  .header-main .header-nav-main.nav-right {
+    gap: clamp(8px, 1.0vw, 14px);
+  }
+
   .header-nav.nav-right>li,
   .header-main .header-nav-main.nav-right>li {
-    margin: 0 4px !important;
+    margin: 0 !important;
   }
 
   .header-nav.nav-right>li>a,
   .header-main .header-nav-main.nav-right>li>a {
-    font-size: 0.78rem !important;
+    font-size: clamp(0.74rem, 0.86vw, 0.84rem) !important;
     padding: 6px 2px !important;
-    letter-spacing: 0.01em !important;
+    letter-spacing: 0.02em !important;
   }
 }
 
@@ -2542,23 +2726,191 @@ button.secondary:hover,
   font-size: 16px;
 }
 
-.header-contact i {
-  font-size: 16px;
-  line-height: 1;
+/* === TOPBAR CONTACT ALIGNMENT (Flexbox đồng đều, bảo toàn Tooltipster) === */
+#top-bar.header-top {
+  min-height: 40px;
+  padding-block: 6px;
+  overflow: visible;
 }
 
-.header-contact .duvin-topbar-icon {
-  width: 16px;
-  height: 16px;
-  display: inline-block;
-  vertical-align: middle;
+#top-bar .flex-row {
+  align-items: center;
+}
+
+#top-bar .top-bar-nav,
+#top-bar .mobile-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+#top-bar .mobile-nav {
+  justify-content: center;
+}
+
+#top-bar .header-contact-wrapper {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  width: auto;
+}
+
+#top-bar .header-contact {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#top-bar .header-contact > li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
   flex-shrink: 0;
 }
 
-#top-bar .header-contact>li>a {
+/* Tắt divider lệch cũ từ Flatsome/legacy để dùng vạch phân cách căn giữa đối xứng */
+#top-bar .header-contact.nav-divided > li + li > a::after {
+  content: none !important;
+  display: none !important;
+}
+
+#top-bar .header-contact > li + li {
+  margin-left: 14px;
+  padding-left: 15px;
+}
+
+#top-bar .header-contact > li + li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 13px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+#top-bar .header-contact > li > a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
+  margin: 0;
+  padding: 2px 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--duvin-font-body);
+  font-size: var(--duvin-type-caption);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--duvin-tracking-nav);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+#top-bar .header-contact > li > a > span {
+  display: inline-block;
+  line-height: 1;
+}
+
+#top-bar .header-contact .duvin-topbar-icon,
+#top-bar .header-contact i {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  line-height: 1;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+@media (max-width: 849px) {
+  #top-bar .header-contact-wrapper {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #top-bar .header-contact {
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  #top-bar .header-contact > li + li {
+    margin-left: 12px;
+    padding-left: 13px;
+  }
+}
+
+@media (max-width: 639px) {
+  #top-bar.header-top {
+    padding-block: 7px;
+  }
+
+  #top-bar .header-contact {
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    column-gap: 14px;
+  }
+
+  #top-bar .header-contact > li:first-child {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  #top-bar .header-contact > li + li {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  #top-bar .header-contact > li + li::before {
+    display: none;
+  }
+
+  #top-bar .header-contact > li > a {
+    min-height: 24px;
+    font-size: 0.75rem;
+    gap: 5px;
+  }
+
+  #top-bar .header-contact .duvin-topbar-icon,
+  #top-bar .header-contact i {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  #top-bar .header-contact {
+    column-gap: 10px;
+  }
+
+  #top-bar .header-contact > li > a {
+    font-size: 0.6875rem;
+    gap: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  #top-bar .header-contact .duvin-topbar-icon,
+  #top-bar .header-contact i {
+    width: 13px;
+    height: 13px;
+    font-size: 13px;
+  }
 }
 
 .bg-cream {
@@ -2640,7 +2992,40 @@ body {
   max-width: 100%;
 }
 
-/* 1b. Hero Left Content Vertical Balance & Bottom Pagination Tabs */
+/* 1b. Hero Pre-Init Anti-Stacking (Zero-CLS) & Vertical Balance */
+#section_1194579430,
+#section_1194579430 .home-mainslider,
+.home-mainslider {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+#section_1194579430 .home-mainslider > .loading-spin {
+  display: none !important;
+}
+
+#section_1194579430 .home-mainslider .slider:not(.flickity-enabled) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  overflow: hidden !important;
+  white-space: normal !important;
+  width: 100% !important;
+}
+
+#section_1194579430 .home-mainslider .slider:not(.flickity-enabled) > .row {
+  display: flex !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+#section_1194579430 .home-mainslider .slider:not(.flickity-enabled) > .row:not(:first-child) {
+  display: none !important;
+}
+
 @media (min-width: 850px) {
   #section_1194579430 .home-mainslider .banner.has-hover {
     padding-top: min(70vh, 620px) !important;
@@ -2665,64 +3050,7 @@ body {
   #section_1194579430 .home-mainslider .center-maxwidth-50>.col-inner,
   #section_1194579430 .home-mainslider .full-50center-col>.col-inner {
     padding-top: 24px !important;
-    padding-bottom: 96px !important;
-  }
-
-  #section_1194579430 .home-mainslider .flickity-page-dots {
-    bottom: 24px !important;
-  }
-}
-
-@media (max-width: 849px) {
-
-  #section_1194579430 .home-mainslider .flickity-page-dots,
-  .home-mainslider .flickity-page-dots {
-    position: relative !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    top: auto !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 6px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 10px 12px !important;
-    margin: 14px auto 0 !important;
-    overflow-x: visible !important;
-    overflow-y: visible !important;
-    pointer-events: auto !important;
-    z-index: 10 !important;
-  }
-
-  #section_1194579430 .home-mainslider .flickity-page-dots .dot,
-  .home-mainslider .flickity-page-dots .dot {
-    width: auto !important;
-    max-width: 100% !important;
-    flex: 0 1 auto !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    font-size: 0.7rem !important;
-    line-height: 1.2 !important;
-    padding: 6px 10px !important;
-    margin: 0 !important;
-    border: 1px solid rgba(255, 255, 255, 0.8) !important;
-    border-radius: 4px !important;
-    white-space: nowrap !important;
-    box-sizing: border-box !important;
-  }
-
-  #section_1194579430 .home-mainslider .flickity-page-dots span,
-  .home-mainslider .flickity-page-dots span {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
+    padding-bottom: 72px !important;
   }
 }
 
@@ -2845,12 +3173,12 @@ body {
 }
 
 .homeslider-whisky-range .slider-whisky-pricerange-title h2 {
-  font-family: var(--duvin-font-heading, "Baskerville Old Face", serif) !important;
+  font-family: var(--duvin-font-heading) !important;
   font-size: 1.75rem !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
   color: #FFFFFF !important;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--duvin-tracking-heading);
   margin-bottom: 0 !important;
 }
 
@@ -2873,13 +3201,13 @@ body {
   background: var(--brand-primary, #B62025) !important;
   color: #FFFFFF !important;
   border: 1px solid var(--brand-primary, #B62025) !important;
-  font-family: var(--duvin-font-body, "Futura Md BT", sans-serif) !important;
+  font-family: var(--duvin-font-body) !important;
   font-size: 0.85rem !important;
   font-weight: 600 !important;
-  letter-spacing: 0.05em !important;
+  letter-spacing: var(--duvin-tracking-button) !important;
   text-transform: uppercase !important;
   padding: 10px 22px !important;
-  border-radius: 4px !important;
+  border-radius: var(--duvin-radius-none) !important;
   transition: all 0.25s ease !important;
   box-shadow: 0 2px 6px rgba(182, 32, 37, 0.2) !important;
 }
@@ -3079,8 +3407,8 @@ body {
 
 .home-tab-choosewhisky ul.nav li a {
   font-family: var(--duvin-font-heading);
-  font-size: 3.5em;
-  line-height: 1.1em;
+  font-size: clamp(1.625rem, 4.2vw, 3.5rem);
+  line-height: var(--duvin-leading-heading);
   color: #FFFFFF !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
@@ -3126,7 +3454,7 @@ a.choosetype-seemore {
   border: 1px solid var(--duvin-red, #B62025) !important;
   font-family: var(--duvin-font-body) !important;
   font-weight: 600 !important;
-  border-radius: 4px !important;
+  border-radius: var(--duvin-radius-none) !important;
   padding: 12px 28px !important;
   display: inline-block !important;
   text-decoration: none !important;
@@ -3228,8 +3556,10 @@ a.choosetype-seemore:hover {
 #text-2404955144 p {
   margin: 0 auto;
   text-align: center;
+  font-family: var(--duvin-font-body);
   color: var(--duvin-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--duvin-type-caption);
+  line-height: 1.6;
 }
 
 /* 7. Luxury Gift Banners (#banner-1158509399 & #banner-1939053351) */
@@ -3246,13 +3576,25 @@ a.choosetype-seemore:hover {
   object-fit: cover !important;
 }
 
-.duvin-topbar-icon {
-  width: 18px;
-  height: 18px;
-  vertical-align: middle;
-  object-fit: contain;
-  display: inline-block;
-  margin-right: 4px;
+@media (max-width: 549px) {
+  #banner-1158509399,
+  #banner-1939053351 {
+    padding-top: 0 !important;
+    min-height: 320px;
+  }
+
+  #banner-1158509399 .text-box,
+  #banner-1939053351 .text-box {
+    width: calc(100% - 32px) !important;
+    max-width: calc(100% - 32px) !important;
+  }
+
+  #banner-1158509399 .button,
+  #banner-1939053351 .button {
+    padding: 10px 18px !important;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 /* Breadcrumbs - Harmonized typography & neutral palette for About page (/ve-duvin) */
@@ -3266,7 +3608,8 @@ a.choosetype-seemore:hover {
 #col-793170825 .dtbreadcrumb span {
   color: var(--text-secondary, #5B5349) !important;
   font-family: var(--duvin-font-body) !important;
-  font-size: 0.88rem !important;
+  font-size: var(--duvin-type-caption) !important;
+  line-height: var(--duvin-leading-ui);
   text-decoration: none !important;
 }
 
@@ -3293,7 +3636,8 @@ a.choosetype-seemore:hover {
 #col-1971996350 .rank-math-breadcrumb .last {
   color: rgba(255, 255, 255, 0.9) !important;
   font-family: var(--duvin-font-body) !important;
-  font-size: 0.88rem !important;
+  font-size: var(--duvin-type-caption) !important;
+  line-height: var(--duvin-leading-ui);
   text-decoration: none !important;
 }
 
@@ -3304,6 +3648,8 @@ a.choosetype-seemore:hover {
 }
 
 .slider-workshop {
+  width: 100%;
+  overflow: hidden;
   padding-bottom: 28px !important;
   position: relative !important;
 }
@@ -3395,7 +3741,7 @@ a.choosetype-seemore:hover {
   justify-content: center !important;
   padding: 6px 14px !important;
   border: 1px solid var(--border-strong, #C2B9A6) !important;
-  border-radius: 4px !important;
+  border-radius: var(--duvin-radius-none) !important;
   font-size: 0.78rem !important;
   font-weight: 500 !important;
   letter-spacing: 0.06em !important;
@@ -3542,6 +3888,57 @@ a.choosetype-seemore:hover {
 
 
 
+/* Global Square Corner overrides for vendor Flatsome defaults (preserving circular dots & icon FABs) */
+.button:not(.circle),
+button:not(.circle):not(.pusher-toggle):not(.pusher-scroll-top):not(.flickity-prev-next-button),
+input[type="submit"],
+.is-round,
+.round {
+  border-radius: var(--duvin-radius-none);
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+textarea,
+select,
+.form-flat input:not([type="submit"]):not([type="radio"]):not([type="checkbox"]),
+.form-flat select,
+.form-flat textarea,
+.form-flat button {
+  border-radius: var(--duvin-radius-none);
+}
+
+.nav-dropdown,
+.nav-dropdown-bold .nav-column li > a,
+.nav-dropdown.nav-dropdown-bold > li > a,
+.duvin-mega,
+.live-search-results,
+.tooltipster-sidetip.tooltipster-default .tooltipster-box {
+  border-radius: var(--duvin-radius-none);
+}
+
+.nav-pagination > li > a,
+.nav-pagination > li > span,
+.nav-pills > li > a,
+.tag-label,
+.tagcloud a,
+.badge-inner {
+  border-radius: var(--duvin-radius-none);
+}
+
+.box,
+.box-image,
+.box-image img,
+.product-small,
+.post-item .box,
+.banner,
+.banner-bg img,
+.img-inner,
+.mfp-content,
+#search-lightbox,
+.duvin-http-error a {
+  border-radius: var(--duvin-radius-none);
+}
+
 /* Shared interaction baseline */
 a:focus-visible,
 button:focus-visible,
@@ -3572,4 +3969,41 @@ select {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Standalone HTTP error page (404 / 405) */
+.duvin-http-error {
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(32px, 6vw, 72px) var(--duvin-page-gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background-color: var(--duvin-bg);
+  color: var(--duvin-text-body);
+  font-family: var(--duvin-font-body);
+}
+
+.duvin-http-error h1 {
+  margin: 0 0 1rem;
+  font-family: var(--duvin-font-heading);
+  font-size: var(--duvin-type-h2);
+  line-height: var(--duvin-leading-heading);
+  color: var(--duvin-red-900);
+}
+
+.duvin-http-error a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--duvin-red-700);
+  font-family: var(--duvin-font-body);
+  font-size: var(--duvin-type-button);
+  font-weight: 600;
+  letter-spacing: var(--duvin-tracking-button);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

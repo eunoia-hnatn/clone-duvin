@@ -65,7 +65,7 @@
   margin: 0;
   padding: 8px 38px 8px 14px;
   border: 1px solid var(--duvin-sand-400);
-  border-radius: 2px;
+  border-radius: 0;
   background-color: var(--duvin-cream-50);
   color: var(--duvin-charcoal-900);
   font-family: var(--duvin-font-body);
@@ -100,7 +100,7 @@
   outline-offset: 2px;
 }
 @media (max-width: 849px) {
-  body:has(.catalog-sidebar.is-open) :is(.pusher-widget, .pusher-scroll-top) {
+  body:has(.catalog-sidebar.is-open) :is(.pusher-stack, .pusher-widget, .pusher-scroll-top) {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

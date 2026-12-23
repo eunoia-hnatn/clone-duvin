@@ -27,6 +27,8 @@
 	<?php if (!empty($preloadImage)): ?>
 	<link rel="preload" as="image" href="<?= htmlspecialchars((string) $preloadImage, ENT_QUOTES, 'UTF-8') ?>" />
 	<?php endif; ?>
+	<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/SFUBaskervilleBook-Medium.woff2" crossorigin />
+	<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/SFUFutura-Regular.woff2" crossorigin />
 
 	<!-- Layer 1: Vendor CSS -->
 	<link rel='stylesheet' id='flatsome-main-css' href="<?= e(asset('/assets/css/flatsome.css')) ?>" type='text/css' media='all' />
@@ -35,10 +37,10 @@
 	<link rel='stylesheet' id='fs-tuned-animation-style-css' href="<?= e(asset('/assets/css/fs-tuned-animation.css')) ?>" type='text/css' media='all' />
 	<script type="text/javascript" src="<?= e(asset('/assets/js/jquery.min.js')) ?>" id="jquery-core-js" defer></script>
 
-	<link rel="icon" href="/assets/images/cropped-favicon.png" sizes="32x32" />
-	<link rel="icon" href="/assets/images/cropped-favicon.png" sizes="192x192" />
-	<link rel="apple-touch-icon" href="/assets/images/cropped-favicon.png" />
-	<meta name="msapplication-TileImage" content="/assets/images/cropped-favicon.png" />
+	<link rel="icon" href="<?= e(asset('/favicon.ico')) ?>" sizes="any" />
+	<link rel="icon" type="image/png" sizes="32x32" href="<?= e(asset('/assets/images/favicon-32x32.png')) ?>" />
+	<link rel="icon" type="image/png" sizes="16x16" href="<?= e(asset('/assets/images/favicon-16x16.png')) ?>" />
+	<link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset('/assets/images/apple-touch-icon.png')) ?>" />
 
 	<!-- Layer 2: Legacy grid overrides -> Layer 3: Design System & Components -->
 	<link rel="stylesheet" href="<?= e(asset('/assets/css/legacy-flatsome.css')) ?>" />

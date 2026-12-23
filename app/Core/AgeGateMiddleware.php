@@ -7,12 +7,13 @@ declare(strict_types=1);
  *
  * Cơ chế:
  *   - Nếu chưa có cookie nào → CHO QUA bình thường (render HTML cho SEO + bật Modal 18+ overlay).
- *   - Nếu có cookie `duvin_age_denied=1` (đã bấm "Không", hiệu lực 30 phút)
+ *   - Nếu có cookie `duvin_age_denied=1` (chưa hết hạn theo cấu hình khóa)
  *     → redirect 302 về `/under-18` và dừng pipeline.
  */
 final class AgeGateMiddleware
 {
     private const COOKIE_DENIED = 'duvin_age_denied';
+    private const COOKIE_DENIED_UNTIL = 'duvin_age_denied_until';
 
     private const BYPASS_PATHS = [
         '/under-18',
@@ -53,7 +54,15 @@ final class AgeGateMiddleware
 
     private function isDenied(): bool
     {
-        return isset($_COOKIE[self::COOKIE_DENIED]) && $_COOKIE[self::COOKIE_DENIED] === '1';
+        if (!isset($_COOKIE[self::COOKIE_DENIED]) || $_COOKIE[self::COOKIE_DENIED] !== '1') {
+            return false;
+        }
+
+        if (isset($_COOKIE[self::COOKIE_DENIED_UNTIL]) && (int) $_COOKIE[self::COOKIE_DENIED_UNTIL] <= time()) {
+            return false;
+        }
+
+        return true;
     }
 }
 

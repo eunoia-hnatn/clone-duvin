@@ -15,10 +15,6 @@
 	--border-color: var(--border, #D9D2C3);
 	--border-color-light: var(--surface-elevated, #EBE6DB);
 
-	--font-heading: var(--duvin-font-heading);
-	--font-body: var(--duvin-font-body);
-	--font-nav: var(--duvin-font-body);
-
 	--spacing-xs: 8px;
 	--spacing-sm: 16px;
 	--spacing-md: 24px;
@@ -48,7 +44,7 @@ html {
 }
 
 body {
-	font-family: var(--font-body);
+	font-family: var(--duvin-font-body);
 	color: var(--text-secondary, #5B5349);
 	line-height: 1.6;
 	background-color: var(--background, #FBFAF7);
@@ -98,11 +94,12 @@ a:hover {
 .btn {
 	display: inline-block;
 	padding: 12px 32px;
-	font-family: var(--font-nav);
-	font-size: 1.2rem;
-	font-weight: 400;
+	font-family: var(--duvin-font-body);
+	font-size: var(--duvin-type-button);
+	font-weight: 600;
+	line-height: var(--duvin-leading-ui);
 	text-transform: uppercase;
-	letter-spacing: 0.5px;
+	letter-spacing: var(--duvin-tracking-button);
 	border: 2px solid transparent;
 	border-radius: 0;
 	cursor: pointer;
@@ -186,7 +183,7 @@ a:hover {
 }
 
 .slide-subtitle {
-	font-family: var(--font-nav);
+	font-family: var(--duvin-font-body);
 	font-size: 1.5rem;
 	font-weight: 400;
 	text-transform: uppercase;
@@ -333,14 +330,14 @@ a:hover {
 }
 
 .stat-number {
-	font-family: var(--font-heading);
+	font-family: var(--duvin-font-heading);
 	font-size: 2.5rem;
 	font-weight: 700;
 	color: var(--primary-color);
 }
 
 .stat-label {
-	font-family: var(--font-nav);
+	font-family: var(--duvin-font-body);
 	font-size: 0.95rem;
 	text-transform: uppercase;
 	color: var(--secondary-color);
@@ -359,7 +356,7 @@ a:hover {
 	justify-content: center;
 	background-color: var(--primary-color);
 	color: #fff;
-	border-radius: 50%;
+	border-radius: 0;
 	font-size: 1.3rem;
 	transition: all var(--transition-normal);
 }
@@ -401,7 +398,7 @@ a:hover {
 	padding: 16px;
 	background: none;
 	border: none;
-	font-family: var(--font-nav);
+	font-family: var(--duvin-font-body);
 	font-size: 1.1rem;
 	font-weight: 400;
 	text-transform: uppercase;
@@ -735,7 +732,7 @@ a:hover {
 	justify-content: center;
 	background-color: var(--primary-color);
 	color: #fff;
-	border-radius: 50%;
+	border-radius: 0;
 	font-size: 1.1rem;
 	transition: all var(--transition-normal);
 }
@@ -818,7 +815,7 @@ a:hover {
 	display: block;
 	padding: var(--spacing-md) var(--spacing-lg);
 	color: var(--secondary-color);
-	font-family: var(--font-nav);
+	font-family: var(--duvin-font-body);
 	font-size: 0.95rem;
 	text-transform: uppercase;
 	transition: all var(--transition-normal);
@@ -1134,7 +1131,7 @@ a:hover {
 
 	::-webkit-scrollbar-thumb {
 		background: var(--dark-color);
-		border-radius: 99px;
+		border-radius: 0;
 	}
 
 	::-webkit-scrollbar-thumb:hover {
@@ -1294,14 +1291,32 @@ a:hover {
 	background-color: var(--duvin-border, #E8E4DC);
 }
 
-/* Hero sizing belongs to the slide, so an empty Flickity viewport cannot reserve a screen of whitespace. */
+/* Hero sizing belongs to the slide; CSS-first horizontal lock defeats Flatsome inline-block!important. */
 .home-mainslider {
-	overflow: hidden;
+	position: relative;
+	overflow-x: clip;
+	overflow-y: visible;
 }
 
-.home-mainslider .slider:not(.flickity-enabled)>.row:first-child {
-	display: flex;
-	width: 100%;
+.home-mainslider > .loading-spin {
+	display: none !important;
+}
+
+.home-mainslider .slider:not(.flickity-enabled) {
+	display: flex !important;
+	flex-wrap: nowrap !important;
+	align-items: stretch;
+	overflow: hidden !important;
+	white-space: normal !important;
+	width: 100% !important;
+}
+
+.home-mainslider .slider:not(.flickity-enabled)>.row {
+	display: flex !important;
+	flex: 0 0 100% !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	margin: 0 !important;
 }
 
 .home-mainslider .slider:not(.flickity-enabled)>.row:not(:first-child) {
@@ -1313,6 +1328,22 @@ a:hover {
 	min-height: var(--duvin-hero-height);
 	height: auto;
 	align-items: stretch;
+}
+
+.home-mainslider .slider-type-fade .flickity-slider>.row {
+	transition: opacity 250ms ease, visibility 250ms ease;
+}
+
+.home-mainslider .slider-type-fade .flickity-slider>.row:not(.is-selected) {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+.home-mainslider .slider-type-fade .flickity-slider>.row.is-selected {
+	opacity: 1 !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
 }
 
 .home-mainslider .slider>.row>.col>.col-inner,
@@ -1376,50 +1407,148 @@ a:hover {
 	margin-block: 16px 0;
 }
 
+/* Hero pagination: 5 circular dots + Topbar-style square black Tooltip on hover/focus */
 .home-mainslider .flickity-page-dots {
-	box-sizing: border-box;
+	position: absolute !important;
 	left: 50% !important;
 	right: auto !important;
-	bottom: 14px;
-	width: 100% !important;
-	max-width: var(--duvin-content-width) !important;
-	padding-inline: var(--duvin-page-gutter);
-	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 8px;
-	transform: translateX(-50%);
+	bottom: 14px !important;
+	top: auto !important;
+	width: auto !important;
+	max-width: none !important;
+	box-sizing: border-box !important;
+	padding: 0 8px !important;
+	margin: 0 !important;
+	display: inline-flex !important;
+	flex-wrap: nowrap !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 4px !important;
+	overflow: visible !important;
+	transform: translateX(-50%) !important;
+	opacity: 1 !important;
+	pointer-events: auto !important;
+	z-index: 20 !important;
 }
 
+/* Make <li class="dot"> itself the 28x28 clickable target so Flickity's onTap sees nodeName === 'LI'. */
 .home-mainslider .flickity-page-dots .dot {
-	box-sizing: border-box;
-	display: inline-flex;
-	flex: 0 0 auto;
-	align-items: center;
-	justify-content: center;
-	width: auto !important;
-	min-height: 44px;
-	padding: 8px 14px;
-	font-size: 0.75rem;
-	line-height: 1.3;
-	white-space: nowrap;
+	position: relative !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex: 0 0 auto !important;
+	box-sizing: border-box !important;
+	width: 28px !important;
+	height: 28px !important;
+	min-width: 28px !important;
+	min-height: 28px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border-radius: 50% !important;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	opacity: 1 !important;
+	transform: none !important;
+	font-size: 0 !important;
+	line-height: 0 !important;
+	color: transparent !important;
 	cursor: pointer;
 }
 
-.home-mainslider .flickity-page-dots .dot.is-selected {
-	background: #fff !important;
-	color: var(--duvin-red-900) !important;
-	border-color: #fff !important;
-	box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+/* Visible 12x12 circular dot inside <li>, strictly non-interactive so clicks always hit <li>. */
+.home-mainslider .flickity-page-dots .dot .duvin-dot-visual {
+	display: block !important;
+	box-sizing: border-box !important;
+	width: 12px !important;
+	height: 12px !important;
+	border-radius: 50% !important;
+	border: 1.5px solid #FFFFFF !important;
+	background: rgba(22, 22, 22, 0.35) !important;
+	box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45) !important;
+	opacity: 0.92 !important;
+	pointer-events: none !important;
+	transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
 }
 
-.home-mainslider .flickity-page-dots .dot:hover:not(.is-selected) {
-	background: rgb(255 255 255 / 16%);
+.home-mainslider .flickity-page-dots .dot.is-selected {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	transform: none !important;
+	opacity: 1 !important;
+}
+
+.home-mainslider .flickity-page-dots .dot.is-selected .duvin-dot-visual {
+	background: #FFFFFF !important;
+	border-color: #FFFFFF !important;
+	opacity: 1 !important;
+	transform: scale(1.22);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
 }
 
 .home-mainslider .flickity-page-dots .dot:focus-visible {
-	outline: 2px solid #fff;
-	outline-offset: 3px;
+	outline: 2px solid #FFFFFF;
+	outline-offset: 2px;
+}
+
+/* Topbar-style Tooltip: solid black box, 0px square corners, downward arrow */
+.home-mainslider .flickity-page-dots .dot[data-tooltip]::before {
+	content: attr(data-tooltip);
+	position: absolute;
+	bottom: calc(100% + 4px);
+	left: 50%;
+	transform: translateX(-50%) translateY(4px);
+	padding: 6px 10px;
+	background: #000000;
+	color: #FFFFFF;
+	font-family: var(--duvin-font-body);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	border-radius: 0 !important;
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none !important;
+	z-index: 40;
+	transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+}
+
+.home-mainslider .flickity-page-dots .dot[data-tooltip]::after {
+	content: "";
+	position: absolute;
+	bottom: calc(100% - 2px);
+	left: 50%;
+	transform: translateX(-50%) translateY(4px);
+	border-width: 6px 6px 0 6px;
+	border-style: solid;
+	border-color: #000000 transparent transparent transparent;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none !important;
+	z-index: 40;
+	transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.home-mainslider .flickity-page-dots .dot[data-tooltip]:hover::before,
+	.home-mainslider .flickity-page-dots .dot[data-tooltip]:hover::after {
+		opacity: 1;
+		visibility: visible;
+		transform: translateX(-50%) translateY(0);
+	}
+}
+
+.home-mainslider .flickity-page-dots .dot[data-tooltip]:focus-visible::before,
+.home-mainslider .flickity-page-dots .dot[data-tooltip]:focus-visible::after {
+	opacity: 1;
+	visibility: visible;
+	transform: translateX(-50%) translateY(0);
 }
 
 .home-mainslider .flickity-page-dots>span {
@@ -1432,7 +1561,11 @@ a:hover {
 	}
 
 	.home-mainslider .flickity-page-dots,
-	.home-mainslider .flickity-page-dots .dot {
+	.home-mainslider .flickity-page-dots .dot,
+	.home-mainslider .flickity-page-dots .dot .duvin-dot-visual,
+	.home-mainslider .flickity-page-dots .dot::before,
+	.home-mainslider .flickity-page-dots .dot::after,
+	.home-mainslider .slider-type-fade .flickity-slider>.row {
 		scroll-behavior: auto !important;
 		transition: none;
 	}
@@ -1448,6 +1581,11 @@ a:hover {
 	width: 100%;
 	max-width: 100%;
 	margin-inline: 0;
+	overflow: hidden;
+}
+
+#section_733328052 .section-content {
+	overflow: hidden;
 }
 
 .home-brandlogo-slider .flickity-viewport {
@@ -1495,9 +1633,22 @@ a:hover {
 	width: 100%;
 }
 
-#section_1632202293 .category-tab-banner .banner-bg img {
+#section_1632202293 .category-tab-banner .banner-bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
 	height: 100%;
+}
+
+#section_1632202293 .category-tab-banner .banner-bg img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	padding-top: 0 !important;
 	object-fit: cover;
+	object-position: center center !important;
+	display: block;
 }
 
 #section_1632202293 .home-tab-choosewhisky ul.nav {
@@ -1517,7 +1668,47 @@ a:hover {
 	outline-offset: 3px;
 }
 
-@media (max-width: 849px) {
+@media (min-width: 550px) and (max-width: 849px) {
+
+	.home-mainslider .slider>.row,
+	.home-mainslider .flickity-slider>.row {
+		display: flex;
+		align-items: stretch;
+		min-height: 360px;
+		height: auto;
+	}
+
+	.home-mainslider .slider>.row>.col,
+	.home-mainslider .flickity-slider>.row>.col {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.home-mainslider .slider>.row>.col>.col-inner,
+	.home-mainslider .flickity-slider>.row>.col>.col-inner {
+		flex: 1 1 auto;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.home-mainslider .full-50center-col>.col-inner,
+	.home-mainslider .center-maxwidth-50>.col-inner {
+		min-height: 360px;
+		height: auto;
+		padding-block: 28px 36px;
+		justify-content: center;
+	}
+
+	.home-mainslider .banner.has-hover {
+		flex: 1 1 auto;
+		height: 100%;
+		min-height: 360px;
+		padding-top: 0 !important;
+	}
+}
+
+@media (max-width: 549px) {
 
 	.home-mainslider .slider>.row,
 	.home-mainslider .flickity-slider>.row {
@@ -1532,21 +1723,14 @@ a:hover {
 
 	.home-mainslider .full-50center-col>.col-inner,
 	.home-mainslider .center-maxwidth-50>.col-inner {
+		min-height: 0;
 		height: auto;
-		padding-block: 28px;
+		padding-block: 24px 28px;
 	}
 
 	.home-mainslider .banner.has-hover {
-		height: 300px;
-		min-height: 300px;
-		padding-top: 0 !important;
-	}
-}
-
-@media (max-width: 549px) {
-	.home-mainslider .banner.has-hover {
-		height: 240px;
-		min-height: 240px;
+		height: 260px;
+		min-height: 260px;
 		padding-top: 0 !important;
 	}
 }
@@ -1753,52 +1937,30 @@ a:hover {
 
 	#section_1194579430 .home-mainslider .flickity-page-dots,
 	.home-mainslider .flickity-page-dots {
-		position: relative !important;
+		position: absolute !important;
 		left: 0 !important;
 		right: 0 !important;
-		bottom: 0 !important;
+		bottom: 10px !important;
 		top: auto !important;
 		display: flex !important;
 		flex-wrap: nowrap !important;
-		justify-content: flex-start !important;
+		justify-content: center !important;
 		align-items: center !important;
-		gap: 6px !important;
+		gap: 4px !important;
 		width: 100% !important;
+		height: auto !important;
 		max-width: 100% !important;
 		box-sizing: border-box !important;
-		padding: 10px var(--duvin-page-gutter) !important;
-		margin: 14px auto 0 !important;
-		overflow-x: auto !important;
-		overflow-y: visible !important;
-		-webkit-overflow-scrolling: touch;
-		scroll-behavior: smooth;
+		padding: 0 12px !important;
+		margin: 0 !important;
+		overflow: visible !important;
 		transform: none !important;
 		pointer-events: auto !important;
-		z-index: 10 !important;
+		z-index: 20 !important;
 	}
 
-	#section_1194579430 .home-mainslider .flickity-page-dots .dot,
-	.home-mainslider .flickity-page-dots .dot {
-		width: auto !important;
-		max-width: none !important;
-		flex: 0 0 auto !important;
-		display: inline-flex !important;
-		align-items: center !important;
-		justify-content: center !important;
-		text-align: center !important;
-		font-size: 0.7rem !important;
-		line-height: 1.2 !important;
-		min-height: 44px !important;
-		padding: 8px 12px !important;
-		margin: 0 !important;
-		border: 1px solid rgba(255, 255, 255, 0.8) !important;
-		border-radius: 4px !important;
-		white-space: nowrap !important;
-		box-sizing: border-box !important;
-	}
-
-	#section_1194579430 .home-mainslider .flickity-page-dots span,
-	.home-mainslider .flickity-page-dots span {
+	#section_1194579430 .home-mainslider .flickity-page-dots > span,
+	.home-mainslider .flickity-page-dots > span {
 		display: none !important;
 		width: 0 !important;
 		height: 0 !important;
@@ -1806,7 +1968,7 @@ a:hover {
 	}
 }
 
-/* Header Right Navigation: prevent wrapping and optimize spacing on narrower desktop (850px-1150px) */
+/* Header Right Navigation: prevent wrapping and optimize spacing across all Desktop widths */
 .header-nav.nav-right,
 .header-main .header-nav-main.nav-right {
 	display: flex !important;
@@ -1814,6 +1976,7 @@ a:hover {
 	flex-wrap: nowrap !important;
 	justify-content: flex-end !important;
 	align-items: center !important;
+	gap: clamp(10px, 1.35vw, 22px);
 }
 
 .header-nav.nav-right>li,
@@ -1821,6 +1984,7 @@ a:hover {
 	display: inline-block !important;
 	white-space: nowrap !important;
 	flex-shrink: 0 !important;
+	margin: 0 !important;
 }
 
 .header-nav.nav-right>li>a,
@@ -1828,11 +1992,12 @@ a:hover {
 	white-space: nowrap !important;
 	display: inline-flex !important;
 	align-items: center !important;
+	padding: 6px 2px !important;
 }
 
-@media (min-width: 850px) and (max-width: 1150px) {
+@media (min-width: 850px) and (max-width: 1220px) {
 	.header-main .searchform-wrapper {
-		max-width: 180px;
+		max-width: min(250px, 100%);
 	}
 
 	.header-main .search-field {
@@ -1840,15 +2005,20 @@ a:hover {
 		padding-left: 10px !important;
 	}
 
+	.header-nav.nav-right,
+	.header-main .header-nav-main.nav-right {
+		gap: clamp(8px, 1.0vw, 14px);
+	}
+
 	.header-nav.nav-right>li,
 	.header-main .header-nav-main.nav-right>li {
-		margin: 0 4px !important;
+		margin: 0 !important;
 	}
 
 	.header-nav.nav-right>li>a,
 	.header-main .header-nav-main.nav-right>li>a {
-		font-size: 0.78rem !important;
+		font-size: clamp(0.74rem, 0.86vw, 0.84rem) !important;
 		padding: 6px 2px !important;
-		letter-spacing: 0.01em !important;
+		letter-spacing: 0.02em !important;
 	}
 }

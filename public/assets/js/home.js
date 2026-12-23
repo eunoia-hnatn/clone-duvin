@@ -9,6 +9,7 @@
 		initTabs();
 		initMobileMenu();
 		initSidebarMenuTabs();
+		initHeaderDropdowns();
 		initSmoothScroll();
 		lazyLoadImages();
 		initReveal();
@@ -268,6 +269,60 @@
 			document.body.style.width = previousBodyStyle.width;
 			window.scrollTo(0, scrollPosition);
 			if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus(); }
+		});
+	}
+
+	/* Header "Về chúng tôi" dropdown keyboard Escape & outside-click support. */
+	function initHeaderDropdowns() {
+		const dropdowns = Array.from(document.querySelectorAll?.('.duvin-about-dropdown') || []);
+		if (!dropdowns.length) return;
+
+		function closeDropdown(item, focusTrigger = false) {
+			const trigger = item.querySelector?.(':scope > .nav-top-link');
+			item.classList.remove('current-dropdown', 'is-open');
+			item.classList.add('is-closed');
+			trigger?.setAttribute?.('aria-expanded', 'false');
+			if (focusTrigger) {
+				trigger?.focus?.();
+			}
+		}
+
+		dropdowns.forEach(item => {
+			const trigger = item.querySelector?.(':scope > .nav-top-link');
+			const clearClosed = () => {
+				item.classList.remove('is-closed');
+				trigger?.setAttribute?.('aria-expanded', 'true');
+			};
+			item.addEventListener?.('mouseenter', clearClosed);
+			item.addEventListener?.('mouseleave', () => {
+				item.classList.remove('is-closed', 'current-dropdown', 'is-open');
+				trigger?.setAttribute?.('aria-expanded', 'false');
+			});
+			trigger?.addEventListener?.('click', () => {
+				item.classList.remove('is-closed');
+			});
+		});
+
+		document.addEventListener('keydown', event => {
+			if (event.key !== 'Escape') return;
+			dropdowns.forEach(item => {
+				const isExpanded = item.classList.contains('current-dropdown')
+					|| item.classList.contains('is-open')
+					|| item.matches?.(':hover')
+					|| item.contains?.(document.activeElement);
+				if (!isExpanded) return;
+				const focusInsideMenu = Boolean(item.querySelector?.('.duvin-about-menu')?.contains?.(document.activeElement));
+				closeDropdown(item, focusInsideMenu);
+			});
+		});
+
+		document.addEventListener('click', event => {
+			dropdowns.forEach(item => {
+				if (!item.contains?.(event.target)) {
+					item.classList.remove('current-dropdown', 'is-open', 'is-closed');
+					item.querySelector?.(':scope > .nav-top-link')?.setAttribute?.('aria-expanded', 'false');
+				}
+			});
 		});
 	}
 

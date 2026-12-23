@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * Routes:
  *   POST /age-verify → Xử lý khi user bấm "Tôi chưa đủ 18 tuổi" (hoặc fallback form "Đủ 18 tuổi")
- *   GET  /under-18   → Trang từ chối truy cập trong 30 phút
+ *   GET  /under-18   → Trang từ chối truy cập theo thời gian khóa cấu hình động
  */
 final class AgeGateController extends BaseController
 {
@@ -31,8 +31,8 @@ final class AgeGateController extends BaseController
             return;
         }
 
-        // deny — chặn truy cập trong 30 phút (hoặc deny_minutes từ settings)
-        $minutes   = max(1, (int) ($ag['deny_minutes'] ?? 30));
+        // deny — chặn truy cập theo cấu hình AGE_GATE_LOCKOUT_MINUTES
+        $minutes   = max(1, (int) ($ag['deny_minutes'] ?? SiteRepository::ageGateLockoutMinutes()));
         $expiresAt = time() + $minutes * 60;
         setcookie(self::COOKIE_DENIED, '1', $this->cookieOptions($expiresAt));
         setcookie(self::COOKIE_DENIED_UNTIL, (string) $expiresAt, $this->cookieOptions($expiresAt));
@@ -43,14 +43,21 @@ final class AgeGateController extends BaseController
     /** Hiển thị trang từ chối /under-18. */
     public function showUnder18(): void
     {
-        // Cookie hết hạn → hết thời gian chờ 30 phút, đưa về trang chủ
+        // Cookie hết hạn → hết thời gian khóa, đưa về trang chủ
         if (!$this->isDenied()) {
             $this->redirect('/');
             return;
         }
 
+        if (isset($_COOKIE[self::COOKIE_DENIED_UNTIL]) && (int) $_COOKIE[self::COOKIE_DENIED_UNTIL] <= time()) {
+            setcookie(self::COOKIE_DENIED, '', $this->cookieOptions(time() - 3600));
+            setcookie(self::COOKIE_DENIED_UNTIL, '', $this->cookieOptions(time() - 3600));
+            $this->redirect('/');
+            return;
+        }
+
         $settings    = (new SiteRepository())->getSettings();
-        $denyMinutes = max(1, (int) ($settings['age_gate']['deny_minutes'] ?? 30));
+        $denyMinutes = max(1, (int) ($settings['age_gate']['deny_minutes'] ?? SiteRepository::ageGateLockoutMinutes()));
         $maxSeconds  = $denyMinutes * 60;
         $until       = (int) ($_COOKIE[self::COOKIE_DENIED_UNTIL] ?? (time() + $maxSeconds));
         $remaining   = max(1, min($maxSeconds, $until - time()));

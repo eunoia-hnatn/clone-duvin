@@ -15,7 +15,7 @@ $router->get('/under-18', [$ageGate, 'showUnder18']);
 $router->post('/api/admin/sheet-sync', [$api, 'sheetSync']);
 $router->get('/api/search-index.json', [$api, 'searchIndex']);
 
-// Các route nội dung: chặn khi có cookie `duvin_age_denied=1` (30 phút), còn bình thường render HTML + Modal 18+
+// Các route nội dung: chặn khi có cookie `duvin_age_denied=1` (thời gian khóa cấu hình động), còn bình thường render HTML + Modal 18+
 $router->group('/', function (Router $router) use ($home, $products, $pages, $slug, $categoryPath): void {
     $router->get('/', [$home, 'index']);
     $router->get('/home', [$home, 'index']);

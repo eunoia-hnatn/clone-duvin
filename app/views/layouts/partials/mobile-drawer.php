@@ -3,6 +3,10 @@ $footerContact = $settings['contact'] ?? [];
 $menuPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $menuQuery = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_QUERY) ?: '';
 $menuCurrent = static function (string $href) use ($menuPath, $menuQuery): string {
+	$host = parse_url($href, PHP_URL_HOST);
+	if ($host !== null) {
+		return '';
+	}
 	$path = parse_url($href, PHP_URL_PATH);
 	$query = parse_url($href, PHP_URL_QUERY);
 	return $path !== null && rtrim($path, '/') === rtrim($menuPath, '/') && ($query === null || $query === $menuQuery) ? ' aria-current="page"' : '';
@@ -22,8 +26,34 @@ $mobileProducts = $site['menus']['header_3'] ?? [];
 		<div class="mobile-menu-content">
 			<div id="menu-panel-intro" class="mobile-menu-panel" role="tabpanel" aria-labelledby="menu-tab-intro" data-tab="1">
 				<ul class="mobile-menu-list">
-					<?php foreach (($site['menus']['footer_0'] ?? []) as $item): $href = (string) ($item['link_attributes']['href'] ?? '#'); ?>
-					<li><a href="<?= e($href) ?>"<?= $menuCurrent($href) ?>><?= e($item['label'] ?? '') ?></a></li>
+					<?php foreach (($site['menus']['footer_0'] ?? []) as $item):
+						$linkAttrs = is_array($item['link_attributes'] ?? null) ? $item['link_attributes'] : [];
+						$href = (string) ($linkAttrs['href'] ?? '#');
+						$children = is_array($item['children'] ?? null) ? $item['children'] : [];
+					?>
+					<li>
+						<?php if ($children !== []):
+							$groupOpen = false;
+							foreach ($children as $childCheck) {
+								$childCheckHref = (string) ($childCheck['link_attributes']['href'] ?? '#');
+								if ($menuCurrent($childCheckHref) !== '') { $groupOpen = true; break; }
+							}
+						?>
+						<details class="mobile-wine-menu"<?= $groupOpen ? ' open' : '' ?>><summary><?= e($item['label'] ?? '') ?><span class="mobile-menu-chevron" aria-hidden="true"></span></summary>
+							<?php foreach ($children as $child): $childHref = (string) ($child['link_attributes']['href'] ?? '#'); ?><a class="mobile-menu-child" href="<?= e($childHref) ?>"<?= $menuCurrent($childHref) ?>><?= e($child['label'] ?? '') ?></a><?php endforeach; ?>
+						</details>
+						<?php else:
+							$extraAttrs = '';
+							if (!empty($linkAttrs['target'])) {
+								$extraAttrs .= ' target="' . e((string) $linkAttrs['target']) . '"';
+							}
+							if (!empty($linkAttrs['rel'])) {
+								$extraAttrs .= ' rel="' . e((string) $linkAttrs['rel']) . '"';
+							}
+						?>
+						<a href="<?= e($href) ?>"<?= $extraAttrs ?><?= $menuCurrent($href) ?>><?= e($item['label'] ?? '') ?></a>
+						<?php endif; ?>
+					</li>
 					<?php endforeach; ?>
 				</ul>
 			</div>

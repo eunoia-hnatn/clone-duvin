@@ -189,7 +189,7 @@
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
   padding: 8px 16px !important;
-  border-radius: 4px !important;
+  border-radius: 0 !important;
   border: 1px solid var(--border, #D9D2C3) !important;
   color: var(--text-primary, #2B2622) !important;
   background: var(--surface, #F4F1EA) !important;

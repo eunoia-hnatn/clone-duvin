@@ -143,10 +143,10 @@ verify(str_contains($articleHtml, 'Duvin') && strlen($articleHtml) > 500, 'Artic
 $lostPwdHtml = capture(static fn () => $pagesController->lostPassword());
 verify(str_contains($lostPwdHtml, 'Duvin') && strlen($lostPwdHtml) > 500, 'Lost password page renders');
 
-// 12. Age Gate 18+ flow: modal overlay + 30-min server-side deny block
+// 12. Age Gate 18+ flow: modal overlay + dynamic server-side deny block
 $agSettings = $site->getSettings()['age_gate'];
 verify($agSettings['cookie_minutes'] > 0, 'Age gate confirm cookie minutes is positive');
-verify($agSettings['deny_minutes'] === 30, 'Age gate deny cookie defaults to 30 minutes');
+verify($agSettings['deny_minutes'] === SiteRepository::ageGateLockoutMinutes(), 'Age gate deny cookie uses AGE_GATE_LOCKOUT_MINUTES single source (default 15)');
 verify(str_contains($homeHtml, 'id="age-gate-overlay"') && str_contains($homeHtml, 'data-cookie-minutes="' . $agSettings['cookie_minutes'] . '"'), 'Home page renders 18+ modal overlay with configured cookie duration');
 verify(str_contains($homeHtml, 'action="/age-verify"'), 'Modal includes POST /age-verify form for deny action');
 
@@ -175,7 +175,7 @@ verify($categories->overview()['title'] === 'Tất Cả Sản Phẩm', 'Category
 verify(str_contains($homeHtml, '/assets/css/home.css?v=') && !str_contains($homeHtml, '/assets/css/pdp.css'), 'Home loads page-specific CSS with cache-busting only');
 verify(str_contains($homeHtml, 'rel="preload" as="image"'), 'Home preloads first hero image');
 verify(str_contains($html, '/assets/css/pdp.css?v=') && !str_contains($html, '/assets/css/home.css'), 'PDP loads page-specific CSS with cache-busting only');
-verify(str_contains($homeHtml, 'https://amis.duvin.vn') && str_contains($homeHtml, 'Về chúng tôi') && str_contains($homeHtml, 'Wine Knowledge') && str_contains($homeHtml, '/danh-muc/old-rare'), 'Header menus match Duvin sitemap structure');
+verify(str_contains($homeHtml, 'https://amis.duvin.vn') && str_contains($homeHtml, 'Amis DuVin') && str_contains($homeHtml, 'Về chúng tôi') && str_contains($homeHtml, '/ve-duvin') && str_contains($homeHtml, '/ve-nha-sang-lap') && str_contains($homeHtml, '/kien-thuc-ruou-vang'), 'Header menus separate Về chúng tôi dropdown, Amis DuVin external link, and Kiến thức rượu vang');
 verify(str_contains($html, '<link rel="canonical" href="/san-pham/vang-do-chateau-margaux-grand-cru-2018'), 'PDP sets dynamic canonical URL');
 
 $oldRareHtml = capture(static fn () => $controller->category('old-rare'));

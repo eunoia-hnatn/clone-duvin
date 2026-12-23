@@ -2,7 +2,8 @@
  * Pusher – Scroll-to-top & Nút liên hệ nhanh
  * Vanilla JS, không phụ thuộc thư viện.
  *
- * Nút scroll-to-top có vị trí cố định; CSS ẩn nút khi menu liên hệ mở.
+ * Nút scroll-to-top và khối liên hệ nhanh nằm chung trong Flexbox stack;
+ * nút scroll-to-top luôn hiển thị phía trên khi đã cuộn xuống, kể cả khi mở menu.
  * Trạng thái hiện của nút dựa trên vị trí cuộn.
  */
 (function () {
@@ -18,7 +19,8 @@
         /* ── Scroll-to-top: hiện / ẩn dựa trên vị trí cuộn ── */
         if (scrollBtn) {
             function updateScrollBtn() {
-                if (window.pageYOffset > 300) {
+                var scrollY = typeof window.scrollY === 'number' ? window.scrollY : (window.pageYOffset || 0);
+                if (scrollY > 300) {
                     scrollBtn.classList.add('is-visible');
                 } else {
                     scrollBtn.classList.remove('is-visible');
@@ -26,6 +28,7 @@
             }
 
             window.addEventListener('scroll', updateScrollBtn, { passive: true });
+            window.addEventListener('resize', updateScrollBtn, { passive: true });
             updateScrollBtn();
 
             scrollBtn.addEventListener('click', function () {
