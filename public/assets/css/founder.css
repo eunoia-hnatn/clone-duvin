@@ -695,3 +695,19 @@
   }
 }
 
+/* Task P4 feedback: square corners on Founder video play button */
+.video-button-wrapper .button.open-video,
+.video-button-wrapper .button.open-video.circle,
+a.button.open-video.icon.circle {
+  border-radius: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+.video-button-wrapper .button.open-video i {
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+

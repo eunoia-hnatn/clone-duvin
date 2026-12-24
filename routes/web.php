@@ -31,6 +31,20 @@ $router->group('/', function (Router $router) use ($home, $products, $pages, $sl
         $query = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
         header('Location: /danh-muc/kien-thuc-1/' . ($query ? '?' . $query : ''), true, 301);
     });
+    // Redirect legacy homepage category URLs to canonical taxonomy slugs without mutating DB rows.
+    $legacyCategoryRedirects = [
+        '/danh-muc/vang-phap' => '/danh-muc/phap',
+        '/danh-muc/vang-y' => '/danh-muc/y',
+        '/danh-muc/vang-tan-the-gioi' => '/danh-muc/wine?country[]=chile&country[]=my&country[]=uc',
+        '/danh-muc/set-thu-ruou' => '/danh-muc/bo-qua-tang',
+    ];
+    foreach ($legacyCategoryRedirects as $legacyPath => $targetUrl) {
+        $router->get($legacyPath, static function () use ($targetUrl): void {
+            $query = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+            $dest = $targetUrl . ($query ? (str_contains($targetUrl, '?') ? '&' : '?') . $query : '');
+            header('Location: ' . $dest, true, 301);
+        });
+    }
     // /danh-muc/ dùng chung cho danh mục bài viết và danh mục sản phẩm: tra bảng article_categories trước,
     // không suy loại danh mục từ mẫu slug.
     $articleCategories = new ArticleRepository();

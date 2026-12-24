@@ -1007,7 +1007,8 @@ button.secondary:hover,
 }
 
 #banner-1158509399 .overlay {
-  background-color: rgba(255, 255, 255, 0);
+  background: linear-gradient(180deg, rgba(16, 14, 13, 0.10) 0%, rgba(16, 14, 13, 0.48) 46%, rgba(16, 14, 13, 0.88) 100%);
+  opacity: 1;
 }
 
 @media (min-width:550px) {
@@ -1070,7 +1071,8 @@ button.secondary:hover,
 }
 
 #banner-1939053351 .overlay {
-  background-color: rgba(255, 255, 255, 0);
+  background: linear-gradient(180deg, rgba(16, 14, 13, 0.10) 0%, rgba(16, 14, 13, 0.48) 46%, rgba(16, 14, 13, 0.88) 100%);
+  opacity: 1;
 }
 
 @media (min-width:550px) {
@@ -2420,7 +2422,7 @@ button.secondary:hover,
 
 @media (max-width: 849px) {
   #footer .duvin-footer-section {
-    padding-bottom: 84px !important;
+    padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
@@ -3059,6 +3061,29 @@ body {
   min-height: 520px;
 }
 
+.homeslider-whisky-range > .loading-spin {
+  display: none !important;
+}
+
+.homeslider-whisky-range .slider:not(.flickity-enabled) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  gap: 20px;
+  overflow: hidden !important;
+  white-space: normal !important;
+  width: 100% !important;
+  padding-bottom: 0 !important;
+}
+
+.homeslider-whisky-range .slider:not(.flickity-enabled) > .price-slide-banner {
+  flex: 0 0 calc((100% - 20px) / 2) !important;
+  width: calc((100% - 20px) / 2) !important;
+  max-width: calc((100% - 20px) / 2) !important;
+  min-width: 0 !important;
+  margin-right: 0 !important;
+}
+
 .homeslider-whisky-range .flickity-viewport {
   min-height: 520px !important;
   height: 520px !important;
@@ -3237,6 +3262,16 @@ body {
     margin-right: 16px !important;
   }
 
+  .homeslider-whisky-range .slider:not(.flickity-enabled) {
+    gap: 16px;
+  }
+
+  .homeslider-whisky-range .slider:not(.flickity-enabled) > .price-slide-banner {
+    flex: 0 0 calc((100% - 16px) / 2) !important;
+    width: calc((100% - 16px) / 2) !important;
+    max-width: calc((100% - 16px) / 2) !important;
+  }
+
   .homeslider-whisky-range .price-slide-banner .slider-whisky-pricerange-title {
     top: 30px !important;
     left: 28px !important;
@@ -3283,6 +3318,19 @@ body {
   .homeslider-whisky-range .slider {
     padding-bottom: 44px !important;
     position: relative !important;
+  }
+
+  .homeslider-whisky-range .slider:not(.flickity-enabled) {
+    gap: 14px;
+    padding-bottom: 44px !important;
+  }
+
+  .homeslider-whisky-range .slider:not(.flickity-enabled) > .price-slide-banner {
+    flex: 0 0 85% !important;
+    width: 85% !important;
+    max-width: 85% !important;
+    min-height: 400px !important;
+    height: 400px !important;
   }
 
   .homeslider-whisky-range .flickity-viewport,
@@ -3435,9 +3483,16 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(22, 22, 22, 0.78) 0%, rgba(22, 22, 22, 0.45) 55%, rgba(22, 22, 22, 0.1) 100%);
+  background: linear-gradient(90deg, rgba(16, 14, 13, 0.86) 0%, rgba(16, 14, 13, 0.68) 55%, rgba(16, 14, 13, 0.30) 100%);
   pointer-events: none;
   z-index: 1;
+}
+
+@media (max-width: 767px) {
+  .home-tab-choosewhisky .category-tab-banner .banner-bg::after,
+  .home-section-choosewhisky .category-tab-banner .banner-bg::after {
+    background: linear-gradient(180deg, rgba(16, 14, 13, 0.84) 0%, rgba(16, 14, 13, 0.72) 60%, rgba(16, 14, 13, 0.45) 100%);
+  }
 }
 
 .home-section-choosewhisky .dtsubtitle p {
@@ -3574,6 +3629,18 @@ a.choosetype-seemore:hover {
 #banner-1939053351 .banner-bg img {
   border-radius: 0 !important;
   object-fit: cover !important;
+}
+
+#banner-1158509399 .overlay,
+#banner-1939053351 .overlay {
+  background: linear-gradient(180deg, rgba(16, 14, 13, 0.10) 0%, rgba(16, 14, 13, 0.48) 46%, rgba(16, 14, 13, 0.88) 100%) !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+#banner-1158509399 .text-box p,
+#banner-1939053351 .text-box p {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 @media (max-width: 549px) {
@@ -3971,7 +4038,7 @@ select {
   }
 }
 
-/* Standalone HTTP error page (404 / 405) */
+/* Standalone HTTP error page (404 / 405 / 500) */
 .duvin-http-error {
   min-height: 100vh;
   margin: 0;
@@ -3981,29 +4048,64 @@ select {
   align-items: center;
   justify-content: center;
   text-align: center;
+  gap: 14px;
   background-color: var(--duvin-bg);
   color: var(--duvin-text-body);
   font-family: var(--duvin-font-body);
 }
 
+.duvin-http-error__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.duvin-http-error__logo img {
+  display: block;
+  width: auto;
+  height: 76px;
+  object-fit: contain;
+}
+
 .duvin-http-error h1 {
-  margin: 0 0 1rem;
+  margin: 0;
   font-family: var(--duvin-font-heading);
   font-size: var(--duvin-type-h2);
   line-height: var(--duvin-leading-heading);
   color: var(--duvin-red-900);
 }
 
-.duvin-http-error a {
+.duvin-http-error__message {
+  max-width: 520px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--duvin-text-body);
+}
+
+.duvin-http-error a.duvin-http-error__cta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
-  color: var(--duvin-red-700);
+  padding: 12px 24px;
+  border: 1px solid var(--duvin-red-600, #B62025);
+  border-radius: 0;
+  background-color: var(--duvin-red-600, #B62025);
+  color: #FFFFFF;
   font-family: var(--duvin-font-body);
   font-size: var(--duvin-type-button);
   font-weight: 600;
   letter-spacing: var(--duvin-tracking-button);
   text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.duvin-http-error a.duvin-http-error__cta:hover,
+.duvin-http-error a.duvin-http-error__cta:focus-visible {
+  background-color: var(--duvin-red-700, #96191E);
+  border-color: var(--duvin-red-700, #96191E);
+  color: #FFFFFF;
 }

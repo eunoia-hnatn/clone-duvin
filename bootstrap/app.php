@@ -22,13 +22,14 @@ Autoloader::register(APP_PATH);
 // 3. Nạp cấu hình từ .env
 Config::load(ROOT_PATH . '/.env');
 
-// Bật hiển thị lỗi khi debug được bật hoặc qua tham số ?debug=1
-if (Config::get('APP_DEBUG') === 'true' || Config::get('APP_DEBUG') === true || isset($_GET['debug'])) {
+// Chỉ bật hiển thị lỗi khi APP_DEBUG=true trong môi trường cấu hình.
+if (Config::get('APP_DEBUG') === 'true' || Config::get('APP_DEBUG') === true) {
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);
 } else {
     ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
     error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 }
 

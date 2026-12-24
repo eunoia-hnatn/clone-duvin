@@ -1572,8 +1572,12 @@ a:hover {
 }
 
 .home-brandlogo-slider:not(.flickity-enabled) {
-	display: flex;
-	flex-wrap: wrap;
+	display: flex !important;
+	flex-wrap: nowrap !important;
+	align-items: stretch;
+	overflow: hidden !important;
+	white-space: normal !important;
+	width: 100% !important;
 }
 
 .home-brandlogo-slider {
