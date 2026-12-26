@@ -15,6 +15,11 @@ on:
         options:
           - code-only
           - all
+      from_sha:
+        description: 'Optional: only upload files changed since this commit SHA (e.g. a54bea23)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   web-deploy:
@@ -37,11 +42,17 @@ jobs:
           FTP_PASS: ${{ secrets.FTP_PASSWORD }}
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_MODE: ${{ github.event.inputs.mode }}
+          FROM_SHA: ${{ github.event.inputs.from_sha }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            if [ "$DISPATCH_MODE" = "all" ]; then
+            if [ -n "$FROM_SHA" ]; then
+              git diff --name-only --diff-filter=ACMR "$FROM_SHA" HEAD > /tmp/changed_files.txt
+              echo "Changed files ($FROM_SHA..HEAD):"
+              cat /tmp/changed_files.txt
+              php scripts/ftp-upload.php --file-list=/tmp/changed_files.txt --force
+            elif [ "$DISPATCH_MODE" = "all" ]; then
               php scripts/ftp-upload.php
             else
               php scripts/ftp-upload.php --code-only
