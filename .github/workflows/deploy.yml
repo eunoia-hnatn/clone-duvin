@@ -25,7 +25,7 @@ jobs:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: 📦 Verify PHP FTP extension
         run: php -r "if (!function_exists('ftp_connect')) { fwrite(STDERR, 'Missing PHP ftp extension' . PHP_EOL); exit(1); }"
@@ -37,6 +37,8 @@ jobs:
           FTP_PASS: ${{ secrets.FTP_PASSWORD }}
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_MODE: ${{ github.event.inputs.mode }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             if [ "$DISPATCH_MODE" = "all" ]; then
@@ -45,9 +47,14 @@ jobs:
               php scripts/ftp-upload.php --code-only
             fi
           else
-            if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+              git diff --name-only --diff-filter=ACMR "$BEFORE_SHA" "$AFTER_SHA" > /tmp/changed_files.txt
+              echo "Changed files ($BEFORE_SHA..$AFTER_SHA):"
+              cat /tmp/changed_files.txt
+              php scripts/ftp-upload.php --file-list=/tmp/changed_files.txt --force
+            elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
               git diff --name-only --diff-filter=ACMR HEAD~1 HEAD > /tmp/changed_files.txt
-              echo "Changed files:"
+              echo "Changed files (HEAD~1..HEAD):"
               cat /tmp/changed_files.txt
               php scripts/ftp-upload.php --file-list=/tmp/changed_files.txt --force
             else
