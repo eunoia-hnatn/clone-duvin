@@ -69,7 +69,13 @@ final class CatalogRepository extends BaseRepository
             "SELECT DISTINCT pv.vintage_year AS name, pv.vintage_year AS slug
              FROM product_vintages pv
              JOIN products p ON p.id = pv.product_id
-             WHERE pv.is_active = 1 AND p.is_active = 1 AND pv.vintage_year IS NOT NULL AND pv.vintage_year != ''
+             WHERE pv.is_active = 1 AND p.is_active = 1
+               AND pv.vintage_year IS NOT NULL
+               AND pv.vintage_year != ''
+               AND pv.vintage_year != 'NV'
+               AND LENGTH(pv.vintage_year) = 4
+               AND pv.vintage_year >= '1900'
+               AND pv.vintage_year <= '2100'
              ORDER BY pv.vintage_year DESC"
         );
         $groups['vintage'] = [

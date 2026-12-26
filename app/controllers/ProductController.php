@@ -80,7 +80,7 @@ final class ProductController extends BaseController
         $relatedProducts = (new RecommendationService())->forProduct($product, $this->products, 8);
         $this->render('product-detail', [
             'pageTitle'       => $product['name'] . ' | Duvin',
-            'pageStyles'      => ['/assets/css/pdp.css'],
+            'pageStyles'      => ['/assets/css/products.css', '/assets/css/pdp.css'],
             'pageScripts'     => ['/assets/js/pdp.js'],
             'body_class'      => 'single-product woocommerce woocommerce-page',
             'product'         => $product,

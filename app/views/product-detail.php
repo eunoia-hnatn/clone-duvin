@@ -68,20 +68,21 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
 
             <!-- Right Info Column -->
             <div class="info col product-infocol">
-                <p class="eyebrow"><?= e($product['category_label'] ?? 'WINE') ?></p>
-                <h1 id="product-name" class="product-title entry-title"><?= e($product['name']) ?></h1>
-                <?php if (!empty($product['short_description'])): ?>
-                    <p class="intro"><?= e($product['short_description']) ?></p>
-                <?php endif; ?>
-
-                <div class="price-line">
-                    <strong class="price" data-vintage="price"><?= e(formatPriceLabel((int) ($currentVintage['price'] ?? $product['price'] ?? 0), $showPrice)) ?></strong>
+                <div class="pdp-top-meta">
+                    <p class="eyebrow"><?= e($product['category_label'] ?? 'WINE') ?></p>
                     <button class="share" type="button" id="share-product" aria-label="Sao chép liên kết sản phẩm">
                         <?= $renderIcon('share') ?> Sao chép liên kết
                     </button>
                 </div>
-                <?php if ($showPrice && !empty($priceNote)): ?>
-                    <p class="tax-note"><?= e($priceNote) ?></p>
+                <h1 id="product-name" class="product-title entry-title"><?= e($product['name']) ?></h1>
+
+                <?php if ($showPrice): ?>
+                    <div class="price-line">
+                        <strong class="price" data-vintage="price"><?= e(formatPriceLabel((int) ($currentVintage['price'] ?? $product['price'] ?? 0), $showPrice)) ?></strong>
+                    </div>
+                    <?php if (!empty($priceNote)): ?>
+                        <p class="tax-note"><?= e($priceNote) ?></p>
+                    <?php endif; ?>
                 <?php endif; ?>
 
                 <!-- Fallback Share Box -->

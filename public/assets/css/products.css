@@ -272,52 +272,61 @@
   color: var(--text-muted, #8C8375);
 }
 
-/* Product Card Grid & Proportions */
+/* Product Editorial Grid & Proportions (Borderless Luxury) */
 .product-small.box {
-  background: var(--surface, #F4F1EA);
-  border: 1px solid var(--border, #D9D2C3);
+  background: transparent;
+  border: 0;
   border-radius: 0;
-  overflow: hidden;
-  transition: all 0.3s ease;
+  box-shadow: none;
+  overflow: visible;
+  transition: opacity 0.25s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
 .product-small.box:hover {
-  border-color: var(--brand-primary, #B62025);
-  box-shadow: 0 6px 20px rgba(182, 32, 37, 0.12);
-  transform: translateY(-2px);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
 }
 
 .product-small .box-image {
-  background: #ffffff;
-  padding: 24px 16px;
+  background: var(--duvin-cream-100, #F4F1EA);
+  padding: 0;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  overflow: hidden;
   aspect-ratio: 1 / 1;
 }
 
+.product-small .box-image a,
+.product-small .box-image .image-zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .product-small .box-image img {
-  max-height: 240px;
-  width: auto;
-  object-fit: contain;
-  margin: 0 auto;
-  transition: transform 0.3s ease;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  margin: 0;
+  transition: transform 0.35s ease;
 }
 
 .product-small:hover .box-image img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 .product-small .box-text-products {
-  padding: 16px 14px 18px;
+  padding: 14px 2px 20px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  justify-content: space-between;
+  justify-content: flex-start;
   text-align: left;
 }
 
