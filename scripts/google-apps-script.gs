@@ -135,6 +135,7 @@ function syncAllRows() {
     errors: [],
     warnings: [],
     seen_skus: {},
+    seen_display_orders: {},
     sheet_skus: [],
     is_full_sync: true
   });
@@ -182,6 +183,7 @@ function syncSelectedRows() {
     errors: [],
     warnings: [],
     seen_skus: {},
+    seen_display_orders: {},
     sheet_skus: [],
     is_full_sync: false
   });
@@ -273,16 +275,18 @@ function runSyncLoop_(sheet, headers, startRow, endRow, batchId, stats) {
 function readSheetChunkWithImages_(sheet, startRow, numRows, props) {
   var range = sheet.getRange(startRow, 1, numRows, DUVIN_CONFIG.EXPECTED_HEADERS.length);
   var values = range.getValues();
+  var displayValues = range.getDisplayValues();
   var formulas = range.getFormulas();
   var rows = [];
 
   for (var i = 0; i < values.length; i++) {
     var rowVals = values[i];
+    var rowDisplay = displayValues[i];
     var rowFormulas = formulas[i];
     var rowNumber = startRow + i;
 
-    var sku = String(rowVals[0] || '').trim().toUpperCase();
-    var name = String(rowVals[1] || '').trim();
+    var sku = String(rowDisplay[0] || '').trim().toUpperCase();
+    var name = String(rowDisplay[1] || '').trim();
     if (sku === '' && name === '') {
       continue; // Bỏ qua dòng trống hoàn toàn
     }
@@ -296,7 +300,7 @@ function readSheetChunkWithImages_(sheet, startRow, numRows, props) {
       if (c === 17) {
         cleanCells.push(imageResult.label);
       } else {
-        cleanCells.push(rowVals[c] !== null && rowVals[c] !== undefined ? String(rowVals[c]).trim() : '');
+        cleanCells.push(rowDisplay[c] !== null && rowDisplay[c] !== undefined ? String(rowDisplay[c]).trim() : '');
       }
     }
 
@@ -313,15 +317,17 @@ function readSheetChunkWithImages_(sheet, startRow, numRows, props) {
 }
 
 /**
- * Chặn trùng Mã sản phẩm (VR-04) xuyên suốt nhiều lượt gửi trong cùng 1 phiên đồng bộ.
+ * Chặn trùng Mã sản phẩm (VR-04) và trùng Thứ tự hiển thị (VR-14) xuyên suốt nhiều lượt gửi trong cùng 1 phiên đồng bộ.
  */
 function filterDuplicateSkusInRun_(rows, stats) {
   stats.seen_skus = stats.seen_skus || {};
+  stats.seen_display_orders = stats.seen_display_orders || {};
   stats.sheet_skus = stats.sheet_skus || [];
   var validRows = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     var sku = String((r.cells && r.cells[0]) || '').trim().toUpperCase();
+    var displayOrder = String((r.cells && r.cells[18]) || '').trim();
     if (sku !== '' && stats.seen_skus[sku]) {
       stats.total_rows += 1;
       stats.error_rows += 1;
@@ -332,6 +338,24 @@ function filterDuplicateSkusInRun_(rows, stats) {
         message: 'Dòng ' + r.row_number + ' (' + sku + '): Trùng Mã sản phẩm với dòng ' + stats.seen_skus[sku] + ' trong cùng phiên đồng bộ.'
       });
       continue;
+    }
+    if (displayOrder !== '' && /^\d+$/.test(displayOrder) && Number(displayOrder) > 0) {
+      var orderKey = String(Number(displayOrder));
+      if (stats.seen_display_orders[orderKey]) {
+        stats.total_rows += 1;
+        stats.error_rows += 1;
+        stats.errors.push({
+          row: r.row_number,
+          sku: sku,
+          code: 'VR-14',
+          message: 'Dòng ' + r.row_number + ' (' + sku + '): Trùng Thứ tự hiển thị ' + orderKey + ' với dòng ' + stats.seen_display_orders[orderKey] + '.'
+        });
+        if (sku !== '') {
+          stats.sheet_skus.push(sku);
+        }
+        continue;
+      }
+      stats.seen_display_orders[orderKey] = r.row_number;
     }
     if (sku !== '') {
       stats.seen_skus[sku] = r.row_number;

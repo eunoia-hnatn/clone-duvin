@@ -445,18 +445,32 @@ try {
             array_merge($baseRow, ['row_number' => 5, 'sku' => 'DV-VAL-TYPE', 'wine_type' => 'Rượu ngoại không tồn tại']),
             array_merge($baseRow, ['row_number' => 6, 'sku' => 'DV-VAL-VINT', 'vintages' => '2018; 2020', 'abv' => '13.5%']),
             array_merge($baseRow, ['row_number' => 7, 'sku' => 'DV-VAL-ORD', 'sort_order' => '-1']),
+            array_merge($baseRow, ['row_number' => 8, 'sku' => 'DV-VAL-ORD-OK', 'sort_order' => '77']),
+            array_merge($baseRow, ['row_number' => 9, 'sku' => 'DV-VAL-ORD-DUP', 'sort_order' => '77']),
         ],
     ], $secretKey);
 
     $codes = array_column($valRes['body']['errors'] ?? [], 'code');
     verify(
         $valRes['status'] === 200
-        && ($valRes['body']['success_rows'] ?? -1) === 0
-        && ($valRes['body']['error_rows'] ?? 0) === 6
-        && $codes === ['VR-06', 'VR-06', 'VR-09', 'VR-07', 'VR-13', 'VR-14'],
-        'Sheet sync strictly enforces length limits, ABV range, wine_type dictionary, 1-1 vintage mapping, and display_order'
+        && ($valRes['body']['success_rows'] ?? -1) === 1
+        && ($valRes['body']['error_rows'] ?? 0) === 7
+        && $codes === ['VR-06', 'VR-06', 'VR-09', 'VR-07', 'VR-13', 'VR-14', 'VR-14'],
+        'Sheet sync strictly enforces length limits, ABV range, wine_type dictionary, 1-1 vintage mapping, and unique display_order'
     );
 } finally {
+    $cleanupOrd = $pdo->prepare('SELECT id FROM products WHERE sku = ?');
+    $cleanupOrd->execute(['DV-VAL-ORD-OK']);
+    $ordProdId = $cleanupOrd->fetchColumn();
+    if ($ordProdId !== false) {
+        $pdo->prepare('DELETE FROM product_vintage_grapes WHERE vintage_id IN (SELECT id FROM product_vintages WHERE product_id = ?)')->execute([(int) $ordProdId]);
+        $pdo->prepare('DELETE FROM product_vintages WHERE product_id = ?')->execute([(int) $ordProdId]);
+        $pdo->prepare('DELETE FROM products WHERE id = ?')->execute([(int) $ordProdId]);
+    }
+    $ordImg = ROOT_PATH . '/public/uploads/products/dv-val-ord-ok.webp';
+    if (is_file($ordImg)) {
+        @unlink($ordImg);
+    }
     $pdo->prepare('DELETE FROM import_logs WHERE batch_id = ?')->execute(['test_validation_rules']);
 }
 

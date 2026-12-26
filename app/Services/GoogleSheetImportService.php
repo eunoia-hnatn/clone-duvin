@@ -158,6 +158,7 @@ final class GoogleSheetImportService extends BaseRepository
 
         $existingProducts = $this->preloadExistingProducts($batchSkus);
         $seenSkusInBatch = [];
+        $seenDisplayOrdersInBatch = [];
 
         $successRows = 0;
         $errorRows = 0;
@@ -245,7 +246,7 @@ final class GoogleSheetImportService extends BaseRepository
                 continue;
             }
 
-            // Kiểm tra Thứ tự hiển thị (Quy tắc 5: rỗng -> cuối danh sách; sai định dạng -> báo lỗi)
+            // Kiểm tra Thứ tự hiển thị (Quy tắc 5: rỗng -> cuối danh sách; sai định dạng hoặc trùng -> báo lỗi)
             $displayOrder = $this->parseDisplayOrder($row['display_order']);
             if ($displayOrder === null) {
                 $errorRows++;
@@ -256,6 +257,19 @@ final class GoogleSheetImportService extends BaseRepository
                     'message' => "Dòng {$sheetRow} ({$sku}): Thứ tự hiển thị '{$row['display_order']}' phải là số nguyên dương (1, 2, 3...) hoặc để trống.",
                 ];
                 continue;
+            }
+            if ($row['display_order'] !== '') {
+                if (isset($seenDisplayOrdersInBatch[$displayOrder])) {
+                    $errorRows++;
+                    $errors[] = [
+                        'row'     => $sheetRow,
+                        'sku'     => $sku,
+                        'code'    => 'VR-14',
+                        'message' => "Dòng {$sheetRow} ({$sku}): Trùng Thứ tự hiển thị {$displayOrder} với dòng {$seenDisplayOrdersInBatch[$displayOrder]}.",
+                    ];
+                    continue;
+                }
+                $seenDisplayOrdersInBatch[$displayOrder] = $sheetRow;
             }
 
             // Tách danh sách Niên vụ (VR-05)
