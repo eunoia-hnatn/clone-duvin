@@ -25,7 +25,7 @@
             </details>
             <?php $groupIndex++; ?>
         <?php endforeach; ?>
-        <?php if (!$isGiftCategory): ?>
+        <?php if (!empty($hasRareProducts)): ?>
             <details class="catalog-filter-group" data-filter-group="rare"<?= !empty($selectedFilters['rare']) ? ' open' : '' ?>>
                 <summary>Bộ sưu tập</summary>
                 <div class="catalog-filter-group__options">

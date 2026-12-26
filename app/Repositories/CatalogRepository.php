@@ -4,6 +4,23 @@ declare(strict_types=1);
 
 final class CatalogRepository extends BaseRepository
 {
+    public function hasRareProducts(): bool
+    {
+        $row = $this->fetch('SELECT 1 FROM products WHERE is_active = 1 AND is_rare = 1 LIMIT 1');
+        return $row !== null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findTaxonomy(string $type, string $slug): ?array
+    {
+        return $this->fetch(
+            'SELECT id, type, name, slug FROM taxonomies WHERE type = :type AND slug = :slug AND is_active = 1 LIMIT 1',
+            ['type' => $type, 'slug' => $slug]
+        );
+    }
+
     /**
      * @param array<string, mixed>|null $category
      * @return array<string, array{title: string, type: string, options: array<int, array<string, mixed>>}>
@@ -84,34 +101,38 @@ final class CatalogRepository extends BaseRepository
             'options' => $vintageRows,
         ];
 
-        $groups['grape'] = [
-            'title' => 'Giống nho',
-            'type' => 'grape',
-            'options' => $this->fetchAll(
-                "SELECT t.name, t.slug
-                 FROM taxonomies t
-                 WHERE t.type = 'grape' AND t.is_active = 1
-                   AND EXISTS (
-                       SELECT 1 FROM product_vintage_grapes pvg
-                       JOIN product_vintages pv ON pv.id = pvg.vintage_id
-                       JOIN products p ON p.id = pv.product_id
-                       WHERE pvg.grape_id = t.id AND pv.is_active = 1 AND p.is_active = 1
-                   )
-                 ORDER BY t.display_order ASC, t.name ASC"
-            ),
-        ];
+        if ($categoryType !== 'grape') {
+            $groups['grape'] = [
+                'title' => 'Giống nho',
+                'type' => 'grape',
+                'options' => $this->fetchAll(
+                    "SELECT t.name, t.slug
+                     FROM taxonomies t
+                     WHERE t.type = 'grape' AND t.is_active = 1
+                       AND EXISTS (
+                           SELECT 1 FROM product_vintage_grapes pvg
+                           JOIN product_vintages pv ON pv.id = pvg.vintage_id
+                           JOIN products p ON p.id = pv.product_id
+                           WHERE pvg.grape_id = t.id AND pv.is_active = 1 AND p.is_active = 1
+                       )
+                     ORDER BY t.display_order ASC, t.name ASC"
+                ),
+            ];
+        }
 
-        $groups['producer'] = [
-            'title' => 'Nhà sản xuất',
-            'type' => 'producer',
-            'options' => $this->fetchAll(
-                "SELECT t.name, t.slug
-                 FROM taxonomies t
-                 WHERE t.type = 'producer' AND t.is_active = 1
-                   AND EXISTS (SELECT 1 FROM products p WHERE p.producer_id = t.id AND p.is_active = 1)
-                 ORDER BY t.display_order ASC, t.name ASC"
-            ),
-        ];
+        if ($categoryType !== 'producer') {
+            $groups['producer'] = [
+                'title' => 'Nhà sản xuất',
+                'type' => 'producer',
+                'options' => $this->fetchAll(
+                    "SELECT t.name, t.slug
+                     FROM taxonomies t
+                     WHERE t.type = 'producer' AND t.is_active = 1
+                       AND EXISTS (SELECT 1 FROM products p WHERE p.producer_id = t.id AND p.is_active = 1)
+                     ORDER BY t.display_order ASC, t.name ASC"
+                ),
+            ];
+        }
 
         $groups['classification'] = [
             'title' => 'Đẳng cấp',

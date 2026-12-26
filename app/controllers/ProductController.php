@@ -19,6 +19,31 @@ final class ProductController extends BaseController
         $this->listing($this->categories->overview());
     }
 
+    public function byTaxonomy(string $type, string $slug): void
+    {
+        $category = $this->categories->findBySlug($slug);
+        if ($category === null || ($category['type'] ?? '') !== $type) {
+            if ($type === 'grape') {
+                $grape = $this->catalog->findTaxonomy('grape', $slug);
+                if ($grape === null) {
+                    $this->notFound();
+                    return;
+                }
+                $this->listing([
+                    'id'    => (int) $grape['id'],
+                    'type'  => 'grape',
+                    'slug'  => (string) $grape['slug'],
+                    'title' => (string) $grape['name'],
+                    'desc'  => '',
+                ], ['grape' => [(string) $grape['slug']]]);
+                return;
+            }
+            $this->notFound();
+            return;
+        }
+        $this->listing($category);
+    }
+
     public function category(string $slug): void
     {
         $category = $this->categories->findBySlug($slug);
@@ -26,35 +51,31 @@ final class ProductController extends BaseController
             $this->notFound();
             return;
         }
-        if (($category['type'] ?? '') === 'producer') {
-            $brand = (new BrandRepository())->findBySlug($category['slug']);
-            $this->render('producer-detail', [
-                'pageTitle' => $category['title'] . ' | Nhà sản xuất | Duvin',
-                'pageStyles' => ['/assets/css/producer.css'],
-                'producer' => $brand ?? $category,
-                'products' => $this->products->forCategory($category),
-                'detail' => $this->catalog->detail(),
-                'priceNote' => $this->catalog->priceNote(),
-                'site' => $this->site->content(),
-            ]);
-            return;
-        }
         $this->listing($category);
     }
 
-    private function listing(array $category): void
+    /**
+     * @param array<string, mixed> $category
+     * @param array<string, list<string>> $forcedFilters
+     */
+    private function listing(array $category, array $forcedFilters = []): void
     {
         $isGiftCategory = $category['slug'] === 'bo-qua-tang';
         $choices = $this->catalog->filterChoices($isGiftCategory, $category);
+        $hasRare = !$isGiftCategory && $this->catalog->hasRareProducts();
         $selected = [];
         foreach (array_keys($choices) as $key) {
             $raw = $_GET[$key] ?? [];
             $selected[$key] = array_values(array_unique(array_filter((array) $raw, static fn ($value): bool => is_string($value) && $value !== '')));
         }
-        $selected['rare'] = !$isGiftCategory && in_array('1', (array) ($_GET['rare'] ?? []), true) ? ['1'] : [];
+        foreach ($forcedFilters as $fKey => $fValues) {
+            $selected[$fKey] = $fValues;
+        }
+        $selected['rare'] = $hasRare && in_array('1', (array) ($_GET['rare'] ?? []), true) ? ['1'] : [];
         $selected['s'] = is_string($_GET['s'] ?? null) ? $_GET['s'] : '';
         $sort = ($_GET['sort'] ?? '') === 'name' ? 'name' : 'featured';
-        $allProducts = $this->products->filtered($selected, $category, $sort);
+        $queryCategory = ($category['type'] ?? '') === 'grape' ? $this->categories->overview() : $category;
+        $allProducts = $this->products->filtered($selected, $queryCategory, $sort);
         $perPage = 12;
         $totalItems = count($allProducts);
         $totalPages = max(1, (int) ceil($totalItems / $perPage));
@@ -75,6 +96,7 @@ final class ProductController extends BaseController
             'pageScripts'        => ['/assets/js/catalog-filter.js'],
             'category'           => $category,
             'isGiftCategory'     => $isGiftCategory,
+            'hasRareProducts'    => $hasRare,
             'products'           => $products,
             'pagination'         => $pagination,
             'selectedFilters'    => $selected,

@@ -20,6 +20,21 @@ $router->group('/', function (Router $router) use ($home, $products, $pages, $sl
     $router->get('/', [$home, 'index']);
     $router->get('/home', [$home, 'index']);
     $router->get('/san-pham', [$products, 'index']);
+    $router->get('/san-pham/loai/{slug}', static function (string $slug) use ($products): void {
+        $products->byTaxonomy('wine_type', $slug);
+    }, ['slug' => $slug]);
+    $router->get('/san-pham/quoc-gia/{slug}', static function (string $slug) use ($products): void {
+        $products->byTaxonomy('country', $slug);
+    }, ['slug' => $slug]);
+    $router->get('/san-pham/nha-san-xuat/{slug}', static function (string $slug) use ($products): void {
+        $products->byTaxonomy('producer', $slug);
+    }, ['slug' => $slug]);
+    $router->get('/san-pham/giong-nho/{slug}', static function (string $slug) use ($products): void {
+        $products->byTaxonomy('grape', $slug);
+    }, ['slug' => $slug]);
+    $router->get('/san-pham/old-rare', static function () use ($products): void {
+        $products->category('old-rare');
+    });
     // Legacy demo links requested a non-existent second product page.
     // Preserve filter query parameters; filtering remains a Back-end task.
     $router->get('/san-pham/page/2', static function (): void {
@@ -58,7 +73,6 @@ $router->group('/', function (Router $router) use ($home, $products, $pages, $sl
     $router->get('/ve-duvin', [$pages, 'about']);
     $router->get('/ve-nha-sang-lap', [$pages, 'founder']);
     $router->get('/dich-vu-ca-nhan-hoa', [$pages, 'personalizedService']);
-    $router->get('/bo-suu-tap', [$pages, 'collections']);
     $router->get('/kien-thuc-ruou-vang', [$pages, 'blog']);
     $router->get('/kien-thuc-ruou-vang/page/{page}', static function (string $page) use ($pages): void {
         $pages->blog((int) $page);

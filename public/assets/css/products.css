@@ -286,9 +286,9 @@
 }
 
 .product-small.box:hover {
-  border-color: transparent;
-  box-shadow: none;
-  transform: none;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 .product-small .box-image {
@@ -314,11 +314,11 @@
   max-height: none;
   object-fit: cover;
   margin: 0;
-  transition: transform 0.35s ease;
+  transition: none;
 }
 
 .product-small:hover .box-image img {
-  transform: scale(1.03);
+  transform: none !important;
 }
 
 .product-small .box-text-products {
@@ -592,9 +592,10 @@
 
 .product-small.box:hover,
 .product-small:focus-within .box {
-  border-color: transparent;
-  box-shadow: none;
-  transform: none;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  outline: none;
 }
 
 .product-small .box-image {
@@ -604,11 +605,48 @@
 
 .product-small .box-image img {
   max-width: 100%;
-  transition: transform 300ms ease;
+  transition: none;
 }
 
 .product-small:hover .box-image img {
-  transform: scale(1.03);
+  transform: none !important;
+}
+
+.duvin-plp-header {
+  padding: 28px 0 12px;
+  border-bottom: 1px solid rgba(43, 38, 34, 0.08);
+}
+
+.duvin-plp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+  font-family: var(--duvin-font-body);
+  font-size: var(--duvin-type-caption);
+}
+
+.duvin-plp-breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.duvin-plp-breadcrumb a:hover {
+  color: var(--brand-primary);
+}
+
+.duvin-plp-breadcrumb .last {
+  color: var(--text-primary);
+}
+
+.duvin-plp-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--duvin-font-heading);
+  font-size: var(--duvin-type-h2);
+  line-height: var(--duvin-leading-heading);
 }
 
 .product-small .box-text-products {

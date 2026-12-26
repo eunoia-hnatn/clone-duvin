@@ -16,48 +16,6 @@ final class SiteRepository extends BaseRepository
     /**
      * @return array<string, mixed>
      */
-    public function collections(): array
-    {
-        $row = $this->fetch("SELECT payload FROM home_sections WHERE section_group = 'content' AND section_key = 'collections' AND is_active = 1 LIMIT 1");
-        $configured = json_decode((string) ($row['payload'] ?? ''), true);
-
-        $occasions = $this->fetchAll(
-            "SELECT t.name, t.slug
-             FROM taxonomies t
-             WHERE t.type IN ('gift_occasion', 'gift_box', 'gift_recipient') AND t.is_active = 1
-             ORDER BY t.display_order ASC, t.name ASC"
-        );
-
-        $rareProducts = $this->fetchAll(
-            "SELECT p.name, p.slug, p.primary_image AS image, p.short_description, t_country.name AS country
-             FROM products p
-             LEFT JOIN taxonomies t_country ON t_country.id = p.country_id
-             WHERE p.is_active = 1 AND p.is_rare = 1
-             ORDER BY p.display_order ASC, p.id ASC
-             LIMIT 4"
-        );
-
-        $giftProducts = $this->fetchAll(
-            "SELECT p.name, p.slug, p.primary_image AS image, p.short_description, t_country.name AS country
-             FROM products p
-             JOIN taxonomies t_type ON t_type.id = p.wine_type_id
-             LEFT JOIN taxonomies t_country ON t_country.id = p.country_id
-             WHERE p.is_active = 1 AND t_type.slug = 'bo-qua-tang'
-             ORDER BY p.display_order ASC, p.id ASC
-             LIMIT 4"
-        );
-
-        return [
-            'configured' => is_array($configured) ? $configured : [],
-            'occasions' => $occasions,
-            'rare_products' => $rareProducts,
-            'gift_products' => $giftProducts,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
     public function content(): array
     {
         $settings = $this->getSettings();
@@ -106,19 +64,19 @@ final class SiteRepository extends BaseRepository
 
         $wineChildren = array_map(static fn (array $t): array => [
             'attributes' => ['class' => 'menu-item menu-item-type-taxonomy'],
-            'link_attributes' => ['class' => '', 'href' => '/danh-muc/' . $t['slug']],
+            'link_attributes' => ['class' => '', 'href' => '/san-pham/loai/' . $t['slug']],
             'label' => (string) $t['name'],
             'children' => [],
         ], $wineTypes);
 
         $producerLinks = array_map(static fn (array $t): array => [
             'label' => (string) $t['name'],
-            'url' => '/danh-muc/' . $t['slug'],
+            'url' => '/san-pham/nha-san-xuat/' . $t['slug'],
         ], $producers);
         if ($producerLinks !== []) {
             $producerLinks[] = [
                 'label' => 'Xem tất cả',
-                'url' => '/danh-muc/wine',
+                'url' => '/san-pham',
                 'is_view_all' => true,
             ];
         }
@@ -128,10 +86,10 @@ final class SiteRepository extends BaseRepository
         return [
             'contact' => $contact,
             'wine_mega' => [
-                'Loại vang' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $wineTypes),
-                'Quốc gia' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $countries),
+                'Loại vang' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham/loai/' . $t['slug']], $wineTypes),
+                'Quốc gia' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham/quoc-gia/' . $t['slug']], $countries),
                 'Nhà sản xuất' => $producerLinks,
-                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham?grape=' . rawurlencode($t['slug'])], $grapes),
+                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham/giong-nho/' . $t['slug']], $grapes),
             ],
             'menus' => [
                 'header_contact' => [

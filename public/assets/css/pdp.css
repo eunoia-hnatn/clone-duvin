@@ -783,15 +783,16 @@
 }
 
 #product-detail-view #related-section .product-small.box {
-  border: 0;
+  border: 0 !important;
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
 #product-detail-view #related-section .product-small.box:is(:hover, :focus-within) {
-  border-color: transparent;
-  box-shadow: none;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 #product-detail-view #related-section .product-small .product-title,
