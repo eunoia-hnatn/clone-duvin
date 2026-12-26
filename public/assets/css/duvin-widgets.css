@@ -500,6 +500,19 @@ body.under18-page {
     font-size: 14px;
 }
 
+.duvin-mega__view-all {
+    margin-top: 6px;
+    color: var(--duvin-red, #B62025) !important;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.8125rem;
+}
+
+.duvin-mega__view-all::after {
+    content: " →";
+}
+
 /* Mobile drawer: override the Flatsome off-canvas shell without editing vendor CSS. */
 #masthead a[data-open="#main-menu"] {
     display: inline-flex;
@@ -1406,8 +1419,113 @@ body:has(.mfp-wrap) .pusher-stack {
     .pusher-options,
     .pusher-option,
     .pusher-toggle,
-    .pusher-scroll-top {
+    .pusher-scroll-top,
+    .duvin-toast {
         transition: none;
         animation: none;
+    }
+}
+
+/* === SHARED TOAST NOTIFICATION SYSTEM === */
+.duvin-toast-region {
+    position: fixed;
+    top: 96px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.duvin-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #ffffff;
+    color: var(--duvin-text, #161616);
+    border: 1px solid rgba(30, 27, 24, 0.14);
+    border-left: 3px solid var(--duvin-charcoal-900, #1E1B18);
+    border-radius: 0;
+    box-shadow: 0 12px 32px rgba(22, 22, 22, 0.12);
+    font-family: var(--duvin-font-body);
+    opacity: 0;
+    transform: translateX(16px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.duvin-toast.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.duvin-toast.is-leaving {
+    opacity: 0;
+    transform: translateX(16px);
+}
+
+.duvin-toast--success {
+    border-left-color: #3F6B4F;
+}
+
+.duvin-toast--warning {
+    border-left-color: #A8752B;
+}
+
+.duvin-toast--error {
+    border-left-color: var(--duvin-red-600, #B62025);
+}
+
+.duvin-toast__body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.duvin-toast__title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: var(--duvin-text, #161616);
+}
+
+.duvin-toast__message {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--duvin-text-body, #2B2622);
+    word-break: break-word;
+}
+
+.duvin-toast__close {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin: -2px -4px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-secondary, #5B5349);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.duvin-toast__close:hover {
+    color: var(--duvin-red-600, #B62025);
+}
+
+@media (max-width: 549px) {
+    .duvin-toast-region {
+        top: 80px;
+        right: 16px;
+        left: 16px;
+        width: auto;
     }
 }

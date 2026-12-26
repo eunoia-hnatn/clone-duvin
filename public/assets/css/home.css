@@ -1298,7 +1298,7 @@ a:hover {
 	overflow-y: visible;
 }
 
-.home-mainslider > .loading-spin {
+.home-mainslider>.loading-spin {
 	display: none !important;
 }
 
@@ -1407,25 +1407,25 @@ a:hover {
 	margin-block: 16px 0;
 }
 
-/* Hero pagination: 5 circular dots + Topbar-style square black Tooltip on hover/focus */
+/* Hero pagination: 5 circular dots aligned to left red panel + Topbar-style square black Tooltip on hover/focus */
 .home-mainslider .flickity-page-dots {
 	position: absolute !important;
-	left: 50% !important;
+	left: max(var(--duvin-page-gutter), calc((100vw - var(--duvin-content-width)) / 2 + var(--duvin-page-gutter))) !important;
 	right: auto !important;
-	bottom: 14px !important;
+	bottom: 20px !important;
 	top: auto !important;
 	width: auto !important;
 	max-width: none !important;
 	box-sizing: border-box !important;
-	padding: 0 8px !important;
+	padding: 0 !important;
 	margin: 0 !important;
 	display: inline-flex !important;
 	flex-wrap: nowrap !important;
 	align-items: center !important;
-	justify-content: center !important;
+	justify-content: flex-start !important;
 	gap: 4px !important;
 	overflow: visible !important;
-	transform: translateX(-50%) !important;
+	transform: none !important;
 	opacity: 1 !important;
 	pointer-events: auto !important;
 	z-index: 20 !important;
@@ -1536,6 +1536,7 @@ a:hover {
 }
 
 @media (hover: hover) and (pointer: fine) {
+
 	.home-mainslider .flickity-page-dots .dot[data-tooltip]:hover::before,
 	.home-mainslider .flickity-page-dots .dot[data-tooltip]:hover::after {
 		opacity: 1;
@@ -1963,8 +1964,8 @@ a:hover {
 		z-index: 20 !important;
 	}
 
-	#section_1194579430 .home-mainslider .flickity-page-dots > span,
-	.home-mainslider .flickity-page-dots > span {
+	#section_1194579430 .home-mainslider .flickity-page-dots>span,
+	.home-mainslider .flickity-page-dots>span {
 		display: none !important;
 		width: 0 !important;
 		height: 0 !important;

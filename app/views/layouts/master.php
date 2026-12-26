@@ -8,6 +8,7 @@
 <?php include __DIR__ . '/partials/mobile-drawer.php'; ?>
 <?php include __DIR__ . '/../pusher.php'; ?>
 <?php include __DIR__ . '/../components/age-gate-modal.php'; ?>
+<div id="duvin-toast-region" class="duvin-toast-region" aria-live="polite" aria-atomic="false"></div>
 <?php include __DIR__ . '/partials/scripts.php'; ?>
 </body>
 </html>

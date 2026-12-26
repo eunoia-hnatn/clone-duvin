@@ -70,68 +70,73 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
             <div class="info col product-infocol">
                 <p class="eyebrow"><?= e($product['category_label'] ?? 'WINE') ?></p>
                 <h1 id="product-name" class="product-title entry-title"><?= e($product['name']) ?></h1>
-                <p class="intro"><?= e($product['short_description'] ?? 'Tuyển chọn vang cao cấp tại Duvin.') ?></p>
+                <?php if (!empty($product['short_description'])): ?>
+                    <p class="intro"><?= e($product['short_description']) ?></p>
+                <?php endif; ?>
 
                 <div class="price-line">
                     <strong class="price" data-vintage="price"><?= e(formatPriceLabel((int) ($currentVintage['price'] ?? $product['price'] ?? 0), $showPrice)) ?></strong>
-                    <button class="share" type="button" id="share-product" aria-label="Chia sẻ liên kết sản phẩm">
-                        <?= $renderIcon('share') ?> Chia sẻ sản phẩm
+                    <button class="share" type="button" id="share-product" aria-label="Sao chép liên kết sản phẩm">
+                        <?= $renderIcon('share') ?> Sao chép liên kết
                     </button>
                 </div>
-                <p class="tax-note"><?= e($priceNote) ?></p>
+                <?php if ($showPrice && !empty($priceNote)): ?>
+                    <p class="tax-note"><?= e($priceNote) ?></p>
+                <?php endif; ?>
 
                 <!-- Fallback Share Box -->
                 <div id="copy-fallback" class="copy-fallback" hidden>
-                    <label for="product-link">Sao chép thủ công thông tin hỏi mua</label>
-                    <textarea id="product-link" rows="5" readonly></textarea>
+                    <label for="product-link">Sao chép thủ công liên kết sản phẩm</label>
+                    <textarea id="product-link" rows="3" readonly></textarea>
                 </div>
 
-                <!-- Attributes Grid (7 fields) -->
+                <?php
+                $isNonEmpty = static fn (?string $val): bool => trim((string) $val) !== '' && trim((string) $val) !== '—';
+                $currentGrape = ($currentVintage['grape'] ?? '') !== '' ? (string) $currentVintage['grape'] : (string) ($product['grape'] ?? '');
+                $attrProducer = (string) ($product['producer'] ?? '');
+                $attrAlcohol = (string) ($currentVintage['alcohol'] ?? '');
+                $attrClassification = (string) ($currentVintage['classification'] ?? '');
+                $attrCategory = (string) ($product['category_label'] ?? '');
+                $attrOrigin = (string) ($product['origin'] ?? '');
+                ?>
+                <!-- Attributes Grid (7 standard fields, empty fields hidden) -->
                 <dl class="attributes">
-                    <div class="attribute">
+                    <div class="attribute"<?= $isNonEmpty($attrProducer) ? '' : ' hidden' ?>>
                         <dt>Nhà sản xuất</dt>
-                        <dd><?= e($product['producer'] ?? '—') ?></dd>
+                        <dd><?= e($attrProducer) ?></dd>
                     </div>
                     <div class="attribute">
                         <dt><label for="vintage-select">Niên vụ</label></dt>
                         <dd>
-                            <?php if ($product['type'] === 'gift'): ?>
-                                <span>Tiêu chuẩn</span>
-                            <?php else: ?>
-                                <select id="vintage-select" aria-describedby="vintage-help">
-                                    <?php foreach ($vintages as $vintage): ?>
-                                        <option value="<?= e($vintage['year']) ?>"><?= e($vintage['year']) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            <?php endif; ?>
+                            <select id="vintage-select" aria-describedby="vintage-help">
+                                <?php foreach ($vintages as $vintage): ?>
+                                    <option value="<?= e($vintage['year']) ?>"><?= e($vintage['year']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </dd>
                     </div>
-                    <div class="attribute">
-                        <dt>Nồng độ cồn</dt>
-                        <dd data-vintage="alcohol"><?= e($currentVintage['alcohol']) ?></dd>
+                    <div class="attribute" data-attr-row="alcohol"<?= $isNonEmpty($attrAlcohol) ? '' : ' hidden' ?>>
+                        <dt>Nồng độ (% ABV)</dt>
+                        <dd data-vintage="alcohol"><?= e($attrAlcohol) ?></dd>
                     </div>
-                    <div class="attribute">
+                    <div class="attribute" data-attr-row="grape"<?= $isNonEmpty($currentGrape) ? '' : ' hidden' ?>>
                         <dt>Giống nho</dt>
-                        <dd data-vintage="grape"><?= e(($currentVintage['grape'] ?? '') !== '' ? $currentVintage['grape'] : (($product['grape'] ?? '') !== '' ? $product['grape'] : '—')) ?></dd>
+                        <dd data-vintage="grape"><?= e($currentGrape) ?></dd>
                     </div>
-                    <div class="attribute">
-                        <dt>Phân hạng</dt>
-                        <dd data-vintage="classification"><?= e($currentVintage['classification']) ?></dd>
+                    <div class="attribute" data-attr-row="classification"<?= $isNonEmpty($attrClassification) ? '' : ' hidden' ?>>
+                        <dt>Đẳng cấp</dt>
+                        <dd data-vintage="classification"><?= e($attrClassification) ?></dd>
                     </div>
-                    <div class="attribute">
+                    <div class="attribute"<?= $isNonEmpty($attrCategory) ? '' : ' hidden' ?>>
+                        <dt>Loại rượu</dt>
+                        <dd><?= e($attrCategory) ?></dd>
+                    </div>
+                    <div class="attribute"<?= $isNonEmpty($attrOrigin) ? '' : ' hidden' ?>>
                         <dt>Xuất xứ</dt>
-                        <dd><?= e($product['origin'] ?? '—') ?></dd>
-                    </div>
-                    <div class="attribute">
-                        <dt>Dung tích</dt>
-                        <dd><?= e($currentVintage['volume'] ?? $product['volume'] ?? '750 ml') ?></dd>
-                    </div>
-                    <div class="attribute">
-                        <dt>Tình trạng</dt>
-                        <dd><?= $product['in_stock'] ? 'Còn hàng' : 'Liên hệ' ?></dd>
+                        <dd><?= e($attrOrigin) ?></dd>
                     </div>
                 </dl>
-                <p id="vintage-help" class="sr-only">Thay đổi niên vụ sẽ cập nhật giá, nồng độ, phân hạng và ghi chú hương vị tương ứng.</p>
+                <p id="vintage-help" class="sr-only">Thay đổi niên vụ sẽ cập nhật các thuộc tính, ghi chú hương vị và đánh giá chuyên gia tương ứng.</p>
 
                 <!-- Support & CTA Column -->
                 <div class="support-column">
@@ -147,7 +152,6 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                             <a class="button alert is-outline lowercase expand productcontact-mess wide" data-consult-channel="messenger" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>" href="<?= e($contact['messenger'] ?? 'https://www.facebook.com/messages/t/DuVinVN') ?>" target="_blank" rel="noopener noreferrer">
                                 Nhắn tin qua Messenger
                             </a>
-                            <button class="button productcontact-copy" type="button" id="copy-consultation" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>">Sao chép thông tin hỏi mua</button>
                         </div>
                     </div>
 
@@ -168,7 +172,26 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         </section>
     </div>
 
-    <!-- Product Detail & Tasting Notes Section -->
+    <!-- Product Detail Section (Unified section matching 19-column Google Sheet structure) -->
+    <?php
+    $shortDesc = trim((string) ($product['short_description'] ?? ''));
+    $fullDesc = trim((string) ($product['full_description'] ?? ''));
+    $storageAdvice = trim((string) ($product['storage_advice'] ?? ''));
+    $targetAudience = trim((string) ($product['target_audience'] ?? ''));
+    $tastingLabels = [
+        'color'  => 'Màu sắc',
+        'aroma'  => 'Mùi hương',
+        'palate' => 'Hương vị',
+        'finish' => 'Hậu vị',
+    ];
+    $hasTasting = false;
+    foreach ($tastingLabels as $tKey => $tLabel) {
+        if ($isNonEmpty((string) ($currentVintage[$tKey] ?? ''))) {
+            $hasTasting = true;
+            break;
+        }
+    }
+    ?>
     <section class="section details-section" aria-labelledby="detail-heading">
         <div class="container reading">
             <div class="section-heading">
@@ -179,118 +202,108 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                 <span class="vintage-tag">NIÊN VỤ <span data-vintage="year"><?= e($currentVintage['year']) ?></span></span>
             </div>
 
-            <div class="detail-title">
-                <h3><?= e($product['name']) ?></h3>
-            </div>
-
-            <h3>Giới thiệu tổng quan</h3>
-            <p class="body-copy" data-vintage="description"><?= e($currentVintage['description'] ?? $product['full_description'] ?? $product['short_description'] ?? '') ?></p>
-
-            <h3>Tasting Notes (Ghi chú thưởng rượu)</h3>
-            <div class="tasting">
-                <?php
-                $tastingLabels = [
-                    'color'  => 'Màu sắc',
-                    'aroma'  => 'Mùi hương',
-                    'palate' => 'Hương vị',
-                    'finish' => 'Hậu vị'
-                ];
-                $step = 1;
-                foreach ($tastingLabels as $key => $label): ?>
-                    <div class="taste">
-                        <span>0<?= $step++ ?></span>
-                        <h4><?= e($label) ?></h4>
-                        <p data-vintage="<?= e($key) ?>"><?= e($currentVintage[$key]) ?></p>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-
-            <div id="description-extra" hidden>
-                <div class="detail-columns">
-                    <div>
-                        <h3>Thông số kỹ thuật</h3>
-                        <dl class="specs">
-                            <div><dt>Tên sản phẩm</dt><dd><?= e($product['name']) ?></dd></div>
-                            <div><dt>Loại sản phẩm</dt><dd><?= e($product['category_label'] ?? '—') ?></dd></div>
-                            <div><dt>Xuất xứ</dt><dd><?= e($product['origin'] ?? '—') ?></dd></div>
-                            <div><dt>Dung tích</dt><dd><?= e($currentVintage['volume'] ?? $product['volume'] ?? '750 ml') ?></dd></div>
-                            <div><dt>Niên vụ</dt><dd data-vintage="year"><?= e($currentVintage['year']) ?></dd></div>
-                            <div><dt>Nồng độ</dt><dd data-vintage="alcohol"><?= e($currentVintage['alcohol']) ?></dd></div>
-                            <div><dt>Phân hạng</dt><dd data-vintage="classification"><?= e($currentVintage['classification']) ?></dd></div>
-                        </dl>
-                    </div>
-                    <div>
-                        <div class="editorial-block">
-                            <h3>Bảo quản &amp; cách thưởng thức</h3>
-                            <p class="body-copy">Bảo quản ở nhiệt độ mát mẻ (12–16°C), độ ẩm ổn định, tránh ánh nắng trực tiếp và rung lắc. Phục vụ ngon nhất ở 16–18°C, mở trước 30–60 phút để vang thở và bung tỏa cấu trúc tốt nhất.</p>
-                        </div>
-                        <div class="editorial-block">
-                            <h3>Dành cho ai?</h3>
-                            <p class="body-copy">Thích hợp cho những người yêu thích hương vị vang có chiều sâu, dùng trong những bữa tối sum họp gia đình, tiệc chiêu đãi sang trọng hoặc làm quà biếu đối tác quan trọng.</p>
-                        </div>
-                    </div>
+            <?php if ($shortDesc !== ''): ?>
+                <div class="editorial-block">
+                    <h3>Giới thiệu tổng quan</h3>
+                    <p class="body-copy"><?= e($shortDesc) ?></p>
                 </div>
+            <?php endif; ?>
 
-                <h3>Mua rượu vang chính hãng tại DuVin</h3>
-                <p class="body-copy">Đội ngũ chuyên gia Duvin luôn đồng hành để mang đến cho bạn trải nghiệm thưởng vang trọn vẹn nhất. Mọi sản phẩm đều được bảo quản trong hầm lạnh chuyên dụng đạt tiêu chuẩn quốc tế.</p>
-                <address id="contact-duvin" class="contact-strip">
-                    <span>Showroom: <?= e($contact['address'] ?? '58B Võ Văn Dũng, Hoàng Cầu, Đống Đa, Hà Nội') ?></span>
-                    <a href="tel:<?= e($contact['hotline'] ?? '+84589598386') ?>">Hotline: <?= e($contact['hotline_display'] ?? '058 959 8386') ?></a>
-                    <a href="/">Website Duvin ↗</a>
-                </address>
+            <div class="editorial-block" data-tasting-block<?= $hasTasting ? '' : ' hidden' ?>>
+                <h3>Tasting notes</h3>
+                <div class="tasting">
+                    <?php $step = 1; foreach ($tastingLabels as $key => $label): ?>
+                        <?php $tasteVal = (string) ($currentVintage[$key] ?? ''); ?>
+                        <div class="taste" data-taste-item="<?= e($key) ?>"<?= $isNonEmpty($tasteVal) ? '' : ' hidden' ?>>
+                            <span>0<?= $step++ ?></span>
+                            <h4><?= e($label) ?></h4>
+                            <p data-vintage="<?= e($key) ?>"><?= e($tasteVal) ?></p>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
             </div>
 
-            <div class="description-toggle-wrap">
-                <button id="description-toggle" class="button" type="button" aria-expanded="false" aria-controls="description-extra">
-                    Xem thêm chi tiết <span aria-hidden="true">↓</span>
-                </button>
-            </div>
+            <?php if ($fullDesc !== ''): ?>
+                <div class="editorial-block">
+                    <h3>Thông tin chi tiết sản phẩm</h3>
+                    <?php
+                    $detailParts = array_values(array_filter(array_map('trim', explode('|', $fullDesc)), static fn (string $part): bool => $part !== ''));
+                    ?>
+                    <?php if (count($detailParts) > 1): ?>
+                        <ul class="detail-spec-list">
+                            <?php foreach ($detailParts as $part): ?>
+                                <li><?= e($part) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php else: ?>
+                        <p class="body-copy"><?= e($fullDesc) ?></p>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($storageAdvice !== ''): ?>
+                <div class="editorial-block">
+                    <h3>Bảo quản &amp; Cách thưởng thức</h3>
+                    <p class="body-copy"><?= e($storageAdvice) ?></p>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($targetAudience !== ''): ?>
+                <div class="editorial-block">
+                    <h3>Sản phẩm dành cho ai?</h3>
+                    <p class="body-copy"><?= e($targetAudience) ?></p>
+                </div>
+            <?php endif; ?>
         </div>
     </section>
 
-    <!-- Expert Reviews Section -->
-    <section class="section">
-        <div class="container">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Góc nhìn từ chuyên gia</p>
-                    <h2>Đánh giá &amp; Nhận định</h2>
+    <!-- Expert Reviews Section (Hidden completely when empty per DR-F6.1.01) -->
+    <?php if (!empty($reviews)): ?>
+        <section class="section" aria-labelledby="reviews-heading">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Góc nhìn từ chuyên gia</p>
+                        <h2 id="reviews-heading">Đánh giá &amp; Nhận định</h2>
+                    </div>
+                    <p>Tham khảo đánh giá từ các hội đồng nếm thử uy tín.</p>
                 </div>
-                <p>Tham khảo đánh giá từ các hội đồng nếm thử uy tín.</p>
+                <div class="reviews">
+                    <?php foreach ($reviews as $review): ?>
+                        <article class="review">
+                            <div class="score"><?= (int) $review['score'] ?><small>/100 PTS</small></div>
+                            <div>
+                                <h3><?= e($review['name']) ?></h3>
+                                <blockquote>“<?= e($review['quote']) ?>”</blockquote>
+                                <span class="review-source-label">Hội đồng nếm thử độc lập</span>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
             </div>
-            <div class="reviews">
-                <?php foreach ($reviews as $review): ?>
-                    <article class="review">
-                        <div class="score"><?= (int) $review['score'] ?><small>/100 PTS</small></div>
-                        <div>
-                            <h3><?= e($review['name']) ?></h3>
-                            <blockquote>“<?= e($review['quote']) ?>”</blockquote>
-                            <span class="review-source-label">Hội đồng nếm thử độc lập</span>
-                        </div>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
+        </section>
+    <?php endif; ?>
 
     <!-- FAQ Section -->
-    <section class="section">
-        <div class="container faq-wrap">
-            <div>
-                <p class="eyebrow">Duvin giải đáp</p>
-                <h2>Câu hỏi thường gặp</h2>
-                <p class="faq-intro">Một số thông tin hữu ích giúp bạn chọn lựa chai vang phù hợp nhất.</p>
+    <?php if (!empty($faqs)): ?>
+        <section class="section">
+            <div class="container faq-wrap">
+                <div>
+                    <p class="eyebrow">Duvin giải đáp</p>
+                    <h2>Câu hỏi thường gặp</h2>
+                    <p class="faq-intro">Một số thông tin hữu ích giúp bạn chọn lựa chai vang phù hợp nhất.</p>
+                </div>
+                <div>
+                    <?php foreach ($faqs as $index => [$question, $answer]): ?>
+                        <details <?= $index === 0 ? 'open' : '' ?>>
+                            <summary><?= e(sprintf($question, $product['name'])) ?></summary>
+                            <p><?= e($answer) ?></p>
+                        </details>
+                    <?php endforeach; ?>
+                </div>
             </div>
-            <div>
-                <?php foreach ($faqs as $index => [$question, $answer]): ?>
-                    <details <?= $index === 0 ? 'open' : '' ?>>
-                        <summary><?= e(sprintf($question, $product['name'])) ?></summary>
-                        <p><?= e($answer) ?></p>
-                    </details>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
+        </section>
+    <?php endif; ?>
 
     <!-- Related Products Section -->
     <?php if (!empty($relatedProducts)): ?>
@@ -315,7 +328,6 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
     <?php endif; ?>
 </main>
 
-<div id="demo-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <p id="vintage-announcement" class="sr-only" role="status" aria-live="polite"></p>
 
 <script id="vintages-data" type="application/json"><?= json_encode($vintages, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>

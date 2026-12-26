@@ -20,8 +20,8 @@ final class ProductRepository extends BaseRepository
         $columns = [
             'wine_type' => ['t_type', 'wine_type'],
             'country' => ['t_country', 'country'],
-            'region' => ['t_region', 'region'],
             'producer' => ['t_prod', 'producer'],
+            'classification' => ['t_class', 'classification'],
         ];
         foreach ($columns as $key => [$alias, $type]) {
             $values = array_values(array_unique(array_filter((array) ($filters[$key] ?? []), 'is_string')));
@@ -33,6 +33,16 @@ final class ProductRepository extends BaseRepository
                 $params[$holder] = $value;
             }
             $conditions[] = "$alias.type = '$type' AND $alias.slug IN (" . implode(',', $holders) . ')';
+        }
+        $vintages = array_values(array_unique(array_filter((array) ($filters['vintage'] ?? []), 'is_string')));
+        if ($vintages !== []) {
+            $holders = [];
+            foreach ($vintages as $i => $value) {
+                $holder = 'vintage' . $i;
+                $holders[] = ':' . $holder;
+                $params[$holder] = $value;
+            }
+            $conditions[] = 'EXISTS (SELECT 1 FROM product_vintages pv_f WHERE pv_f.product_id = p.id AND pv_f.is_active = 1 AND pv_f.vintage_year IN (' . implode(',', $holders) . '))';
         }
         $grapes = array_values(array_unique(array_filter((array) ($filters['grape'] ?? []), 'is_string')));
         if ($grapes !== []) {

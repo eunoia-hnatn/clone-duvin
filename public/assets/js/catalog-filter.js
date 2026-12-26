@@ -19,9 +19,18 @@
   });
   document.querySelectorAll('[data-filter-close]').forEach(button => button.addEventListener('click', close));
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-  form.addEventListener('change', () => {
-    if (window.matchMedia('(min-width: 850px)').matches) form.requestSubmit();
+
+  const maxFilters = Number((form.dataset && form.dataset.maxFilters) || 3);
+  form.addEventListener('change', event => {
+    const target = event && event.target;
+    if (!target || target.type !== 'checkbox') return;
+    const checkedCount = form.querySelectorAll('input[type="checkbox"]:checked').length;
+    if (checkedCount > maxFilters) {
+      target.checked = false;
+      window.DuvinToast?.warning('Chỉ lọc tối đa ' + maxFilters + ' tiêu chí');
+    }
   });
+
   document.getElementById('catalog-sort')?.addEventListener('change', event => {
     const url = new URL(location.href);
     if (event.target.value === 'name') url.searchParams.set('sort', 'name');

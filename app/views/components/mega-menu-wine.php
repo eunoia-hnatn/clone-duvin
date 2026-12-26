@@ -5,7 +5,7 @@
             <div class="duvin-mega__column">
                 <p class="duvin-mega__heading"><?= e($heading) ?></p>
                 <ul>
-                    <?php foreach ($links as $link): ?><li><a href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a></li><?php endforeach; ?>
+                    <?php foreach ($links as $link): ?><li><a<?= !empty($link['is_view_all']) ? ' class="duvin-mega__view-all"' : '' ?> href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a></li><?php endforeach; ?>
                     <?php if ($links === []): ?><li class="duvin-mega__empty">Đang cập nhật</li><?php endif; ?>
                 </ul>
             </div>

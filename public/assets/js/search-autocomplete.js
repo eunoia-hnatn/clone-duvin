@@ -170,7 +170,7 @@
               if (!matches.length) {
                 const box = text('div', 'Không tìm thấy chai phù hợp.');
                 box.className = 'duvin-search-message';
-                const link = text('a', 'Nhờ Duvin tìm chai');
+                const link = text('a', 'Nhờ Duvin tìm chai này');
                 link.href = field.dataset.consultUrl || '/san-pham';
                 link.target = '_blank';
                 link.rel = 'noopener';

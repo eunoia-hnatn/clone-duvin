@@ -16,50 +16,92 @@ final class SiteRepository extends BaseRepository
     /**
      * @return array<string, mixed>
      */
+    public function collections(): array
+    {
+        $row = $this->fetch("SELECT payload FROM home_sections WHERE section_group = 'content' AND section_key = 'collections' AND is_active = 1 LIMIT 1");
+        $configured = json_decode((string) ($row['payload'] ?? ''), true);
+
+        $occasions = $this->fetchAll(
+            "SELECT t.name, t.slug
+             FROM taxonomies t
+             WHERE t.type IN ('gift_occasion', 'gift_box', 'gift_recipient') AND t.is_active = 1
+             ORDER BY t.display_order ASC, t.name ASC"
+        );
+
+        $rareProducts = $this->fetchAll(
+            "SELECT p.name, p.slug, p.primary_image AS image, p.short_description, t_country.name AS country
+             FROM products p
+             LEFT JOIN taxonomies t_country ON t_country.id = p.country_id
+             WHERE p.is_active = 1 AND p.is_rare = 1
+             ORDER BY p.display_order ASC, p.id ASC
+             LIMIT 4"
+        );
+
+        $giftProducts = $this->fetchAll(
+            "SELECT p.name, p.slug, p.primary_image AS image, p.short_description, t_country.name AS country
+             FROM products p
+             JOIN taxonomies t_type ON t_type.id = p.wine_type_id
+             LEFT JOIN taxonomies t_country ON t_country.id = p.country_id
+             WHERE p.is_active = 1 AND t_type.slug = 'bo-qua-tang'
+             ORDER BY p.display_order ASC, p.id ASC
+             LIMIT 4"
+        );
+
+        return [
+            'configured' => is_array($configured) ? $configured : [],
+            'occasions' => $occasions,
+            'rare_products' => $rareProducts,
+            'gift_products' => $giftProducts,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function content(): array
     {
         $settings = $this->getSettings();
         $contact = $settings['contact'];
 
-        // Dynamic categories from taxonomies
+        // Dynamic categories from taxonomies (only categories with >= 1 active product)
         $wineTypes = $this->fetchAll("
-            SELECT name, slug
-            FROM taxonomies
-            WHERE type = 'wine_type' AND is_active = 1 AND slug != 'bo-qua-tang'
-            ORDER BY display_order ASC, id ASC
+            SELECT t.name, t.slug
+            FROM taxonomies t
+            WHERE t.type = 'wine_type' AND t.is_active = 1 AND t.slug != 'bo-qua-tang'
+              AND EXISTS (SELECT 1 FROM products p WHERE p.wine_type_id = t.id AND p.is_active = 1)
+            ORDER BY t.display_order ASC, t.id ASC
         ");
 
         $producers = $this->fetchAll("
-            SELECT name, slug
-            FROM taxonomies
-            WHERE type = 'producer' AND is_active = 1
-            ORDER BY display_order ASC, name ASC
+            SELECT t.name, t.slug
+            FROM taxonomies t
+            WHERE t.type = 'producer' AND t.is_active = 1
+              AND EXISTS (SELECT 1 FROM products p WHERE p.producer_id = t.id AND p.is_active = 1)
+            ORDER BY t.display_order ASC, t.name ASC
             LIMIT 7
         ");
 
         $countries = $this->fetchAll("
-            SELECT name, slug
-            FROM taxonomies
-            WHERE type = 'country' AND is_active = 1
-            ORDER BY display_order ASC, name ASC
+            SELECT t.name, t.slug
+            FROM taxonomies t
+            WHERE t.type = 'country' AND t.is_active = 1
+              AND EXISTS (SELECT 1 FROM products p WHERE p.country_id = t.id AND p.is_active = 1)
+            ORDER BY t.display_order ASC, t.name ASC
         ");
 
         $grapes = $this->fetchAll("
-            SELECT name, slug FROM taxonomies
-            WHERE type = 'grape' AND is_active = 1
-            ORDER BY display_order ASC, name ASC LIMIT 12
-        ");
-
-        $regions = $this->fetchAll("
-            SELECT name, slug FROM taxonomies
-            WHERE type = 'region' AND is_active = 1
-            ORDER BY display_order ASC, name ASC
-        ");
-
-        $gifts = $this->fetchAll("
-            SELECT name, slug FROM taxonomies
-            WHERE type = 'wine_type' AND is_active = 1 AND slug = 'bo-qua-tang'
-            ORDER BY display_order ASC, id ASC
+            SELECT t.name, t.slug
+            FROM taxonomies t
+            WHERE t.type = 'grape' AND t.is_active = 1
+              AND EXISTS (
+                  SELECT 1
+                  FROM product_vintage_grapes pvg
+                  JOIN product_vintages pv ON pv.id = pvg.vintage_id
+                  JOIN products p ON p.id = pv.product_id
+                  WHERE pvg.grape_id = t.id AND pv.is_active = 1 AND p.is_active = 1
+              )
+            ORDER BY t.display_order ASC, t.name ASC
+            LIMIT 8
         ");
 
         $wineChildren = array_map(static fn (array $t): array => [
@@ -69,12 +111,17 @@ final class SiteRepository extends BaseRepository
             'children' => [],
         ], $wineTypes);
 
-        $producerChildren = array_map(static fn (array $p): array => [
-            'attributes' => ['class' => 'menu-item menu-item-type-taxonomy'],
-            'link_attributes' => ['class' => '', 'href' => '/danh-muc/' . $p['slug']],
-            'label' => (string) $p['name'],
-            'children' => [],
+        $producerLinks = array_map(static fn (array $t): array => [
+            'label' => (string) $t['name'],
+            'url' => '/danh-muc/' . $t['slug'],
         ], $producers);
+        if ($producerLinks !== []) {
+            $producerLinks[] = [
+                'label' => 'Xem tất cả',
+                'url' => '/danh-muc/wine',
+                'is_view_all' => true,
+            ];
+        }
 
         $menusConfig = $this->fetchJsonSetting('site_menus', []);
 
@@ -83,8 +130,8 @@ final class SiteRepository extends BaseRepository
             'wine_mega' => [
                 'Loại vang' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $wineTypes),
                 'Quốc gia' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $countries),
-                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham?grape=' . rawurlencode($t['slug'])], array_slice($grapes, 0, 8)),
-                'Nhà sản xuất' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/danh-muc/' . $t['slug']], $producers),
+                'Nhà sản xuất' => $producerLinks,
+                'Giống nho' => array_map(static fn (array $t): array => ['label' => $t['name'], 'url' => '/san-pham?grape=' . rawurlencode($t['slug'])], $grapes),
             ],
             'menus' => [
                 'header_contact' => [

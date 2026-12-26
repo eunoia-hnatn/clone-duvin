@@ -58,6 +58,7 @@ $router->group('/', function (Router $router) use ($home, $products, $pages, $sl
     $router->get('/ve-duvin', [$pages, 'about']);
     $router->get('/ve-nha-sang-lap', [$pages, 'founder']);
     $router->get('/dich-vu-ca-nhan-hoa', [$pages, 'personalizedService']);
+    $router->get('/bo-suu-tap', [$pages, 'collections']);
     $router->get('/kien-thuc-ruou-vang', [$pages, 'blog']);
     $router->get('/kien-thuc-ruou-vang/page/{page}', static function (string $page) use ($pages): void {
         $pages->blog((int) $page);

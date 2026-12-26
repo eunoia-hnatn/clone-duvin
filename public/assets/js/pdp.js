@@ -15,62 +15,101 @@
     }
     const root = document.getElementById('product-detail-view');
     const select = document.getElementById('vintage-select');
-    const toast = document.getElementById('demo-toast');
-    let toastTimer;
 
-    const showToast = message => {
-        if (!toast) return;
-        clearTimeout(toastTimer);
-        toast.textContent = message;
-        toastTimer = setTimeout(() => { toast.textContent = ''; }, 3500);
+    const notify = (message, type = 'info') => {
+        if (window.DuvinToast && typeof window.DuvinToast.show === 'function') {
+            window.DuvinToast.show(message, type);
+        }
     };
 
-    // Toggle description expansion
-    const descriptionExtra = document.getElementById('description-extra');
-    const descriptionToggle = document.getElementById('description-toggle');
-    if (descriptionExtra && descriptionToggle) {
-        descriptionToggle.addEventListener('click', () => {
-            const expanded = descriptionToggle.getAttribute('aria-expanded') !== 'true';
-            descriptionExtra.hidden = !expanded;
-            descriptionToggle.setAttribute('aria-expanded', String(expanded));
-            descriptionToggle.innerHTML = expanded ? 'Thu gọn <span aria-hidden="true">↑</span>' : 'Xem thêm chi tiết <span aria-hidden="true">↓</span>';
-            if (!expanded) {
-                descriptionToggle.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    const isNonEmpty = val => {
+        const text = String(val ?? '').trim();
+        return text !== '' && text !== '—';
+    };
+
+    const applyVintage = (vintage, updateUrl = false) => {
+        if (!root || !vintage) return;
+        root.dataset.productVintage = vintage.year;
+        root.querySelectorAll('[data-product-vintage]').forEach(element => {
+            element.dataset.productVintage = vintage.year;
+        });
+        root.querySelectorAll('[data-consult-channel]').forEach(element => {
+            delete element.dataset.copyFallbackReady;
+        });
+        document.getElementById('copy-fallback')?.setAttribute('hidden', '');
+
+        root.querySelectorAll('[data-vintage]').forEach(element => {
+            const key = element.dataset.vintage;
+            if (Object.prototype.hasOwnProperty.call(vintage, key)) {
+                element.textContent = key === 'price' ? formatPrice(vintage[key]) : (vintage[key] || '');
             }
         });
-    }
+
+        ['alcohol', 'grape', 'classification'].forEach(key => {
+            const row = root.querySelector(`[data-attr-row="${key}"]`);
+            if (row) {
+                row.hidden = !isNonEmpty(vintage[key]);
+            }
+        });
+
+        const tastingBlock = root.querySelector('[data-tasting-block]');
+        if (tastingBlock) {
+            let anyTaste = false;
+            ['color', 'aroma', 'palate', 'finish'].forEach(key => {
+                const item = tastingBlock.querySelector(`[data-taste-item="${key}"]`);
+                const valid = isNonEmpty(vintage[key]);
+                if (item) item.hidden = !valid;
+                if (valid) anyTaste = true;
+            });
+            tastingBlock.hidden = !anyTaste;
+        }
+
+        if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
+            const nextUrl = new URL(window.location.href);
+            if (vintage.year) {
+                nextUrl.searchParams.set('vintage', vintage.year);
+            } else {
+                nextUrl.searchParams.delete('vintage');
+            }
+            window.history.replaceState(null, '', nextUrl.toString());
+        }
+    };
 
     // Vintage selector event handler
     const showPrice = root?.dataset.showPrice === '1';
     const formatPrice = value => (!showPrice || !value || Number(value) <= 0)
         ? 'Liên hệ tư vấn'
         : new Intl.NumberFormat('vi-VN').format(value) + '₫';
+
     if (root && select) {
+        const initialYear = new URLSearchParams(window.location.search).get('vintage');
+        if (initialYear) {
+            const matched = vintages.find(item => item.year === initialYear);
+            if (matched) {
+                select.value = matched.year;
+                applyVintage(matched, false);
+            }
+        }
+
         select.addEventListener('change', () => {
             const vintage = vintages.find(item => item.year === select.value);
             if (!vintage) return;
-            root.dataset.productVintage = vintage.year;
-            root.querySelectorAll('[data-product-vintage]').forEach(element => {
-                element.dataset.productVintage = vintage.year;
-            });
-            root.querySelectorAll('[data-consult-channel]').forEach(element => {
-                delete element.dataset.copyFallbackReady;
-            });
-            document.getElementById('copy-fallback')?.setAttribute('hidden', '');
-            root.querySelectorAll('[data-vintage]').forEach(element => {
-                const key = element.dataset.vintage;
-                if (Object.prototype.hasOwnProperty.call(vintage, key)) {
-                    element.textContent = key === 'price' ? formatPrice(vintage[key]) : vintage[key];
-                }
-            });
+            applyVintage(vintage, true);
             const announcement = document.getElementById('vintage-announcement');
             if (announcement) {
-                announcement.textContent = `Đã chọn niên vụ ${vintage.year}. Giá ${formatPrice(vintage.price)}. Thông tin hương vị đã được cập nhật.`;
+                announcement.textContent = `Đã chọn niên vụ ${vintage.year}. Thông tin thuộc tính và hương vị đã được cập nhật.`;
             }
         });
     }
 
-    const productUrl = () => window.location.origin + window.location.pathname;
+    const productUrl = () => {
+        const url = new URL(window.location.origin + window.location.pathname);
+        const currentVintage = root?.dataset.productVintage || '';
+        if (currentVintage && currentVintage !== '—') {
+            url.searchParams.set('vintage', currentVintage);
+        }
+        return url.toString();
+    };
     const consultationText = () => [
         'Tôi muốn hỏi mua: ' + (root?.dataset.productName || ''),
         'SKU: ' + (root?.dataset.productSku || ''),
@@ -109,21 +148,10 @@
         const value = productUrl();
         if (await copyText(value)) {
             document.getElementById('copy-fallback')?.setAttribute('hidden', '');
-            showToast('Đã sao chép liên kết sản phẩm.');
+            notify('Đã sao chép liên kết', 'success');
         } else {
             showCopyFallback(value);
-            showToast('Vui lòng sao chép liên kết trong ô bên dưới.');
-        }
-    });
-
-    document.getElementById('copy-consultation')?.addEventListener('click', async () => {
-        const value = consultationText();
-        if (await copyText(value)) {
-            document.getElementById('copy-fallback')?.setAttribute('hidden', '');
-            showToast('Đã sao chép thông tin hỏi mua.');
-        } else {
-            showCopyFallback(value);
-            showToast('Vui lòng sao chép thông tin trong ô bên dưới.');
+            notify('Vui lòng sao chép liên kết trong ô bên dưới.', 'warning');
         }
     });
 
@@ -139,14 +167,14 @@
             const copied = await copying;
             if (copied) {
                 document.getElementById('copy-fallback')?.setAttribute('hidden', '');
-                showToast('Đã sao chép thông tin. Hãy dán vào cuộc trò chuyện.');
+                notify('Đã sao chép thông tin. Hãy dán vào cuộc trò chuyện.', 'info');
                 if (tab) tab.location.replace(destination);
                 else window.location.assign(destination);
             } else {
                 tab?.close();
                 showCopyFallback(value);
                 link.dataset.copyFallbackReady = '1';
-                showToast('Hãy sao chép nội dung trong ô, rồi bấm lại kênh tư vấn để dán.');
+                notify('Hãy sao chép nội dung trong ô, rồi bấm lại kênh tư vấn để dán.', 'warning');
             }
         });
     });

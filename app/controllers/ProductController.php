@@ -45,7 +45,7 @@ final class ProductController extends BaseController
     private function listing(array $category): void
     {
         $isGiftCategory = $category['slug'] === 'bo-qua-tang';
-        $choices = $this->catalog->filterChoices($isGiftCategory);
+        $choices = $this->catalog->filterChoices($isGiftCategory, $category);
         $selected = [];
         foreach (array_keys($choices) as $key) {
             $raw = $_GET[$key] ?? [];
@@ -59,16 +59,14 @@ final class ProductController extends BaseController
             'pageStyles'         => ['/assets/css/products.css', '/assets/css/catalog-filter.css'],
             'pageScripts'        => ['/assets/js/catalog-filter.js'],
             'category'           => $category,
-            'isGiftCategory' => $isGiftCategory,
-            'products' => $this->products->filtered($selected, $category, $sort),
-            'selectedFilters' => $selected,
-            'sort' => $sort,
-            'categoryNavigation' => $this->categories->navigation(),
-            'filters' => $isGiftCategory ? [] : $this->catalog->filters(),
-            'filterChoices' => $choices,
-            'detail' => $this->catalog->detail(),
-            'priceNote' => $this->catalog->priceNote(),
-            'site' => $this->site->content(),
+            'isGiftCategory'     => $isGiftCategory,
+            'products'           => $this->products->filtered($selected, $category, $sort),
+            'selectedFilters'    => $selected,
+            'sort'               => $sort,
+            'filterChoices'      => $choices,
+            'detail'             => $this->catalog->detail(),
+            'priceNote'          => $this->catalog->priceNote(),
+            'site'               => $this->site->content(),
         ]);
     }
 

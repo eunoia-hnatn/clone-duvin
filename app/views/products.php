@@ -103,64 +103,6 @@
 
 	</section>
 
-
-	<section class="section section-productcatheader" id="section_369671748">
-		<div class="section-bg fill">
-
-
-
-		</div>
-
-
-
-		<div class="section-content relative">
-
-
-	<div id="gap-1739643629" class="gap-element clearfix"></div>
-
-
-<div class="row" id="row-1285538373">
-
-
-	<div id="col-1364682389" class="col product-cat-colinner small-12 large-12" data-animate="fadeInRight" data-animate-transform="true" data-animate-transition="true" data-animated="true">
-				<div class="col-inner">
-
-
-
-<ul class="sidebar-wrapper ul-reset post-cat-widget"><div id="woocommerce_product_categories-2" class="widget woocommerce widget_product_categories"><div class="widget-title-holder"><h3 class="widget-title">Danh mục</h3></div><ul class="product-categories"><?php foreach ($categoryNavigation as $item): ?>
-<li class="cat-item"><a href="/danh-muc/<?= e($item['path']) ?>"><?= e($item['label']) ?></a></li>
-<?php endforeach; ?></ul></div></ul>
-
-
-		</div>
-	</div>
-
-
-
-</div>
-<div class="row row-collapse row-full-width" id="row-758924834">
-
-
-	<div id="col-1416105921" class="col divider-on small-12 large-12">
-				<div class="col-inner">
-
-
-
-<div class="is-divider divider clearfix divider-olive"></div>
-
-
-		</div>
-					</div>
-
-
-
-</div>
-
-		</div>
-
-
-	</section>
-
 	<div id="gap-1918719898" class="gap-element clearfix"></div>
 	<div class="row row-filter-product">
   <div class="col large-3"></div>

@@ -1,0 +1,152 @@
+/* Duvin Collections & Concierge Page */
+.duvin-collections-hero {
+  padding-block: clamp(40px, 5vw, 72px);
+  background: var(--duvin-cream-100, #F4F1EA);
+}
+
+.duvin-collections-hero__eyebrow {
+  margin: 0 0 10px;
+  color: var(--duvin-red-600, #B62025);
+  font-family: var(--duvin-font-body);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.duvin-collections-hero__title {
+  margin: 0 0 14px;
+  color: var(--duvin-text, #161616);
+  font-family: var(--duvin-font-heading);
+  font-size: clamp(28px, 3.5vw, 44px);
+}
+
+.duvin-collections-hero__desc {
+  max-width: 65ch;
+  margin: 0 0 24px;
+  color: var(--duvin-text-body, #5B5349);
+  font-family: var(--duvin-font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.duvin-collections-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.duvin-collections-groups {
+  padding-block: clamp(36px, 4vw, 64px);
+}
+
+.duvin-collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.duvin-collection-card {
+  padding: 28px;
+  border: 1px solid var(--border, #D9D2C3);
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.duvin-collection-card__eyebrow {
+  margin: 0 0 8px;
+  color: var(--duvin-red-600, #B62025);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.duvin-collection-card__title {
+  margin: 0 0 12px;
+  font-family: var(--duvin-font-heading);
+  font-size: 1.5rem;
+}
+
+.duvin-collection-card__desc {
+  margin: 0 0 20px;
+  color: var(--duvin-text-body, #5B5349);
+  line-height: 1.6;
+}
+
+.duvin-collections-occasions {
+  padding-bottom: clamp(32px, 4vw, 56px);
+}
+
+.duvin-collections-section-title {
+  margin: 0 0 20px;
+  font-family: var(--duvin-font-heading);
+  font-size: 1.75rem;
+}
+
+.duvin-collections-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.duvin-collections-tag {
+  padding: 10px 16px;
+  border: 1px solid var(--border, #D9D2C3);
+  border-radius: 0;
+  background: var(--duvin-cream-50, #FAF8F5);
+  color: var(--duvin-charcoal-900, #2B2622);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.duvin-collections-tag:hover {
+  border-color: var(--duvin-red-600, #B62025);
+  color: var(--duvin-red-600, #B62025);
+}
+
+.duvin-collections-featured {
+  padding-bottom: clamp(48px, 5vw, 72px);
+}
+
+.duvin-collections-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.duvin-collections-item {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.duvin-collections-item__media {
+  aspect-ratio: 1 / 1;
+  margin-bottom: 12px;
+  overflow: hidden;
+  background: var(--duvin-cream-100, #F4F1EA);
+}
+
+.duvin-collections-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.duvin-collections-item:hover .duvin-collections-item__media img {
+  transform: scale(1.03);
+}
+
+.duvin-collections-item__title {
+  margin: 0 0 4px;
+  color: var(--duvin-text, #161616);
+  font-family: var(--duvin-font-heading);
+  font-size: 1.1rem;
+}
+
+.duvin-collections-item__meta {
+  margin: 0;
+  color: var(--duvin-text-body, #5B5349);
+  font-size: 0.85rem;
+}
+

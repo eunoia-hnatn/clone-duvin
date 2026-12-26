@@ -54,6 +54,19 @@ class PageController extends BaseController
     }
 
     /**
+     * Bộ sưu tập & Concierge — GET /bo-suu-tap
+     */
+    public function collections(): void
+    {
+        $this->render('collections', [
+            'pageTitle' => 'Bộ sưu tập & Quà tặng | Duvin',
+            'pageStyles' => ['/assets/css/collections.css'],
+            'collections' => $this->site->collections(),
+            'site' => $this->site->content(),
+        ]);
+    }
+
+    /**
      * Kiến thức rượu vang — GET /kien-thuc-ruou-vang
      */
     public function blog(int $page = 1): void

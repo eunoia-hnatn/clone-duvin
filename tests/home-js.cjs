@@ -217,8 +217,16 @@ check(() => {
   const sidebar = element();
   const backdrop = {hidden: true};
   let submits = 0;
-  let desktop = false;
+  let toastMessage = '';
+  const checkboxes = [
+    {type: 'checkbox', checked: true},
+    {type: 'checkbox', checked: true},
+    {type: 'checkbox', checked: true},
+    {type: 'checkbox', checked: true}
+  ];
+  form.dataset = {maxFilters: '3'};
   form.requestSubmit = () => { submits++; };
+  form.querySelectorAll = () => checkboxes.filter(cb => cb.checked);
   sidebar.querySelector = () => null;
   const context = {
     document: {
@@ -226,13 +234,15 @@ check(() => {
       querySelector(selector) { return selector === '.catalog-filter-backdrop' ? backdrop : null; },
       querySelectorAll() { return []; }, addEventListener() {}
     },
-    window: {matchMedia() { return {matches: desktop}; }}
+    window: {
+      matchMedia() { return {matches: true}; },
+      DuvinToast: { warning(msg) { toastMessage = msg; } }
+    }
   };
   vm.runInNewContext(script, context);
-  form.listeners.change();
+  form.listeners.change({target: checkboxes[3]});
   assert.equal(submits, 0);
-  desktop = true;
-  form.listeners.change();
-  assert.equal(submits, 1);
+  assert.equal(checkboxes[3].checked, false);
+  assert.equal(toastMessage, 'Chỉ lọc tối đa 3 tiêu chí');
 });
 console.log('PASS: ' + checks + ' home.js regression checks');

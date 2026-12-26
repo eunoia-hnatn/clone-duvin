@@ -574,35 +574,46 @@
 }
 
 .product-small.box {
-  background: var(--duvin-cream-50);
-  border: 1px solid var(--duvin-sand-300);
-  border-radius: var(--duvin-card-radius);
-  transition: border-color 220ms ease, box-shadow 220ms ease;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: opacity 220ms ease;
 }
 
 .product-small.box:hover,
 .product-small:focus-within .box {
-  border-color: var(--duvin-brass-600);
-  box-shadow: var(--duvin-card-shadow);
+  border-color: transparent;
+  box-shadow: none;
   transform: none;
 }
 
 .product-small .box-image {
   background: var(--duvin-cream-100);
+  border-radius: 0;
 }
 
 .product-small .box-image img {
   max-width: 100%;
-  transition: none;
+  transition: transform 300ms ease;
 }
 
 .product-small:hover .box-image img {
-  transform: none;
+  transform: scale(1.03);
 }
 
 .product-small .box-text-products {
-  gap: 16px;
-  padding: 18px 16px 20px;
+  gap: 8px;
+  padding: 14px 4px 18px;
+  text-align: left;
+}
+
+.product-small .product-meta {
+  margin: 4px 0 0;
+  color: var(--duvin-charcoal-600);
+  font-family: var(--duvin-font-body);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .product-small .category {
