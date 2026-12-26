@@ -1529,3 +1529,110 @@ body:has(.mfp-wrap) .pusher-stack {
         width: auto;
     }
 }
+
+/* === SHARED LUXURY CUSTOM DROPDOWN (DuvinSelect) === */
+.duvin-select-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.duvin-select-static {
+    font-family: var(--duvin-font-body);
+    font-size: var(--duvin-type-caption);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.duvin-select {
+    position: relative;
+    display: inline-block;
+    min-width: 120px;
+    font-family: var(--duvin-font-body);
+}
+
+.duvin-select__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 36px;
+    padding: 4px 0;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(43, 38, 34, 0.35);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--duvin-font-body);
+    font-size: var(--duvin-type-caption);
+    font-weight: 600;
+    line-height: var(--duvin-leading-ui);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.duvin-select__trigger:hover,
+.duvin-select.is-open .duvin-select__trigger {
+    border-bottom-color: var(--brand-primary);
+    color: var(--brand-primary);
+}
+
+.duvin-select__chevron {
+    flex: 0 0 auto;
+    transition: transform 0.18s ease;
+}
+
+.duvin-select.is-open .duvin-select__chevron {
+    transform: rotate(180deg);
+}
+
+.duvin-select__menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 140px;
+    z-index: 60;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid rgba(43, 38, 34, 0.14);
+    border-radius: 0;
+    box-shadow: 0 12px 28px rgba(22, 22, 22, 0.1);
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.duvin-select__menu[hidden] {
+    display: none;
+}
+
+.duvin-select__option {
+    padding: 9px 14px;
+    font-size: var(--duvin-type-caption);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.duvin-select__option:hover,
+.duvin-select__option:focus {
+    outline: none;
+    background: var(--duvin-cream-100, #F4F1EA);
+    color: var(--brand-primary);
+}
+
+.duvin-select__option.is-selected {
+    color: var(--brand-primary);
+    font-weight: 600;
+}

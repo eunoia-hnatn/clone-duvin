@@ -12,6 +12,7 @@ var flatsomeVars = {"theme":{"version":"3.19.6"},"rtl":"","sticky_height":"80","
 <script src="<?= e(asset('/assets/js/pusher.js')) ?>" defer></script>
 <script src="<?= e(asset('/assets/js/age-gate.js')) ?>" defer></script>
 <script src="<?= e(asset('/assets/js/duvin-toast.js')) ?>" defer></script>
+<script src="<?= e(asset('/assets/js/duvin-select.js')) ?>" defer></script>
 <script src="<?= e(asset('/assets/js/search-autocomplete.js')) ?>" defer></script>
 <?php foreach ($pageScripts ?? [] as $scriptHref): ?>
 <script src="<?= e(asset((string) $scriptHref)) ?>" defer></script>

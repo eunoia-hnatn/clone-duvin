@@ -54,13 +54,29 @@ final class ProductController extends BaseController
         $selected['rare'] = !$isGiftCategory && in_array('1', (array) ($_GET['rare'] ?? []), true) ? ['1'] : [];
         $selected['s'] = is_string($_GET['s'] ?? null) ? $_GET['s'] : '';
         $sort = ($_GET['sort'] ?? '') === 'name' ? 'name' : 'featured';
+        $allProducts = $this->products->filtered($selected, $category, $sort);
+        $perPage = 12;
+        $totalItems = count($allProducts);
+        $totalPages = max(1, (int) ceil($totalItems / $perPage));
+        $currentPage = max(1, min($totalPages, (int) ($_GET['page'] ?? 1)));
+        $offset = ($currentPage - 1) * $perPage;
+        $products = array_slice($allProducts, $offset, $perPage);
+        $pagination = [
+            'current'    => $currentPage,
+            'perPage'    => $perPage,
+            'totalItems' => $totalItems,
+            'totalPages' => $totalPages,
+            'from'       => $totalItems === 0 ? 0 : $offset + 1,
+            'to'         => min($totalItems, $offset + count($products)),
+        ];
         $this->render('products', [
             'pageTitle'          => $category['title'] . ' | Duvin',
             'pageStyles'         => ['/assets/css/products.css', '/assets/css/catalog-filter.css'],
             'pageScripts'        => ['/assets/js/catalog-filter.js'],
             'category'           => $category,
             'isGiftCategory'     => $isGiftCategory,
-            'products'           => $this->products->filtered($selected, $category, $sort),
+            'products'           => $products,
+            'pagination'         => $pagination,
             'selectedFilters'    => $selected,
             'sort'               => $sort,
             'filterChoices'      => $choices,

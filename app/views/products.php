@@ -119,7 +119,12 @@
 	<div class="products-toolbar">
     <!-- Phần bên trái: Đếm kết quả -->
     <p class="woocommerce-result-count products-result-count">
-        Hiển thị <?= count($products) === 0 ? 0 : 1 ?>–<?= count($products) ?> của <?= count($products) ?> kết quả
+        <?php
+        $pgFrom = (int) ($pagination['from'] ?? (count($products) === 0 ? 0 : 1));
+        $pgTo = (int) ($pagination['to'] ?? count($products));
+        $pgTotal = (int) ($pagination['totalItems'] ?? count($products));
+        ?>
+        Hiển thị <?= $pgFrom ?>–<?= $pgTo ?> của <?= $pgTotal ?> kết quả
     </p>
 
     <!-- Phần bên phải: Sắp xếp (Chỉ 3 nút, không lặp) -->
@@ -161,6 +166,39 @@ foreach ($selectedFilters as $key => $values):
 <?php include __DIR__ . '/components/catalog/product-card.php'; ?>
 <?php endforeach; ?>
 </div><!-- row -->
+<?php
+$pgCurrent = (int) ($pagination['current'] ?? 1);
+$pgPages = (int) ($pagination['totalPages'] ?? 1);
+$basePath = parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH) ?: '/san-pham';
+$buildPageUrl = static function (int $targetPage) use ($basePath): string {
+    $params = $_GET;
+    unset($params['post_type']);
+    if ($targetPage <= 1) {
+        unset($params['page']);
+    } else {
+        $params['page'] = $targetPage;
+    }
+    $query = http_build_query($params);
+    return $basePath . ($query !== '' ? '?' . $query : '');
+};
+?>
+<?php if ($pgPages > 1): ?>
+<nav class="duvin-pagination" aria-label="Phân trang sản phẩm">
+    <?php if ($pgCurrent > 1): ?>
+        <a class="duvin-pagination__item duvin-pagination__nav" href="<?= e($buildPageUrl($pgCurrent - 1)) ?>" aria-label="Trang trước">←</a>
+    <?php endif; ?>
+    <?php for ($p = 1; $p <= $pgPages; $p++): ?>
+        <?php if ($p === $pgCurrent): ?>
+            <span class="duvin-pagination__item is-active" aria-current="page"><?= $p ?></span>
+        <?php else: ?>
+            <a class="duvin-pagination__item" href="<?= e($buildPageUrl($p)) ?>"><?= $p ?></a>
+        <?php endif; ?>
+    <?php endfor; ?>
+    <?php if ($pgCurrent < $pgPages): ?>
+        <a class="duvin-pagination__item duvin-pagination__nav" href="<?= e($buildPageUrl($pgCurrent + 1)) ?>" aria-label="Trang tiếp">→</a>
+    <?php endif; ?>
+</nav>
+<?php endif; ?>
 <div class="catalog-empty"<?= $products ? ' hidden' : '' ?>><h2>Chưa tìm thấy chai phù hợp</h2><p>Hãy thử bỏ bớt bộ lọc hoặc nhờ Duvin tìm chai phù hợp.</p><a class="button secondary" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa bộ lọc</a><a class="button primary" href="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" target="_blank" rel="noopener">Nhờ Duvin tìm chai</a></div>
 
 		</div><!-- shop container -->

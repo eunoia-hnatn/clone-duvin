@@ -3,7 +3,7 @@
         <div class="product-small box duvin-editorial-item">
             <div class="box-image">
                 <div class="image-zoom">
-                    <a href="/san-pham/<?= e($cardProduct['slug']) ?>/" aria-label="<?= e($cardProduct['name']) ?>">
+                    <a href="/san-pham/<?= e($cardProduct['slug']) ?>" aria-label="<?= e($cardProduct['name']) ?>">
                         <img width="768" height="768" src="<?= e($cardProduct['image']) ?>" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" alt="<?= e($cardProduct['name']) ?>" decoding="async" <?= ($index ?? 0) === 0 ? '' : 'loading="lazy"' ?>>
                     </a>
                 </div>
@@ -12,7 +12,7 @@
             <div class="box-text box-text-products">
                 <div class="title-wrapper">
                     <p class="category uppercase is-smaller no-text-overflow product-cat op-7"><?= e($cardProduct['category_label']) ?></p>
-                    <p class="name product-title woocommerce-loop-product__title"><a href="/san-pham/<?= e($cardProduct['slug']) ?>/" class="woocommerce-LoopProduct-link woocommerce-loop-product__link"><?= e($cardProduct['name']) ?></a></p>
+                    <p class="name product-title woocommerce-loop-product__title"><a href="/san-pham/<?= e($cardProduct['slug']) ?>" class="woocommerce-LoopProduct-link woocommerce-loop-product__link"><?= e($cardProduct['name']) ?></a></p>
                     <?php
                     $metaParts = array_values(array_filter([
                         ($cardProduct['country'] ?? '') !== '—' ? (string) $cardProduct['country'] : '',

@@ -16,9 +16,9 @@
   margin-bottom: 8px;
   border-bottom: 1px solid rgba(22, 22, 22, 0.12);
 }
-.catalog-sidebar__heading h2 { min-width: 0; margin: 0 0 10px; color: var(--duvin-charcoal-900, #161616); font-family: var(--duvin-font-heading); font-size: 22px; line-height: 1.25; white-space: nowrap; }
+.catalog-sidebar__heading h2 { min-width: 0; margin: 0 0 10px; color: var(--text-primary); font-family: var(--duvin-font-heading); font-size: var(--duvin-type-h4); line-height: var(--duvin-leading-heading); white-space: nowrap; }
 .catalog-sidebar__close { display: none; }
-.catalog-sidebar__hint { margin: 0 0 10px; color: var(--duvin-charcoal-600); font-size: 12.5px; line-height: 1.45; }
+.catalog-sidebar__hint { margin: 0 0 10px; color: var(--text-secondary); font-family: var(--duvin-font-body); font-size: var(--duvin-type-caption); line-height: var(--duvin-leading-ui); }
 .catalog-filter-group { min-width: 0; margin: 0; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(22, 22, 22, 0.08); }
 .catalog-filter-group summary {
   display: flex;

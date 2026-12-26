@@ -47,7 +47,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="/">Trang chủ</a>
             <span>/</span>
-            <a href="/danh-muc/<?= $product['type'] === 'gift' ? 'bo-qua-tang' : 'wine' ?>/"><?= e($product['category_label'] ?? 'WINE') ?></a>
+            <a href="/danh-muc/<?= $product['type'] === 'gift' ? 'bo-qua-tang' : 'wine' ?>"><?= e($product['category_label'] ?? 'WINE') ?></a>
             <span>/</span>
             <span><?= e($product['name']) ?></span>
         </nav>
@@ -57,12 +57,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
             <!-- Left Gallery Column -->
             <div class="gallery col product-gallerycol">
                 <div class="hero-image product-images woocommerce-product-gallery">
-                    <span class="image-label">DUVIN SELECTION</span>
-                    <img id="product-image" src="<?= e($product['image']) ?>" class="wp-post-image ux-skip-lazy" alt="<?= e($product['name']) ?>" width="1200" height="1200" fetchpriority="high">
-                </div>
-                <div class="image-caption">
-                    <span>CHÍNH HÃNG NHẬP KHẨU</span>
-                    <span><?= e(strtoupper((string) ($currentVintage['volume'] ?? $product['volume'] ?? '750 ML'))) ?></span>
+                    <img id="product-image" src="<?= e($product['image']) ?>" class="wp-post-image ux-skip-lazy" alt="<?= e($product['name']) ?>" width="768" height="768" fetchpriority="high">
                 </div>
             </div>
 
@@ -196,10 +191,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
     <section class="section details-section" aria-labelledby="detail-heading">
         <div class="container reading">
             <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Khám phá từng tầng hương vị</p>
-                    <h2 id="detail-heading">Chi tiết sản phẩm</h2>
-                </div>
+                <h2 id="detail-heading">Chi tiết sản phẩm</h2>
                 <span class="vintage-tag">NIÊN VỤ <span data-vintage="year"><?= e($currentVintage['year']) ?></span></span>
             </div>
 
@@ -263,20 +255,15 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         <section class="section" aria-labelledby="reviews-heading">
             <div class="container">
                 <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">Góc nhìn từ chuyên gia</p>
-                        <h2 id="reviews-heading">Đánh giá &amp; Nhận định</h2>
-                    </div>
-                    <p>Tham khảo đánh giá từ các hội đồng nếm thử uy tín.</p>
+                    <h2 id="reviews-heading">Đánh giá chuyên gia</h2>
                 </div>
                 <div class="reviews">
                     <?php foreach ($reviews as $review): ?>
                         <article class="review">
-                            <div class="score"><?= (int) $review['score'] ?><small>/100 PTS</small></div>
+                            <div class="score"><?= (int) $review['score'] ?><small>/100</small></div>
                             <div>
                                 <h3><?= e($review['name']) ?></h3>
                                 <blockquote>“<?= e($review['quote']) ?>”</blockquote>
-                                <span class="review-source-label">Hội đồng nếm thử độc lập</span>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -290,9 +277,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         <section class="section">
             <div class="container faq-wrap">
                 <div>
-                    <p class="eyebrow">Duvin giải đáp</p>
                     <h2>Câu hỏi thường gặp</h2>
-                    <p class="faq-intro">Một số thông tin hữu ích giúp bạn chọn lựa chai vang phù hợp nhất.</p>
                 </div>
                 <div>
                     <?php foreach ($faqs as $index => [$question, $answer]): ?>
@@ -311,11 +296,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         <section id="related-section" class="section related related-products-wrapper product-section">
             <div class="container">
                 <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">Tiếp nối hành trình khám phá</p>
-                        <h2 class="product-section-title-related">Sản phẩm tương tự</h2>
-                    </div>
-                    <p>Tuyển chọn những sản phẩm cùng bộ sưu tập hoặc phân hạng.</p>
+                    <h2 class="product-section-title-related">Sản phẩm tương tự</h2>
                 </div>
 
                 <div id="related-grid" class="row large-columns-4 medium-columns-3 small-columns-2 row-small slider row-slider slider-nav-simple slider-nav-outside"

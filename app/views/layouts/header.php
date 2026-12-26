@@ -64,7 +64,6 @@
 						<div class="flex-col flex-grow">
 			<label class="screen-reader-text" for="duvin-search-field-0">Tìm kiếm:</label>
 			<input type="search" id="duvin-search-field-0" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" aria-controls="search-results-0" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
-			<input type="hidden" name="post_type" value="product" />
 					</div>
 		<div class="flex-col">
 			<button type="submit" value="Tìm kiếm" class="ux-search-submit submit-button secondary button  icon mb-0" aria-label="Gửi">
@@ -97,7 +96,6 @@
 						<div class="flex-col flex-grow">
 			<label class="screen-reader-text" for="duvin-search-field-1">Tìm kiếm:</label>
 			<input type="search" id="duvin-search-field-1" class="search-field mb-0" placeholder="Tìm kiếm sản phẩm" value="" name="s" autocomplete="off" aria-controls="search-results-1" aria-expanded="false" data-consult-url="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" />
-			<input type="hidden" name="post_type" value="product" />
 					</div>
 		<div class="flex-col">
 			<button type="submit" value="Tìm kiếm" class="ux-search-submit submit-button secondary button  icon mb-0" aria-label="Gửi">
