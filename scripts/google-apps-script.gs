@@ -38,9 +38,176 @@ function onOpen() {
     .addItem('Đồng bộ toàn bộ sản phẩm', 'syncAllRows')
     .addItem('Đồng bộ các dòng đang chọn', 'syncSelectedRows')
     .addSeparator()
+    .addItem('Sắp xếp & đánh lại Thứ tự (1..N)', 'normalizeDisplayOrder')
     .addItem('Xóa bộ nhớ đệm ảnh (Gửi lại toàn bộ ảnh)', 'clearImageHashCache')
     .addItem('Cài đặt đường dẫn & mã kết nối', 'configureSettings')
     .addToUi();
+}
+
+/**
+ * Tự động điền Thứ tự hiển thị (max + 1) khi nhập dòng mới hoặc dán nhiều dòng ở cột A/B.
+ */
+function onEdit(e) {
+  if (!e || !e.range) return;
+  var sheet = e.range.getSheet();
+  if (!sheet || sheet.getName() === 'Sync Error Log') return;
+
+  var startCol = e.range.getColumn();
+  var endCol = startCol + e.range.getNumColumns() - 1;
+  if (startCol > 2 || endCol < 1) return;
+
+  var startRow = Math.max(2, e.range.getRow());
+  var endRow = e.range.getLastRow();
+  if (endRow < 2) return;
+
+  if (sheet.getLastColumn() < DUVIN_CONFIG.EXPECTED_HEADERS.length) return;
+  if (!validateHeadersClient_(getSheetHeaders_(sheet)).valid) return;
+
+  var lastRow = Math.max(sheet.getLastRow(), endRow);
+  var orderRange = sheet.getRange(2, 19, lastRow - 1, 1);
+  var orderDisplay = orderRange.getDisplayValues();
+  var maxOrder = 0;
+  for (var i = 0; i < orderDisplay.length; i++) {
+    var val = String(orderDisplay[i][0] || '').trim();
+    if (/^\d+$/.test(val)) {
+      var num = Number(val);
+      if (num > maxOrder) maxOrder = num;
+    }
+  }
+
+  var abValues = sheet.getRange(startRow, 1, endRow - startRow + 1, 2).getDisplayValues();
+  var targetOrderRange = sheet.getRange(startRow, 19, endRow - startRow + 1, 1);
+  var targetOrders = targetOrderRange.getDisplayValues();
+  var updated = false;
+
+  for (var r = 0; r < abValues.length; r++) {
+    var sku = String(abValues[r][0] || '').trim();
+    var name = String(abValues[r][1] || '').trim();
+    var curOrder = String(targetOrders[r][0] || '').trim();
+    if ((sku !== '' || name !== '') && curOrder === '') {
+      maxOrder += 1;
+      targetOrders[r][0] = maxOrder;
+      updated = true;
+    }
+  }
+
+  if (updated) {
+    targetOrderRange.setValues(targetOrders);
+  }
+}
+
+/**
+ * Dọn dòng trống giữa bảng, kiểm tra lỗi định dạng Thứ tự hiển thị, sắp xếp tăng dần và đánh lại 1..N.
+ */
+function normalizeDisplayOrder() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = resolveDataSheet_(ss);
+  if (!validateHeadersClient_(getSheetHeaders_(sheet)).valid) {
+    ui.alert('Không tìm thấy trang tính dữ liệu chuẩn 19 cột.');
+    return;
+  }
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    ui.alert('Bảng tính chưa có dòng dữ liệu sản phẩm nào.');
+    return;
+  }
+
+  var colCount = DUVIN_CONFIG.EXPECTED_HEADERS.length;
+  var dataRange = sheet.getRange(2, 1, lastRow - 1, colCount);
+  var displayRows = dataRange.getDisplayValues();
+  var rawRows = dataRange.getValues();
+  var blankRowNums = [];
+  var invalidRows = [];
+
+  dataRange.setBackground(null);
+
+  for (var i = 0; i < displayRows.length; i++) {
+    var rowNum = i + 2;
+    var row = displayRows[i];
+    var hasCellImage = rawRows[i][17] && typeof rawRows[i][17].getContentUrl === 'function';
+    var isBlankRow = !hasCellImage;
+    if (isBlankRow) {
+      for (var c = 0; c < colCount; c++) {
+        if (String(row[c] || '').trim() !== '') {
+          isBlankRow = false;
+          break;
+        }
+      }
+    }
+    if (isBlankRow) {
+      blankRowNums.push(rowNum);
+      continue;
+    }
+
+    var orderStr = String(row[18] || '').trim();
+    if (orderStr !== '' && (!/^\d+$/.test(orderStr) || Number(orderStr) <= 0)) {
+      invalidRows.push({ row: rowNum, value: orderStr });
+    }
+  }
+
+  if (invalidRows.length > 0) {
+    var lines = ['Không thể sắp xếp vì có dòng nhập sai định dạng Thứ tự hiển thị (chỉ nhận số nguyên dương 1, 2, 3...):'];
+    for (var k = 0; k < invalidRows.length; k++) {
+      sheet.getRange(invalidRows[k].row, 1, 1, colCount).setBackground('#FDE8E8');
+      if (k < 10) {
+        lines.push('  - Dòng ' + invalidRows[k].row + ': "' + invalidRows[k].value + '"');
+      }
+    }
+    if (invalidRows.length > 10) {
+      lines.push('  ... và ' + (invalidRows.length - 10) + ' dòng khác (đã tô đỏ trên bảng tính).');
+    }
+    lines.push('\nVui lòng sửa lại các dòng được tô đỏ rồi chạy lại.');
+    ui.alert(lines.join('\n'));
+    return;
+  }
+
+  // Xóa các dòng trống xen giữa từ dưới lên trên để không lệch chỉ số dòng
+  for (var b = blankRowNums.length - 1; b >= 0; b--) {
+    sheet.deleteRow(blankRowNums[b]);
+  }
+
+  var newLastRow = sheet.getLastRow();
+  if (newLastRow < 2) {
+    ui.alert('Đã dọn ' + blankRowNums.length + ' dòng trống. Bảng tính hiện chưa có sản phẩm nào.');
+    return;
+  }
+
+  var dataCount = newLastRow - 1;
+  var orderRange = sheet.getRange(2, 19, dataCount, 1);
+  var orders = orderRange.getDisplayValues();
+  var needsTempFill = false;
+  var tempBase = 999999;
+
+  for (var idx = 0; idx < orders.length; idx++) {
+    var rawOrd = String(orders[idx][0] || '').trim();
+    if (rawOrd === '') {
+      orders[idx][0] = tempBase + idx;
+      needsTempFill = true;
+    } else {
+      orders[idx][0] = Number(rawOrd);
+    }
+  }
+  if (needsTempFill) {
+    orderRange.setValues(orders);
+  }
+
+  // Sắp xếp toàn bộ vùng dữ liệu theo cột 19 (giữ nguyên 100% ảnh trong ô)
+  sheet.getRange(2, 1, dataCount, colCount).sort([{ column: 19, ascending: true }]);
+
+  // Đánh lại dãy số liền mạch 1..N
+  var sequential = [];
+  for (var s = 1; s <= dataCount; s++) {
+    sequential.push([s]);
+  }
+  sheet.getRange(2, 19, dataCount, 1).setValues(sequential);
+
+  ui.alert(
+    'Đã chuẩn hóa xong Thứ tự hiển thị (1..' + dataCount + ').' +
+    (blankRowNums.length > 0 ? '\n- Đã dọn ' + blankRowNums.length + ' dòng trống.' : '') +
+    '\n\nLưu ý: Hãy chạy "Đồng bộ toàn bộ sản phẩm" để cập nhật thứ tự mới lên website.'
+  );
 }
 
 /**
