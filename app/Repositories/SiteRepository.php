@@ -4,13 +4,51 @@ declare(strict_types=1);
 
 final class SiteRepository extends BaseRepository
 {
+    private const PERSONALIZED_SERVICE_DEFAULTS = [
+        'title' => 'Dịch vụ cá nhân hóa',
+        'eyebrow' => 'DuVin',
+        'intro' => 'DuVin tư vấn chọn vang theo khẩu vị, món ăn, dịp sử dụng và ngân sách của bạn.',
+        'hero_cta_label' => 'Liên hệ tư vấn',
+        'hero_image' => '/assets/images/gift1.jpg',
+        'services_heading' => 'Bạn đang tìm vang cho dịp nào?',
+        'services' => [
+            ['symbol' => '01', 'title' => 'Chọn vang theo khẩu vị', 'description' => 'Chia sẻ những chai bạn từng thích hoặc hương vị bạn muốn thử.'],
+            ['symbol' => '02', 'title' => 'Kết hợp vang với món ăn', 'description' => 'Gửi thực đơn để DuVin gợi ý vang phù hợp với các món chính.'],
+            ['symbol' => '03', 'title' => 'Chọn quà tặng', 'description' => 'Tìm vang và hộp quà dựa trên dịp tặng, người nhận và ngân sách.'],
+            ['symbol' => '04', 'title' => 'Tìm một chai cụ thể', 'description' => 'Gửi tên, niên vụ hoặc ảnh nhãn chai để DuVin kiểm tra.'],
+        ],
+        'process_heading' => 'Các bước tư vấn',
+        'steps' => [
+            ['title' => 'Liên hệ DuVin', 'description' => 'Nhắn qua Zalo hoặc gọi hotline.'],
+            ['title' => 'Chia sẻ nhu cầu', 'description' => 'Cho DuVin biết dịp sử dụng, khẩu vị và khoảng ngân sách của bạn.'],
+            ['title' => 'Nhận gợi ý', 'description' => 'Xem các lựa chọn phù hợp và hỏi thêm về từng chai.'],
+            ['title' => 'Xác nhận lựa chọn', 'description' => 'Trao đổi với DuVin về tình trạng hàng và cách nhận.'],
+        ],
+        'cta_heading' => 'Bạn cần DuVin tư vấn?',
+        'cta_text' => 'Hãy cho DuVin biết bạn đang tìm loại vang nào hoặc chuẩn bị cho dịp gì.',
+        'zalo_label' => 'Nhắn qua Zalo',
+        'hotline_label' => 'Gọi hotline',
+    ];
+
     private ?array $settingsCache = null;
 
     public function personalizedService(): array
     {
-        $row = $this->fetch("SELECT payload FROM home_sections WHERE section_group = 'content' AND section_key = 'personalized_service' AND is_active = 1 LIMIT 1");
+        $row = $this->fetch(
+            "SELECT payload, is_active FROM home_sections
+             WHERE section_group = 'content' AND section_key = 'personalized_service'
+             ORDER BY is_active DESC, id ASC LIMIT 1"
+        );
+        if ($row !== null && !(bool) $row['is_active']) {
+            return [];
+        }
+
         $content = json_decode((string) ($row['payload'] ?? ''), true);
-        return is_array($content) ? $content : [];
+        if (!is_array($content)) {
+            return self::PERSONALIZED_SERVICE_DEFAULTS;
+        }
+
+        return array_replace(self::PERSONALIZED_SERVICE_DEFAULTS, $content);
     }
 
     /**

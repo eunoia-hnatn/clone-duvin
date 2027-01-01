@@ -27,7 +27,7 @@
         return text !== '' && text !== '—';
     };
 
-    const applyVintage = (vintage, updateUrl = false) => {
+    const applyVintage = vintage => {
         if (!root || !vintage) return;
         root.dataset.productVintage = vintage.year;
         root.querySelectorAll('[data-product-vintage]').forEach(element => {
@@ -64,7 +64,7 @@
             tastingBlock.hidden = !anyTaste;
         }
 
-        if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
+        if (window.history && typeof window.history.replaceState === 'function') {
             const nextUrl = new URL(window.location.href);
             if (vintage.year) {
                 nextUrl.searchParams.set('vintage', vintage.year);
@@ -82,19 +82,10 @@
         : new Intl.NumberFormat('vi-VN').format(value) + '₫';
 
     if (root && select) {
-        const initialYear = new URLSearchParams(window.location.search).get('vintage');
-        if (initialYear) {
-            const matched = vintages.find(item => item.year === initialYear);
-            if (matched) {
-                select.value = matched.year;
-                applyVintage(matched, false);
-            }
-        }
-
         select.addEventListener('change', () => {
             const vintage = vintages.find(item => item.year === select.value);
             if (!vintage) return;
-            applyVintage(vintage, true);
+            applyVintage(vintage);
             const announcement = document.getElementById('vintage-announcement');
             if (announcement) {
                 announcement.textContent = `Đã chọn niên vụ ${vintage.year}. Thông tin thuộc tính và hương vị đã được cập nhật.`;
@@ -132,6 +123,7 @@
                 return true;
             } catch (err) {}
         }
+        const previousFocus = document.activeElement;
         const field = document.createElement('textarea');
         field.value = value;
         field.className = 'pdp-copy-temp';
@@ -141,6 +133,7 @@
         let copied = false;
         try { copied = document.execCommand('copy'); } catch (err) {}
         field.remove();
+        previousFocus?.focus({ preventScroll: true });
         return copied;
     };
 
@@ -152,6 +145,17 @@
         } else {
             showCopyFallback(value);
             notify('Vui lòng sao chép liên kết trong ô bên dưới.', 'warning');
+        }
+    });
+
+    document.getElementById('copy-consultation')?.addEventListener('click', async () => {
+        const value = consultationText();
+        if (await copyText(value)) {
+            document.getElementById('copy-fallback')?.setAttribute('hidden', '');
+            notify('Đã sao chép thông tin hỏi mua.', 'success');
+        } else {
+            showCopyFallback(value);
+            notify('Vui lòng sao chép thông tin hỏi mua trong ô đã chọn.', 'warning');
         }
     });
 

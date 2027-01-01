@@ -123,6 +123,7 @@ final class ProductController extends BaseController
             'body_class'      => 'single-product woocommerce woocommerce-page',
             'product'         => $product,
             'vintages'        => $this->products->vintagesForProduct($product),
+            'vintageQuery'    => is_string($_GET['vintage'] ?? null) ? $_GET['vintage'] : '',
             'reviews'         => $this->products->reviewsForProduct($product),
             'faqs'            => $this->products->faqs(),
             'commitments'     => $this->products->commitments(),

@@ -19,6 +19,21 @@ $vintages       = !empty($vintages) ? $vintages : [[
     'finish'         => '—',
 ]];
 $currentVintage = $vintages[0];
+foreach ($vintages as $vintage) {
+    $year = $vintage['year'];
+    if ($year !== '' && $year === ($vintageQuery ?? null)) {
+        $currentVintage = $vintage;
+        break;
+    }
+    if (ctype_digit($year) && (!ctype_digit($currentVintage['year']) || (int) $year > (int) $currentVintage['year'])) {
+        $currentVintage = $vintage;
+    }
+}
+$vintageOptions = $vintages;
+usort($vintageOptions, static fn (array $left, array $right): int =>
+    (ctype_digit($left['year']) ? (int) $left['year'] : PHP_INT_MAX)
+    <=> (ctype_digit($right['year']) ? (int) $right['year'] : PHP_INT_MAX)
+);
 $commitments    = $commitments ?? [];
 $reviews        = $reviews ?? [];
 $faqs           = $faqs ?? [];
@@ -53,16 +68,16 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         </nav>
 
         <!-- Product Hero Section -->
-        <section class="hero row" aria-labelledby="product-name">
+        <section class="hero" aria-labelledby="product-name">
             <!-- Left Gallery Column -->
-            <div class="gallery col product-gallerycol">
+            <div class="gallery">
                 <div class="hero-image product-images woocommerce-product-gallery">
                     <img id="product-image" src="<?= e($product['image']) ?>" class="wp-post-image ux-skip-lazy" alt="<?= e($product['name']) ?>" width="768" height="768" fetchpriority="high">
                 </div>
             </div>
 
             <!-- Right Info Column -->
-            <div class="info col product-infocol">
+            <div class="info">
                 <div class="pdp-top-meta">
                     <p class="eyebrow"><?= e($product['category_label'] ?? 'WINE') ?></p>
                     <button class="share" type="button" id="share-product" aria-label="Sao chép liên kết sản phẩm">
@@ -70,6 +85,17 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                     </button>
                 </div>
                 <h1 id="product-name" class="product-title entry-title"><?= e($product['name']) ?></h1>
+
+                <div class="vintage-picker">
+                    <label for="vintage-select">Niên vụ</label>
+                    <select id="vintage-select" aria-describedby="vintage-help">
+                        <?php foreach ($vintageOptions as $vintage): ?>
+                            <option value="<?= e($vintage['year']) ?>"<?= $vintage['year'] === $currentVintage['year'] ? ' selected' : '' ?>><?= e($vintage['year'] !== '' ? $vintage['year'] : 'NV') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <p id="vintage-help" class="sr-only">Thay đổi niên vụ sẽ cập nhật các thuộc tính, ghi chú hương vị và đánh giá chuyên gia tương ứng.</p>
+                <p id="vintage-announcement" class="sr-only" role="status" aria-atomic="true"></p>
 
                 <?php if ($showPrice): ?>
                     <div class="price-line">
@@ -80,10 +106,10 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                     <?php endif; ?>
                 <?php endif; ?>
 
-                <!-- Fallback Share Box -->
+                <!-- Manual copy fallback -->
                 <div id="copy-fallback" class="copy-fallback" hidden>
-                    <label for="product-link">Sao chép thủ công liên kết sản phẩm</label>
-                    <textarea id="product-link" rows="3" readonly></textarea>
+                    <label for="product-link">Nội dung để sao chép</label>
+                    <textarea id="product-link" rows="4" readonly></textarea>
                 </div>
 
                 <?php
@@ -95,44 +121,36 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                 $attrCategory = (string) ($product['category_label'] ?? '');
                 $attrOrigin = (string) ($product['origin'] ?? '');
                 ?>
-                <!-- Attributes Grid (7 standard fields, empty fields hidden) -->
-                <dl class="attributes">
-                    <div class="attribute"<?= $isNonEmpty($attrProducer) ? '' : ' hidden' ?>>
-                        <dt>Nhà sản xuất</dt>
-                        <dd><?= e($attrProducer) ?></dd>
-                    </div>
-                    <div class="attribute">
-                        <dt><label for="vintage-select">Niên vụ</label></dt>
-                        <dd>
-                            <select id="vintage-select" aria-describedby="vintage-help">
-                                <?php foreach ($vintages as $vintage): ?>
-                                    <option value="<?= e($vintage['year']) ?>"><?= e($vintage['year']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </dd>
-                    </div>
-                    <div class="attribute" data-attr-row="alcohol"<?= $isNonEmpty($attrAlcohol) ? '' : ' hidden' ?>>
-                        <dt>Nồng độ (% ABV)</dt>
-                        <dd data-vintage="alcohol"><?= e($attrAlcohol) ?></dd>
-                    </div>
-                    <div class="attribute" data-attr-row="grape"<?= $isNonEmpty($currentGrape) ? '' : ' hidden' ?>>
-                        <dt>Giống nho</dt>
-                        <dd data-vintage="grape"><?= e($currentGrape) ?></dd>
-                    </div>
-                    <div class="attribute" data-attr-row="classification"<?= $isNonEmpty($attrClassification) ? '' : ' hidden' ?>>
-                        <dt>Đẳng cấp</dt>
-                        <dd data-vintage="classification"><?= e($attrClassification) ?></dd>
-                    </div>
-                    <div class="attribute"<?= $isNonEmpty($attrCategory) ? '' : ' hidden' ?>>
-                        <dt>Loại rượu</dt>
-                        <dd><?= e($attrCategory) ?></dd>
-                    </div>
-                    <div class="attribute"<?= $isNonEmpty($attrOrigin) ? '' : ' hidden' ?>>
-                        <dt>Xuất xứ</dt>
-                        <dd><?= e($attrOrigin) ?></dd>
-                    </div>
-                </dl>
-                <p id="vintage-help" class="sr-only">Thay đổi niên vụ sẽ cập nhật các thuộc tính, ghi chú hương vị và đánh giá chuyên gia tương ứng.</p>
+                <div class="attributes">
+                    <dl class="attribute-group">
+                        <div class="attribute"<?= $isNonEmpty($attrProducer) ? '' : ' hidden' ?>>
+                            <dt>Nhà sản xuất</dt>
+                            <dd><?= e($attrProducer) ?></dd>
+                        </div>
+                        <div class="attribute" data-attr-row="grape"<?= $isNonEmpty($currentGrape) ? '' : ' hidden' ?>>
+                            <dt>Giống nho</dt>
+                            <dd data-vintage="grape"><?= e($currentGrape) ?></dd>
+                        </div>
+                        <div class="attribute"<?= $isNonEmpty($attrOrigin) ? '' : ' hidden' ?>>
+                            <dt>Xuất xứ</dt>
+                            <dd><?= e($attrOrigin) ?></dd>
+                        </div>
+                    </dl>
+                    <dl class="attribute-group">
+                        <div class="attribute"<?= $isNonEmpty($attrCategory) ? '' : ' hidden' ?>>
+                            <dt>Loại rượu</dt>
+                            <dd><?= e($attrCategory) ?></dd>
+                        </div>
+                        <div class="attribute" data-attr-row="classification"<?= $isNonEmpty($attrClassification) ? '' : ' hidden' ?>>
+                            <dt>Đẳng cấp</dt>
+                            <dd data-vintage="classification"><?= e($attrClassification) ?></dd>
+                        </div>
+                        <div class="attribute" data-attr-row="alcohol"<?= $isNonEmpty($attrAlcohol) ? '' : ' hidden' ?>>
+                            <dt>Nồng độ (% ABV)</dt>
+                            <dd data-vintage="alcohol"><?= e($attrAlcohol) ?></dd>
+                        </div>
+                    </dl>
+                </div>
 
                 <!-- Support & CTA Column -->
                 <div class="support-column">
@@ -148,21 +166,24 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
                             <a class="button alert is-outline lowercase expand productcontact-mess wide" data-consult-channel="messenger" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>" href="<?= e($contact['messenger'] ?? 'https://www.facebook.com/messages/t/DuVinVN') ?>" target="_blank" rel="noopener noreferrer">
                                 Nhắn tin qua Messenger
                             </a>
+                            <button class="button productcontact-copy" type="button" id="copy-consultation" data-product-sku="<?= e($product['sku']) ?>" data-product-vintage="<?= e($currentVintage['year']) ?>">Sao chép thông tin hỏi mua</button>
                         </div>
                     </div>
 
-                    <div class="duvin-promises">
-                        <h2>Duvin cam kết</h2>
-                        <div class="commitments">
-                            <?php foreach ($commitments as [$symbol, $title, $description]): ?>
-                                <div class="commitment">
-                                    <?= $renderIcon($symbol) ?>
-                                    <strong><?= e($title) ?></strong>
-                                    <p><?= e($description) ?></p>
-                                </div>
-                            <?php endforeach; ?>
+                    <?php if ($commitments !== []): ?>
+                        <div class="duvin-promises">
+                            <h2>Duvin cam kết</h2>
+                            <div class="commitments">
+                                <?php foreach ($commitments as [$symbol, $title, $description]): ?>
+                                    <div class="commitment">
+                                        <?= $renderIcon($symbol) ?>
+                                        <strong><?= e($title) ?></strong>
+                                        <p><?= e($description) ?></p>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
-                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </section>
@@ -309,7 +330,5 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
         </section>
     <?php endif; ?>
 </main>
-
-<p id="vintage-announcement" class="sr-only" role="status" aria-live="polite"></p>
 
 <script id="vintages-data" type="application/json"><?= json_encode($vintages, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
