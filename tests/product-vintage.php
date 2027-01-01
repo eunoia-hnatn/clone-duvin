@@ -60,6 +60,13 @@ verifyProduct(count($items) === 1 && $items[0]['vintage'] === '2015', 'Catalog c
 $itemsWithMultipleYears = $repository->filtered(['vintage' => ['2015', '2022']]);
 verifyProduct(count($itemsWithMultipleYears) === 1 && $itemsWithMultipleYears[0]['vintage'] === '2022', 'Catalog cards use the latest matching vintage when multiple years match');
 verifyProduct($repository->filtered(['vintage' => ['2025']]) === [], 'Inactive vintages do not match the filter');
+verifyProduct($repository->filtered(['vintage' => ['2015'], 'grape' => ['merlot']]) === [], 'A grape on another vintage cannot satisfy the combined filters');
+verifyProduct(array_column($repository->filtered(['grape' => ['merlot']]), 'id') === [1], 'Grape-only filtering still matches a product with an active vintage of that grape');
+
+$database->exec("INSERT INTO taxonomies VALUES (2, 'Cabernet Sauvignon', 'cabernet-sauvignon', 'grape', 1, 0)");
+$database->exec('INSERT INTO product_vintage_grapes VALUES (2, 2, 100)');
+$combined = $repository->filtered(['vintage' => ['2015', '2022'], 'grape' => ['cabernet-sauvignon']]);
+verifyProduct(count($combined) === 1 && $combined[0]['vintage'] === '2015' && str_contains($combined[0]['grape'], 'Cabernet Sauvignon'), 'Card details come from the same vintage that satisfies both filters');
 
 $cardProduct = $items[0];
 $index = 0;

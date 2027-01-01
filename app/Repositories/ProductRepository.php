@@ -54,7 +54,22 @@ final class ProductRepository extends BaseRepository
                 $holders[] = ':' . $holder;
                 $params[$holder] = $value;
             }
-            $conditions[] = "EXISTS (SELECT 1 FROM product_vintages vg JOIN product_vintage_grapes pvg ON pvg.vintage_id = vg.id JOIN taxonomies tg ON tg.id = pvg.grape_id WHERE vg.product_id = p.id AND vg.is_active = 1 AND tg.type = 'grape' AND tg.slug IN (" . implode(',', $holders) . '))';
+            $grapeSlugs = implode(',', $holders);
+            if ($vintages !== []) {
+                $vintageCondition .= " AND EXISTS (
+                    SELECT 1 FROM product_vintage_grapes pvg
+                    JOIN taxonomies tg ON tg.id = pvg.grape_id
+                    WHERE pvg.vintage_id = pv.id AND tg.type = 'grape' AND tg.slug IN ({$grapeSlugs})
+                )";
+            } else {
+                $conditions[] = "EXISTS (
+                    SELECT 1 FROM product_vintages vg
+                    JOIN product_vintage_grapes pvg ON pvg.vintage_id = vg.id
+                    JOIN taxonomies tg ON tg.id = pvg.grape_id
+                    WHERE vg.product_id = p.id AND vg.is_active = 1 AND tg.type = 'grape'
+                      AND tg.slug IN ({$grapeSlugs})
+                )";
+            }
         }
         foreach (['gift_recipient', 'gift_occasion', 'gift_box'] as $type) {
             $values = array_values(array_unique(array_filter((array) ($filters[$type] ?? []), 'is_string')));
