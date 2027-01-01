@@ -68,14 +68,11 @@ final class ProductController extends BaseController
             $raw = $_GET[$key] ?? [];
             $selected[$key] = array_values(array_unique(array_filter((array) $raw, static fn ($value): bool => is_string($value) && $value !== '')));
         }
-        foreach ($forcedFilters as $fKey => $fValues) {
-            $selected[$fKey] = $fValues;
-        }
         $selected['rare'] = $hasRare && in_array('1', (array) ($_GET['rare'] ?? []), true) ? ['1'] : [];
         $selected['s'] = is_string($_GET['s'] ?? null) ? $_GET['s'] : '';
         $sort = ($_GET['sort'] ?? '') === 'name' ? 'name' : 'featured';
         $queryCategory = ($category['type'] ?? '') === 'grape' ? $this->categories->overview() : $category;
-        $allProducts = $this->products->filtered($selected, $queryCategory, $sort);
+        $allProducts = $this->products->filtered(array_replace($selected, $forcedFilters), $queryCategory, $sort);
         $perPage = 12;
         $totalItems = count($allProducts);
         $totalPages = max(1, (int) ceil($totalItems / $perPage));

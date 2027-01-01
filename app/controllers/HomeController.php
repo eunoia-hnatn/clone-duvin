@@ -13,6 +13,16 @@ final class HomeController extends BaseController
     public function index(): void
     {
         $home = $this->home->content();
+        $site = $this->site->content();
+        $producerLinks = array_filter($site['wine_mega']['Nhà sản xuất'] ?? [], static fn (array $link): bool => isset($link['slug']));
+        $producers = array_column($producerLinks, null, 'slug');
+        $requestedProducer = $_GET['nha-san-xuat'] ?? '';
+        $activeProducer = is_string($requestedProducer) && isset($producers[$requestedProducer])
+            ? $requestedProducer
+            : array_key_first($producers);
+        $producerProducts = $activeProducer === null
+            ? []
+            : array_slice((new ProductRepository())->filtered(['producer' => [(string) $activeProducer]]), 0, 4);
         $brands = array_values(array_filter($this->brands->all(), static function (array $brand): bool {
             $logo = (string) ($brand['logo'] ?? '');
             if ($logo === '' || $logo === '/assets/images/brand-placeholder.png') return false;
@@ -27,7 +37,10 @@ final class HomeController extends BaseController
             'home'         => $home,
             'presentation' => $this->home->presentation(),
             'brands'       => $brands,
-            'site'         => $this->site->content(),
+            'site'         => $site,
+            'producers'    => $producers,
+            'activeProducer' => $activeProducer,
+            'producerProducts' => $producerProducts,
         ]);
     }
 }

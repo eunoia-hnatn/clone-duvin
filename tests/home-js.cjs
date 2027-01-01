@@ -205,7 +205,6 @@ check(() => {
   nodes.pusherToggle.listeners.click({stopPropagation() {}});
   assert.equal(nodes.pusherOptions.attributes['aria-hidden'], 'false');
   assert.equal(nodes.pusherOptions.attributes.inert, undefined);
-  assert.equal(nodes.pusherToggle.attributes['aria-label'], 'Đóng liên hệ nhanh');
   nodes.pusherToggle.listeners.click({stopPropagation() {}});
   assert.equal(nodes.pusherOptions.attributes.inert, '');
   nodes.scrollToTop.listeners.click();

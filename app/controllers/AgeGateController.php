@@ -27,7 +27,7 @@ final class AgeGateController extends BaseController
             setcookie(self::COOKIE_VERIFIED, '1', $this->cookieOptions(time() + $minutes * 60));
             setcookie(self::COOKIE_DENIED, '', $this->cookieOptions(time() - 3600));
             setcookie(self::COOKIE_DENIED_UNTIL, '', $this->cookieOptions(time() - 3600));
-            $this->redirect($this->getRedirectDestination());
+            $this->redirect($this->getRedirectDestination(), 303);
             return;
         }
 
@@ -37,7 +37,7 @@ final class AgeGateController extends BaseController
         setcookie(self::COOKIE_DENIED, '1', $this->cookieOptions($expiresAt));
         setcookie(self::COOKIE_DENIED_UNTIL, (string) $expiresAt, $this->cookieOptions($expiresAt));
         setcookie(self::COOKIE_VERIFIED, '', $this->cookieOptions(time() - 3600));
-        $this->redirect('/under-18');
+        $this->redirect('/under-18', 303);
     }
 
     /** Hiển thị trang từ chối /under-18. */

@@ -1,4 +1,5 @@
-    <!-- Products Section -->
+<?php $basePath = parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH) ?: '/san-pham'; ?>
+	    <!-- Products Section -->
     <div id="wrapper">
 	<div class="duvin-plp-header">
 		<div class="container">
@@ -73,7 +74,7 @@ foreach ($selectedFilters as $key => $values):
         $next[$key] = array_values(array_diff((array) ($next[$key] ?? []), [$value]));
         if ($next[$key] === []) unset($next[$key]);
         $query = http_build_query($next);
-?><a class="catalog-filter-chip" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH) . ($query ? '?' . $query : '')) ?>" aria-label="Bỏ bộ lọc <?= e($filterLabels[$key][$value] ?? $value) ?>"><?= e($filterLabels[$key][$value] ?? $value) ?> <span aria-hidden="true">×</span></a><?php endforeach; endforeach; ?><?php if (array_filter($selectedFilters, static fn ($values): bool => is_array($values) && $values !== [])): ?><a class="catalog-filter-reset" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa tất cả</a><?php endif; ?></div><div class="products row row-small large-columns-3 medium-columns-3 small-columns-2" data-catalog-products>
+?><a class="catalog-filter-chip" href="<?= e($basePath . ($query ? '?' . $query : '')) ?>" aria-label="Bỏ bộ lọc <?= e($filterLabels[$key][$value] ?? $value) ?>"><?= e($filterLabels[$key][$value] ?? $value) ?> <span aria-hidden="true">×</span></a><?php endforeach; endforeach; ?><?php if ($selectedFilters['s'] !== '' || array_filter($selectedFilters, static fn ($values): bool => is_array($values) && $values !== [])): ?><a class="catalog-filter-reset" href="<?= e($basePath) ?>">Xóa tất cả</a><?php endif; ?></div><div class="products row row-small large-columns-3 medium-columns-3 small-columns-2" data-catalog-products>
 <?php foreach ($products as $index => $cardProduct): ?>
 <?php include __DIR__ . '/components/catalog/product-card.php'; ?>
 <?php endforeach; ?>
@@ -81,7 +82,6 @@ foreach ($selectedFilters as $key => $values):
 <?php
 $pgCurrent = (int) ($pagination['current'] ?? 1);
 $pgPages = (int) ($pagination['totalPages'] ?? 1);
-$basePath = parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH) ?: '/san-pham';
 $buildPageUrl = static function (int $targetPage) use ($basePath): string {
     $params = $_GET;
     unset($params['post_type']);
@@ -111,7 +111,7 @@ $buildPageUrl = static function (int $targetPage) use ($basePath): string {
     <?php endif; ?>
 </nav>
 <?php endif; ?>
-<div class="catalog-empty"<?= $products ? ' hidden' : '' ?>><h2>Chưa tìm thấy chai phù hợp</h2><p>Hãy thử bỏ bớt bộ lọc hoặc nhờ Duvin tìm chai phù hợp.</p><a class="button secondary" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa bộ lọc</a><a class="button primary" href="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" target="_blank" rel="noopener">Nhờ Duvin tìm chai</a></div>
+<div class="catalog-empty"<?= $products ? ' hidden' : '' ?>><h2>Chưa tìm thấy chai phù hợp</h2><p>Hãy thử bỏ bớt bộ lọc hoặc nhờ Duvin tìm chai phù hợp.</p><a class="button secondary" href="<?= e($basePath) ?>">Xóa bộ lọc</a><a class="button primary" href="<?= e($site['contact']['zalo_oa'] ?? 'https://zalo.me/') ?>" target="_blank" rel="noopener">Nhờ Duvin tìm chai</a></div>
 
 		</div><!-- shop container -->
 

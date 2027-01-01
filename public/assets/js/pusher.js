@@ -44,7 +44,6 @@
             toggle.setAttribute('aria-expanded', 'true');
             options.setAttribute('aria-hidden', 'false');
             options.removeAttribute('inert');
-            toggle.setAttribute('aria-label', 'Đóng liên hệ nhanh');
         }
 
         function closeWidget() {
@@ -52,7 +51,6 @@
             toggle.setAttribute('aria-expanded', 'false');
             options.setAttribute('aria-hidden', 'true');
             options.setAttribute('inert', '');
-            toggle.setAttribute('aria-label', 'Mở liên hệ nhanh');
         }
 
         toggle.addEventListener('click', function (e) {

@@ -2027,3 +2027,34 @@ a:hover {
 		letter-spacing: 0.02em !important;
 	}
 }
+.home-producers {
+  text-align: center;
+  scroll-margin-top: 5rem;
+}
+
+.home-producers__filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 24px;
+}
+
+.home-producers__filter a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--duvin-sand-400);
+  color: var(--text-primary);
+}
+
+.home-producers__filter a[aria-current],
+.home-producers__filter a:hover {
+  border-color: var(--duvin-red-900);
+  color: var(--duvin-red-900);
+}
+
+.home-producers__filter a[aria-current] {
+  font-weight: 700;
+}

@@ -94,14 +94,13 @@ $contact = $settings['contact'] ?? [
                 id="pusherToggle"
                 class="pusher-toggle"
                 aria-expanded="false"
-                aria-controls="pusherOptions"
-                aria-label="Mở liên hệ nhanh">
-            <span class="pusher-toggle__icon pusher-toggle__icon--open">
+                aria-controls="pusherOptions">
+            <span class="pusher-toggle__icon pusher-toggle__icon--open" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="26" height="26">
                     <path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2zm-2 10H6v-2h12zm0-3H6V7h12z"/>
                 </svg>
             </span>
-            <span class="pusher-toggle__icon pusher-toggle__icon--close">
+            <span class="pusher-toggle__icon pusher-toggle__icon--close" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                      width="22" height="22">
@@ -109,6 +108,7 @@ $contact = $settings['contact'] ?? [
                     <line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
             </span>
+            <span>Liên hệ ngay</span>
         </button>
 
     </div>

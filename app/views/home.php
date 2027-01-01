@@ -85,43 +85,26 @@
 
 	</section><?php endif; ?>
 
-	<?php if (!empty($home['category_tabs'])): ?><section class="section home-section-choosewhisky dark" id="section_1632202293">
-		<div class="section-bg fill" >
-
-		</div>
-
-		<div class="section-content relative">
-
-<div class="row row-collapse row-full-width"  id="row-274672475">
-
-	<div id="col-1821239223" class="col small-12 large-12"  data-animate="fadeInUp">
-				<div class="col-inner"  >
-
-		<div class="tabbed-content home-tab-choosewhisky">
-
-			<ul class="nav nav-simple nav-uppercase nav-size-normal nav-left" role="tablist"><?php foreach ($home['category_tabs'] as $index => $tab): $layout = $presentation['tabs'][$index]; ?>
-<li id="<?= e($layout['tab_id']) ?>" class="tab <?= $index === 0 ? 'active ' : '' ?>has-icon" role="presentation"><a href="#<?= e($layout['panel_id']) ?>" role="tab" aria-selected="<?= $index === 0 ? 'true' : 'false' ?>" aria-controls="<?= e($layout['panel_id']) ?>"><span><?= e($tab['title']) ?></span></a></li>
-<?php endforeach; ?></ul><div class="tab-panels"><?php foreach ($home['category_tabs'] as $index => $tab): $layout = $presentation['tabs'][$index]; ?>
-<div id="<?= e($layout['panel_id']) ?>" class="panel <?= $index === 0 ? 'active ' : '' ?>entry-content" role="tabpanel" aria-labelledby="<?= e($layout['tab_id']) ?>">
-<?php include __DIR__ . '/components/home/category-banner.php'; ?>
-</div>
-<?php endforeach; ?></div></div>
-	<div id="text-271047807" class="text dtsubtitle">
-
-<p><?php foreach ($home['copy']['regions_heading'] as $lineIndex => $line): ?><?= $lineIndex === 0 ? '' : ' <br class="br-mobile">' ?><?= e($line) ?><?php endforeach; ?></p>
-			</div>
-
-<a href="/danh-muc/wine" class="button white is-outline choosetype-seemore" >
-		<span>Khám phá sản phẩm</span>
-	</a>
-
-		</div>
-					</div>
-
-</div>
-		</div>
-
-	</section><?php endif; ?>
+    <section id="nha-san-xuat" class="section home-producers" aria-labelledby="home-producers-title">
+        <div class="container">
+            <h2 id="home-producers-title">Nhà sản xuất</h2>
+            <?php if ($producers !== []): ?>
+                <nav aria-label="Lọc sản phẩm theo nhà sản xuất" class="home-producers__filter">
+                    <?php foreach ($producers as $slug => $producer): ?>
+                        <a href="/?<?= e(http_build_query(['nha-san-xuat' => $slug])) ?>#nha-san-xuat"<?= $activeProducer === $slug ? ' aria-current="true"' : '' ?>><?= e($producer['label']) ?></a>
+                    <?php endforeach; ?>
+                </nav>
+                <?php if ($producerProducts !== []): ?>
+                    <div class="products row row-small large-columns-4 medium-columns-3 small-columns-2">
+                        <?php foreach ($producerProducts as $index => $cardProduct): ?>
+                            <?php include __DIR__ . '/components/catalog/product-card.php'; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            <?php endif; ?>
+            <a class="button primary" href="<?= e($producers[$activeProducer]['url'] ?? '/san-pham') ?>">Xem <?= $activeProducer === null ? 'tất cả sản phẩm' : 'sản phẩm của nhà sản xuất' ?></a>
+        </div>
+    </section>
 
 	<?php if (!empty($home['price_slides'])): ?><section class="section" id="section_1899544034">
 		<div class="section-bg fill" >

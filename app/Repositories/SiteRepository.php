@@ -109,6 +109,7 @@ final class SiteRepository extends BaseRepository
 
         $producerLinks = array_map(static fn (array $t): array => [
             'label' => (string) $t['name'],
+            'slug' => (string) $t['slug'],
             'url' => '/san-pham/nha-san-xuat/' . $t['slug'],
         ], $producers);
         if ($producerLinks !== []) {
@@ -188,7 +189,7 @@ final class SiteRepository extends BaseRepository
 
     /**
      * Tách điều hướng góc phải Header nhất quán giữa SQLite local và MySQL production:
-     * Về chúng tôi (dropdown nội bộ) · Amis DuVin (subdomain riêng, tab mới) · Kiến thức rượu vang.
+     * Về chúng tôi (dropdown nội bộ) · Amis DuVin (subdomain riêng, tab mới).
      *
      * @return list<array<string, mixed>>
      */
@@ -243,18 +244,6 @@ final class SiteRepository extends BaseRepository
                 'label' => 'Amis DuVin',
                 'children' => [],
             ],
-            [
-                'attributes' => [
-                    'id' => 'menu-item-knowledge',
-                    'class' => 'menu-item menu-item-type-post_type menu-item-object-page',
-                ],
-                'link_attributes' => [
-                    'class' => 'nav-top-link',
-                    'href' => '/kien-thuc-ruou-vang',
-                ],
-                'label' => 'Kiến thức rượu vang',
-                'children' => [],
-            ],
         ];
     }
 
@@ -295,12 +284,6 @@ final class SiteRepository extends BaseRepository
                     'rel' => 'noopener noreferrer',
                 ],
                 'label' => 'Amis DuVin',
-                'children' => [],
-            ],
-            [
-                'attributes' => ['class' => ''],
-                'link_attributes' => ['href' => '/kien-thuc-ruou-vang'],
-                'label' => 'Kiến thức rượu vang',
                 'children' => [],
             ],
         ];

@@ -1,35 +1,12 @@
 <header id="header" class="header header-full-width has-sticky sticky-shrink">
 		<div class="header-wrapper">
 			<div id="top-bar" class="header-top hide-for-sticky nav-dark">
-    <div class="flex-row container">
-      <div class="flex-col hide-for-medium flex-left">
-          <ul class="nav nav-left medium-nav-center nav-small  nav-divided">
-                        </ul>
-      </div>
-
-      <div class="flex-col hide-for-medium flex-center">
-          <ul class="nav nav-center nav-small  nav-divided">
-                        </ul>
-      </div>
-
-      <div class="flex-col hide-for-medium flex-right">
-         <ul class="nav top-bar-nav nav-right nav-small  nav-divided">
-              <li class="header-contact-wrapper">
-		<ul id="header-contact" class="nav nav-divided nav-uppercase header-contact"><?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
-</li>
-          </ul>
-      </div>
-
-      <div class="flex-col show-for-medium flex-grow">
-          <ul class="nav nav-center nav-small mobile-nav  nav-divided">
-              <li class="header-contact-wrapper">
-		<ul id="header-contact-mobile" class="nav nav-divided nav-uppercase header-contact"><?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?></ul>
-</li>
-          </ul>
-      </div>
-
-    </div>
-</div>
+                <div class="flex-row container">
+                    <ul id="header-contact" class="nav nav-divided nav-uppercase header-contact">
+                        <?php $menuItems = $site['menus']['header_contact']; include __DIR__ . '/../components/menu-items.php'; ?>
+                    </ul>
+                </div>
+            </div>
 <div id="masthead" class="header-main show-logo-center">
       <div class="header-inner flex-row container logo-center medium-logo-center" role="navigation">
 

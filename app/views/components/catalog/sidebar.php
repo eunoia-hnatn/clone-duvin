@@ -38,7 +38,7 @@
         <?php endif; ?>
         <div class="catalog-sidebar__actions">
             <button type="submit" class="catalog-filter-apply button primary">Xem sản phẩm</button>
-            <a class="catalog-filter-reset" href="<?= e(parse_url($_SERVER['REQUEST_URI'] ?? '/san-pham', PHP_URL_PATH)) ?>">Xóa tất cả bộ lọc</a>
+            <a class="catalog-filter-reset" href="<?= e($basePath ?? '/san-pham') ?>">Xóa tất cả bộ lọc</a>
         </div>
     </form>
 </aside>

@@ -175,7 +175,8 @@ verify($categories->overview()['title'] === 'Tất Cả Sản Phẩm', 'Category
 verify(str_contains($homeHtml, '/assets/css/home.css?v=') && !str_contains($homeHtml, '/assets/css/pdp.css'), 'Home loads page-specific CSS with cache-busting only');
 verify(str_contains($homeHtml, 'rel="preload" as="image"'), 'Home preloads first hero image');
 verify(str_contains($html, '/assets/css/pdp.css?v=') && !str_contains($html, '/assets/css/home.css'), 'PDP loads page-specific CSS with cache-busting only');
-verify(str_contains($homeHtml, 'https://amis.duvin.vn') && str_contains($homeHtml, 'Amis DuVin') && str_contains($homeHtml, 'Về chúng tôi') && str_contains($homeHtml, '/ve-duvin') && str_contains($homeHtml, '/ve-nha-sang-lap') && str_contains($homeHtml, '/kien-thuc-ruou-vang'), 'Header menus separate Về chúng tôi dropdown, Amis DuVin external link, and Kiến thức rượu vang');
+$headerHtml = strstr(strstr($homeHtml, '<header id="header"'), '</header>', true);
+verify(str_contains($headerHtml, 'https://amis.duvin.vn') && str_contains($headerHtml, 'Về chúng tôi') && str_contains($headerHtml, '/ve-duvin') && str_contains($headerHtml, '/ve-nha-sang-lap') && !str_contains($headerHtml, '/kien-thuc-ruou-vang'), 'Header keeps the About and Amis links and hides Wine Knowledge');
 verify(str_contains($html, '<link rel="canonical" href="/san-pham/vang-do-chateau-margaux-grand-cru-2018'), 'PDP sets dynamic canonical URL');
 
 $oldRareHtml = capture(static fn () => $controller->category('old-rare'));

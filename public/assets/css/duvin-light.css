@@ -2737,35 +2737,14 @@ button.secondary:hover,
 
 #top-bar .flex-row {
   align-items: center;
-}
-
-#top-bar .top-bar-nav,
-#top-bar .mobile-nav {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-}
-
-#top-bar .mobile-nav {
   justify-content: center;
-}
-
-#top-bar .header-contact-wrapper {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  width: auto;
 }
 
 #top-bar .header-contact {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0;
   margin: 0;
   padding: 0;
@@ -2839,17 +2818,6 @@ button.secondary:hover,
 }
 
 @media (max-width: 849px) {
-  #top-bar .header-contact-wrapper {
-    width: 100%;
-    justify-content: center;
-  }
-
-  #top-bar .header-contact {
-    justify-content: center;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
   #top-bar .header-contact > li + li {
     margin-left: 12px;
     padding-left: 13px;
@@ -4039,8 +4007,13 @@ select {
 }
 
 /* Standalone HTTP error page (404 / 405 / 500) */
+body:has(> .duvin-http-error) {
+  margin: 0;
+}
+
 .duvin-http-error {
-  min-height: 100vh;
+  box-sizing: border-box;
+  min-height: 100dvh;
   margin: 0;
   padding: clamp(32px, 6vw, 72px) var(--duvin-page-gutter);
   display: flex;
