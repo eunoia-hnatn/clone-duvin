@@ -88,7 +88,7 @@ $renderIcon = static function (string $key) use ($iconPaths): string {
 
                 <div class="vintage-picker">
                     <label for="vintage-select">Niên vụ</label>
-                    <select id="vintage-select" aria-describedby="vintage-help">
+                    <select id="vintage-select" aria-describedby="vintage-help"<?= count($vintageOptions) === 1 ? ' disabled' : '' ?>>
                         <?php foreach ($vintageOptions as $vintage): ?>
                             <option value="<?= e($vintage['year']) ?>"<?= $vintage['year'] === $currentVintage['year'] ? ' selected' : '' ?>><?= e($vintage['year'] !== '' ? $vintage['year'] : 'NV') ?></option>
                         <?php endforeach; ?>

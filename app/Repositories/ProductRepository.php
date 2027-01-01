@@ -34,6 +34,7 @@ final class ProductRepository extends BaseRepository
             }
             $conditions[] = "$alias.type = '$type' AND $alias.slug IN (" . implode(',', $holders) . ')';
         }
+        $vintageCondition = '';
         $vintages = array_values(array_unique(array_filter((array) ($filters['vintage'] ?? []), 'is_string')));
         if ($vintages !== []) {
             $holders = [];
@@ -42,7 +43,8 @@ final class ProductRepository extends BaseRepository
                 $holders[] = ':' . $holder;
                 $params[$holder] = $value;
             }
-            $conditions[] = 'EXISTS (SELECT 1 FROM product_vintages pv_f WHERE pv_f.product_id = p.id AND pv_f.is_active = 1 AND pv_f.vintage_year IN (' . implode(',', $holders) . '))';
+            $vintageCondition = 'AND pv.vintage_year IN (' . implode(',', $holders) . ')';
+            $conditions[] = 'v.id IS NOT NULL';
         }
         $grapes = array_values(array_unique(array_filter((array) ($filters['grape'] ?? []), 'is_string')));
         if ($grapes !== []) {
@@ -135,7 +137,7 @@ final class ProductRepository extends BaseRepository
             LEFT JOIN taxonomies t_class ON p.classification_id = t_class.id
             LEFT JOIN product_vintages v ON v.id = (
                 SELECT pv.id FROM product_vintages pv
-                WHERE pv.product_id = p.id AND pv.is_active = 1
+                WHERE pv.product_id = p.id AND pv.is_active = 1 {$vintageCondition}
                 ORDER BY pv.vintage_year DESC, pv.id ASC
                 LIMIT 1
             )

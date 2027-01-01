@@ -152,7 +152,7 @@
     }
 
     function init() {
-        document.querySelectorAll('select[data-duvin-select], #vintage-select, #catalog-sort').forEach(enhanceSelect);
+        document.querySelectorAll('select[data-duvin-select], #catalog-sort').forEach(enhanceSelect);
     }
 
     if (document.readyState === 'loading') {

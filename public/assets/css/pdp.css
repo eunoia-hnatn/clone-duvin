@@ -193,7 +193,7 @@
 
 #product-detail-view .attribute dt {
   font-size: 13px;
-  color: var(--pdp-muted);
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -242,13 +242,12 @@
   margin: 0;
 }
 
-#product-detail-view .vintage-picker select:not(.duvin-select-native) {
+#product-detail-view .vintage-picker select {
   width: auto;
-  margin: 0;
-}
-
-#product-detail-view .vintage-picker :is(select, .duvin-select__trigger) {
+  min-width: 7.5rem;
   min-height: 44px;
+  margin: 0;
+  font-size: 16px;
 }
 
 #product-detail-view .support-column {

@@ -14,16 +14,22 @@ function verifyProduct(bool $condition, string $message): void
 $database = new PDO('sqlite::memory:');
 Database::setConnection($database);
 $database->exec(<<<'SQL'
-    CREATE TABLE products (id INTEGER PRIMARY KEY, is_active INTEGER, wine_type_id INTEGER, country_id INTEGER, producer_id INTEGER, classification_id INTEGER);
+    CREATE TABLE products (
+        id INTEGER PRIMARY KEY, is_active INTEGER, wine_type_id INTEGER, country_id INTEGER,
+        producer_id INTEGER, classification_id INTEGER, region_id INTEGER, sku TEXT, name TEXT,
+        slug TEXT, primary_image TEXT, short_description TEXT, full_description TEXT,
+        storage_advice TEXT, target_audience TEXT, display_order INTEGER, is_featured INTEGER, is_rare INTEGER
+    );
     CREATE TABLE taxonomies (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, type TEXT, is_active INTEGER, display_order INTEGER);
     CREATE TABLE product_vintages (
         id INTEGER PRIMARY KEY, product_id INTEGER, vintage_year TEXT, is_active INTEGER,
-        alcohol_abv REAL, price INTEGER, volume TEXT, color TEXT, aroma TEXT,
+        alcohol_abv REAL, price INTEGER, original_price INTEGER, volume TEXT, color TEXT, aroma TEXT,
         palate TEXT, finish TEXT, in_stock INTEGER, classification_id INTEGER
     );
     CREATE TABLE product_vintage_grapes (vintage_id INTEGER, grape_id INTEGER, percentage REAL);
     CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
-    INSERT INTO products VALUES (1, 1, NULL, NULL, NULL, NULL);
+    INSERT INTO products (id, is_active, sku, name, slug, primary_image, display_order)
+    VALUES (1, 1, 'DEMO-WINE', 'Vang Đỏ Kiểm Thử', 'vang-do-kiem-thu', '/assets/images/wine1.jpg', 1);
     INSERT INTO taxonomies VALUES (1, 'Merlot', 'merlot', 'grape', 1, 0);
     INSERT INTO product_vintages (id, product_id, vintage_year, is_active, alcohol_abv, color)
     VALUES (1, 1, '2022', 1, 14, 'Đỏ đậm'), (2, 1, '2015', 1, NULL, 'Đỏ ruby'),
@@ -48,6 +54,29 @@ $product = [
 ];
 $repository = new ProductRepository();
 $vintages = $repository->vintagesForProduct($product);
+$selectedFilters = ['s' => '', 'vintage' => ['2015']];
+$items = $repository->filtered($selectedFilters);
+verifyProduct(count($items) === 1 && $items[0]['vintage'] === '2015', 'Catalog cards use the matching vintage');
+$itemsWithMultipleYears = $repository->filtered(['vintage' => ['2015', '2022']]);
+verifyProduct(count($itemsWithMultipleYears) === 1 && $itemsWithMultipleYears[0]['vintage'] === '2022', 'Catalog cards use the latest matching vintage when multiple years match');
+verifyProduct($repository->filtered(['vintage' => ['2025']]) === [], 'Inactive vintages do not match the filter');
+
+$cardProduct = $items[0];
+$index = 0;
+$sort = 'featured';
+$filterChoices = $groups;
+$filterChoices['vintage']['options'][0]['slug'] = 2015;
+ob_start();
+require VIEW_PATH . '/components/catalog/sidebar.php';
+require VIEW_PATH . '/components/catalog/product-card.php';
+$html = ob_get_clean();
+verifyProduct(str_contains($html, 'name="vintage[]" value="2015" checked'), 'Numeric database years stay checked after GET submission');
+verifyProduct(substr_count($html, 'href="/san-pham/vang-do-kiem-thu?vintage=2015"') === 2, 'Image and title links carry the selected vintage');
+unset($selectedFilters);
+ob_start();
+require VIEW_PATH . '/components/catalog/product-card.php';
+$html = ob_get_clean();
+verifyProduct(substr_count($html, 'href="/san-pham/vang-do-kiem-thu"') === 2, 'Cards outside a vintage filter retain their original links');
 
 function productView(array $product, array $vintages, array $commitments, ?string $vintageQuery = null): DOMXPath
 {
@@ -82,6 +111,7 @@ verifyProduct($page->evaluate('string(//*[@data-vintage="color"])') === 'Đỏ r
 verifyProduct($page->query('//*[@class="attributes"]/dl[1]//*[@data-attr-row="grape"][@hidden]')->length === 1, 'Unavailable grape is hidden in the left column');
 verifyProduct($page->query('//*[@class="attributes"]/dl[2]//*[@data-attr-row="alcohol"][@hidden]')->length === 1, 'Unavailable ABV is hidden in the right column');
 verifyProduct($page->evaluate('string(//*[@class="duvin-promises"]//strong)') === 'Cam kết kiểm thử', 'Configured commitments are rendered');
-verifyProduct(productView($product, [], [])->evaluate('string(//*[@id="vintage-select"]/option[@selected])') === 'NV', 'Products without vintage data retain their fallback');
+$fallback = productView($product, [], []);
+verifyProduct($fallback->evaluate('string(//*[@id="vintage-select"][@disabled]/option[@selected])') === 'NV', 'A single fallback vintage is shown without adding a tab stop');
 
 echo "PASS: product vintage filters, detail layout, deep links and commitments\n";

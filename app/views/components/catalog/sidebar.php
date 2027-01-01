@@ -17,7 +17,7 @@
                 <div class="catalog-filter-group__options">
                     <?php foreach ($group['options'] as $option): ?>
                         <label>
-                            <input type="checkbox" name="<?= e($key) ?>[]" value="<?= e($option['slug']) ?>"<?= in_array($option['slug'], $selectedFilters[$key] ?? [], true) ? ' checked' : '' ?>>
+                            <input type="checkbox" name="<?= e($key) ?>[]" value="<?= e($option['slug']) ?>"<?= in_array((string) $option['slug'], $selectedFilters[$key] ?? [], true) ? ' checked' : '' ?>>
                             <span><?= e($option['name']) ?></span>
                         </label>
                     <?php endforeach; ?>
